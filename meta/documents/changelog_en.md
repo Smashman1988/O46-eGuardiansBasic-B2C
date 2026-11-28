@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- When a shopper signs out and removes a variation saved in their account, the shop also checks later IO guest responses against that pending removal. If the variation reappears, the shop removes the guest copy. The account is updated the next time the shopper signs in to the same account.
+
 - Product cards, product pages, quick view and the wish list confirm a change once the shared IO session read shows the requested state. If a recently saved guest variation disappears after navigating, the shop restores that variation and updates open wish list pages.
 
 - Known multi-device limitation. If the same variation is removed and saved again on a second device, an older guest removal can delete the new account entry at the next sign-in.

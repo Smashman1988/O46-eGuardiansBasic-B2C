@@ -810,9 +810,13 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
             writeWishBackup(key,backup,raw);
         });
     }
-    async function applyRemovals(owner, known, pending, ticket) {
-        const target = owner.guest ? 'guest' : accountKey(owner.account);
-        const queue = pending[target];
+    async function applyRemovals(owner, known, pending, ticket, account) {
+        const target = owner.guest ? 'guest' : account;
+        // A later IO read can bring an account copy back into the guest list after a confirmed DELETE.
+        // Its account receipt remains valid until the owner signs in or explicitly re-adds the variant.
+        const queue = owner.guest && pending[account]
+            ? {...pending[account], ...pending.guest}
+            : pending[target];
         if (!queue) return false;
         const ids = Object.keys(queue).map(Number);
         const outstanding = new Set(ids.filter(id=>known.has(id)));
@@ -899,7 +903,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 customerIds.delete(Number(id));
             }
         }
-        const reconciled = await applyRemovals(owner,known,pending,ticket);
+        const reconciled = await applyRemovals(owner,known,pending,ticket,account);
         if (generation !== ticket) return ids;
         function save(record) {
             record.ownerScope = owner.scope;

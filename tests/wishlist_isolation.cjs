@@ -197,6 +197,18 @@ fs.mkdirSync(out,{recursive:true});
         guest.delete(1454704);
         await cardTab.evaluate(()=>O46Core.basketHeader.refresh());
         assert.deepEqual(restores,[[1454702],[1454704],[1454704]],'Stop after two recoveries for the original add');
+        await freshList.close();
+        await cardTab.evaluate(()=>new Promise(resolve=>eGuardians.apiservice.post('/rest/io/itemWishList/',{variationId:1454701},async (r,status)=>{
+            if(status===201 && r.data.variationId===1454701) await O46Core.basketHeader.refreshAfterWrite(true);
+            resolve();
+        })));
+        const addReceipt=(await backupFor(cardTab,'o46-guest-wish-b2c-17-18')).recentAdds[1454701];
+        assert.equal(addReceipt.remaining,2);
+        await cardTab.clock.setFixedTime(new Date(addReceipt.time+30001));
+        guest.delete(1454701);
+        await cardTab.evaluate(()=>O46Core.basketHeader.refresh());
+        assert.ok(!guest.has(1454701),'An expired add must not be restored even with two unused attempts');
+        assert.equal(restores.length,3);
         await context.close();guest.clear();restores.length=0;legacyProfile=true;
         // A guest deletion applies to its original account only after that account signs back in.
         shop=11;
@@ -254,6 +266,22 @@ fs.mkdirSync(out,{recursive:true});
         hold={started:markOld,wait:new Promise(resolve=>{releaseOld=resolve;})};
         await staleTab.evaluate(()=>{O46Core.basketHeader.refresh();});await oldSnapshot;
         assert.equal(await remove(probe,41301),200);releaseOld();await known(staleTab,[]);
+        // Deployed v36 on 428: a later guest session read returned the deleted account copy again.
+        const replayBeforeRollback=replays.length;
+        await probe.evaluate(()=>O46Core.basketHeader.refresh());
+        assert.equal(replays.length,replayBeforeRollback,'An already empty guest list requires no repair');
+        guest.add(41301);
+        const rollbackList=await context.newPage();
+        await rollbackList.goto(origin+'/merkliste/');
+        await expect.poll(()=>[...guest],{message:'Reload must remove the resurrected guest copy from IO'}).toEqual([]);
+        await expect(rollbackList.locator('main')).toHaveText('');
+        const rollbackBackup=await backupFor(probe,backupKey.replace('-0','-12'));
+        assert.deepEqual(rollbackBackup.ids,[]);
+        assert.deepEqual(rollbackBackup.customerIds||[],[]);
+        assert.ok(rollbackBackup.pendingRemovals[accountA][41301]);
+        assert.deepEqual(replays.slice(replayBeforeRollback),[[0,[41301]]]);
+        assert.ok(a.has(41301),'Guest reconciliation must leave the account row for its owner');
+        await rollbackList.close();
         // An explicit, successful re-add reverses the earlier guest removal.
         await probe.evaluate(()=>new Promise(resolve=>eGuardians.apiservice.post('/rest/io/itemWishList/',{variationId:41301},async (r,status)=>{
             if(status===201) await O46Core.basketHeader.refreshAfterWrite(true);resolve();
