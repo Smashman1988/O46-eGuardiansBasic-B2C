@@ -81,6 +81,10 @@ fs.mkdirSync(out,{recursive:true});
                 sequence.push('write-start');
                 if (writeGate) await writeGate;
                 target.add(id);
+                if (!contact && url.searchParams.get('customerCopy') === '1') {
+                    customerRows.add(id);
+                    imported.add(id);
+                }
                 sequence.push('write-end');
                 if(delayAddReply){const reply=delayAddReply;delayAddReply=null;reply.stored();await reply.wait;}
                 return route.fulfill({status:201,json:{data:{variationId:id}}});
@@ -281,12 +285,43 @@ fs.mkdirSync(out,{recursive:true});
         assert.ok(rollbackBackup.pendingRemovals[accountA][41301]);
         assert.deepEqual(replays.slice(replayBeforeRollback),[[0,[41301]]]);
         assert.ok(a.has(41301),'Guest reconciliation must leave the account row for its owner');
+        // A guest repair has no new user intent. Broadcasting it would make tabs with sticky IO responses repair each other.
+        guest.add(41301);
+        const signalKey = 'o46-wish-change-'+theme+'-12';
+        const signalBeforeRepair = await probe.evaluate(key=>localStorage.getItem(key),signalKey);
+        await probe.evaluate(()=>O46Core.basketHeader.refresh());
+        assert.ok(!guest.has(41301));
+        assert.equal(await probe.evaluate(key=>localStorage.getItem(key),signalKey),signalBeforeRepair,
+            'An IO deletion repair must not trigger another round of peer repairs');
         await rollbackList.close();
         // An explicit, successful re-add reverses the earlier guest removal.
         await probe.evaluate(()=>new Promise(resolve=>eGuardians.apiservice.post('/rest/io/itemWishList/',{variationId:41301},async (r,status)=>{
             if(status===201) await O46Core.basketHeader.refreshAfterWrite(true);resolve();
         })));
         await known(probe,[41301]);await known(staleTab,[41301]);
+        // Set 428 v37: deleting an explicit guest re-add must still remove A's original row at A's next login.
+        const readd = () => probe.evaluate(() => new Promise(resolve =>
+            eGuardians.apiservice.post('/rest/io/itemWishList/', {variationId:41301}, async (response,status) => {
+                if (status===201) await O46Core.basketHeader.refreshAfterWrite(true);
+                resolve(status);
+            })
+        ));
+        assert.equal(await remove(probe,41301),200);
+        await known(probe,[]);
+        assert.ok(a.has(41301));
+        assert.equal(await login(probe,'a@shop.invalid'),200);
+        await expect.poll(()=>[...a],{message:'Second guest deletion must reach the original customer account'}).toEqual([]);
+        await known(probe,[]);
+        const shopKey = backupKey.replace('-0','-12');
+        assert.ok(!(await backupFor(probe,shopKey)).pendingRemovals?.[accountA]);
+        assert.equal(await readd(),201);
+        assert.equal(await logout(probe),200);await known(probe,[41301]);
+        assert.equal(await remove(probe,41301),200);assert.equal(await readd(),201);
+        await known(probe,[41301]);
+        assert.ok(!(await backupFor(probe,shopKey)).ids.includes(41301),'The re-add retains its account origin');
+        assert.equal(await login(probe,'b@shop.invalid'),200);await known(probe,b);
+        assert.ok(!b.has(41301),'A protected guest re-add cannot migrate to a different customer');
+        assert.equal(await logout(probe),200);await known(probe,b);
         const callsBeforeLogin=replays.length;
         assert.equal(await login(probe,'a@shop.invalid'),200);await known(probe,[41301]);
         assert.equal(replays.length,callsBeforeLogin);assert.ok(a.has(41301));

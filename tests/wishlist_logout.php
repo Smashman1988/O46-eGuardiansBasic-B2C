@@ -17,6 +17,10 @@ namespace IO\Api\Resources {
     class CustomerAuthenticationResource {public function store(): \Plenty\Plugin\Http\Response {global $contact,$loginResponse,$session;if($loginResponse===200){$contact=$GLOBALS['nextContact']??31;\pluginApp(\GuardiansBasic\Services\WishListMigration::class)->beforeNativeMigration($contact);$session->setSessionValue('migrate',true);if(!empty($GLOBALS['eagerLogin']))new \IO\Services\ItemWishListService($session);}return new \Plenty\Plugin\Http\Response(null,$loginResponse);} }
     class ItemWishListResource {
         function __construct(protected $request,protected $response){}
+        public function store(): \Plenty\Plugin\Http\Response {
+            $row=\pluginApp(\IO\Services\ItemWishListService::class)->addItemWishListEntry((int)$this->request->get('variationId'),(int)$this->request->get('quantity'));
+            return $this->response->create($row,201);
+        }
     }
     class SessionResource {
         function __construct(protected $response){}
@@ -145,6 +149,14 @@ namespace {
         $api->args['variationId']=14;$api->args['quantity']=2;
         check($res->store()->code===201 && $native->getItemWishListForAllPlentyIds()[17][14]['o46GuestOnly']==='customer','Duplicate native add must preserve migration protection');
         check($native->getItemWishListForAllPlentyIds()[17][14]['quantity']===3,'Preserve native quantities on repeated adds');
+        check($native->removeItemWishListEntry(14),'Remove protected guest copy');
+        $api->args['customerCopy']='1';
+        $api->args['wishScope']=WishListSessionResource::scope('session-two',0);
+        $writesBeforeReadd=$session->writes;
+        check($res->store()->code===201 && ($native->getItemWishListForAllPlentyIds()[17][14]['o46GuestOnly']??false)==='customer',
+            'An explicit guest re-add of a customer copy must keep IO migration protection');
+        check($session->writes===$writesBeforeReadd+1 && $native->getItemWishListForAllPlentyIds()[17][14]['quantity']===2,'One IO session write with native requested quantity');
+        unset($api->args['customerCopy'],$api->args['wishScope']);
         $eagerLogin=true;
         $loginResponse=401;
         check($login->store()->status()===401 && $owner()->getItemWishList()===[11,12,14],'Failed login lost restored guest rows');

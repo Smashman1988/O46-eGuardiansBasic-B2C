@@ -614,6 +614,11 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 if (source && ['POST','DELETE','GET'].includes(method)) {
                     try { prior = JSON.parse(guestStorage('getItem',wishKey(source))); } catch (_) {}
                 }
+                if (addedId && source?.guest && prior?.ownerScope === source.scope &&
+                    prior?.pendingRemovals?.[accountKey(prior.account)]?.[addedId]) {
+                    // The guest is re-adding a copy that still belongs to the previous account.
+                    url.searchParams.set('customerCopy','1');
+                }
                 let receipt;
                 xhr.done(response => {
                     if (response?.error) return;
@@ -783,6 +788,11 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                     } else if (queue[id] && queue[id] === prior?.pendingRemovals?.[target]?.[id]) {
                         // A successful re-add may only cancel a removal that predated its own request.
                         delete queue[id];
+                        if (owner.guest && matches && target === account && backup.account === account && currentAdd) {
+                            customer.add(id);
+                            backup.customerIds ||= [];
+                            if (!backup.customerIds.includes(id)) backup.customerIds.push(id);
+                        }
                     }
                 }
                 if (Object.keys(queue).length) pending[target] = queue;
@@ -1022,7 +1032,8 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 ...(customer.length ? {customerIds:customer} : {})});
         }
         if (restored) O46Core.wishPicker?.invalidateDocuments();
-        if (restored || reconciled) signal('wish',restored);
+        // The original deletion already notified peers. Signalling its guest repair can bounce stale reads between tabs.
+        if (restored) signal('wish',true);
         return [...known];
     }
     async function accept(basket, changed = true, authoritative = false, bootstrap = false, revision = storage('localStorage','getItem',signalKey)) {

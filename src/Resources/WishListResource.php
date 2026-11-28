@@ -61,13 +61,7 @@ class WishListResource extends ItemWishListResource
         $changed = false;
         foreach ($ids as $id) {
             if ($allowed[$id] && !isset($lists[$plenty][$id])) {
-                $row = pluginApp(\IO\DBModels\ItemWishList::class);
-                $row->variationId = $id;
-                $row->plentyId = $plenty;
-                $row->contactId = 0;
-                $row->quantity = 1;
-                $row->createdAt = date('Y-m-d H:i:s');
-                $lists[$plenty][$id] = $row->jsonSerialize();
+                $lists[$plenty][$id] = $this->guestRow($id, $plenty, 1);
                 $changed = true;
             }
             $existing = $lists[$plenty][$id]['o46GuestOnly'] ?? false;
@@ -80,6 +74,17 @@ class WishListResource extends ItemWishListResource
             return $this->response->create(null, 503);
         }
         return $this->response->create(['available' => array_keys(array_filter($allowed))], 200);
+    }
+
+    private function guestRow(int $id, int $plenty, int $quantity): array
+    {
+        $row = pluginApp(\IO\DBModels\ItemWishList::class);
+        $row->variationId = $id;
+        $row->plentyId = $plenty;
+        $row->contactId = 0;
+        $row->quantity = $quantity;
+        $row->createdAt = date('Y-m-d H:i:s');
+        return $row->jsonSerialize();
     }
 
     private function matchesGuestSession(): bool
@@ -165,10 +170,19 @@ class WishListResource extends ItemWishListResource
         if (($status[$id] ?? null) !== true) {
             return $this->response->create(null, $id < 1 || isset($status[$id]) ? 422 : 503);
         }
+        $customerCopy = $this->request->get('customerCopy') === '1';
+        if ($customerCopy && (!$this->request->get('wishScope') || !$this->matchesOwner())) {
+            return $this->response->create(null, 409);
+        }
         if ((int)pluginApp(\Plenty\Modules\Webshop\Contracts\ContactRepositoryContract::class)->getContactId() === 0) {
             $lists = pluginApp(\IO\Repositories\ItemWishListGuestRepository::class)->getItemWishListForAllPlentyIds();
             $plenty = \IO\Helper\Utils::getPlentyId();
             $row = $lists[$plenty][$id] ?? [];
+            if ($customerCopy) {
+                // Persist the row and its existing account origin together before IO can migrate it.
+                $row = $row ?: $this->guestRow($id, $plenty, 0);
+                $row['o46GuestOnly'] = 'customer';
+            }
             if (!empty($row['o46GuestOnly']) || !empty($row['o46MigrationOwner'])) {
                 // IO replaces the row on a duplicate add, which would discard its migration protection.
                 $row['quantity'] = ($row['quantity'] ?? 0) + (int)$this->request->get('quantity', 0);
