@@ -26,18 +26,21 @@ O46Core.wishPicker = (function () {
         return matches.length === 1 ? matches[0] : matches.includes(product.linked) ? product.linked : '';
     }
 
+    function isMarked(product, active) {
+        return !!saved && (active ? saved.has(active) : product.ids.some(id => product.rows[id][0] && saved.has(id)));
+    }
+
     function renderHeart(product) {
         const {heart, ids} = product;
         const active = selectedId(product);
-        const markedIds = saved ? ids.filter(id => product.rows[id][0] && saved.has(id)) : [];
-        const marked = active ? markedIds.includes(active) : markedIds.length > 0;
+        const marked = isMarked(product, active);
         if (saved) heart.setAttribute('aria-pressed', String(marked));
         else heart.removeAttribute('aria-pressed');
         heart.setAttribute('aria-label', (marked ? labels.remove : labels.add) + (product.title ? ' · ' + product.title : ''));
-        const busy = !!pending && ids.includes(pending.id);
+        const busy = !!pending && ids.some(id => pending.ids.has(id));
         heart.setAttribute('aria-busy', String(busy || !saved));
         heart.setAttribute('aria-disabled', String(!!pending));
-        const needsChoice = !active && ids.length > 1 && (!marked || markedIds.length > 1);
+        const needsChoice = !marked && ids.length > 1 && !active;
         if (needsChoice) {
             heart.setAttribute('aria-haspopup', 'dialog');
             heart.setAttribute('aria-controls', modal.id);
@@ -105,26 +108,33 @@ O46Core.wishPicker = (function () {
         }
     }
 
-    function write(product, id, remove) {
-        if (pending || !saved || saved.has(id) !== remove || !product.rows[id] ||
-            (!remove && (product.entry || !product.rows[id][0]))) return;
-        const ticket = pending = {id, session};
+    function write(product, ids, remove) {
+        if (pending || !saved || !ids.length || ids.some(id => !product.rows[id] || saved.has(id) !== remove ||
+            (!remove && (product.entry || !product.rows[id][0])))) return;
+        const ticket = pending = {ids:new Set(ids)};
+        const params = O46Core.basketHeader.wishParams({templateEvent:'tpl.item'});
         notice(product, '');
         for (const entry of products.values()) renderHeart(entry);
         if (dialog) { save.disabled = true; modal.setAttribute('aria-busy', 'true'); }
-        async function complete(response, code) {
-            const written = !response?.error && (remove ? code === 200 && response?.data === true :
-                code === 201 && String(response?.data?.variationId) === id);
-            const verified = written && await O46Core.basketHeader.refreshAfterWrite(true);
-            if (pending !== ticket || session !== ticket.session) {
-                return;
-            }
+
+        function send(id, done) {
+            const data = {...params, variationId:id};
+            const complete = (response, code) => done(!response?.error && (remove
+                ? code === 200 && response?.data === true
+                : code === 201 && String(response?.data?.variationId) === id));
+            if (remove) eGuardians.apiservice.delete('/rest/io/itemWishList/' + id, data, complete);
+            else eGuardians.apiservice.post('/rest/io/itemWishList/', data, complete);
+        }
+
+        async function finish(confirmed) {
+            // A tab can revalidate its session during the write. Read the current owner after a confirmed change.
+            const verified = confirmed > 0 && await O46Core.basketHeader.refreshAfterWrite(true);
+            if (pending !== ticket) return;
             pending = null;
             modal.removeAttribute('aria-busy');
-            // sync() has applied the same private IO read used by the list and the other hearts.
-            if (verified && saved && saved.has(id) === !remove) {
+            if (verified && confirmed === ids.length && saved && ids.every(id => saved.has(id) === !remove)) {
                 if (dialog?.product === product) closeDialog();
-                notice(product, window.messageServiceTranslations?.[remove ? 'wishlistminus' : 'wishlistplus'] || '');
+                if (!remove) notice(product, window.messageServiceTranslations?.wishlistplus || '');
             } else if (dialog?.product === product) {
                 dialog.error = labels.error;
             } else {
@@ -133,9 +143,20 @@ O46Core.wishPicker = (function () {
             for (const entry of products.values()) renderHeart(entry);
             if (dialog) renderDialog();
         }
-        const data = O46Core.basketHeader.wishParams({variationId:id, templateEvent:'tpl.item'});
-        if (remove) eGuardians.apiservice.delete('/rest/io/itemWishList/' + id, data, complete);
-        else eGuardians.apiservice.post('/rest/io/itemWishList/', data, complete);
+        if (ids.length === 1) {
+            send(ids[0], written => finish(Number(written)));
+            return;
+        }
+        async function removeGroup() {
+            let confirmed = 0;
+            for (const id of ids) {
+                if (pending !== ticket) break;
+                if (await new Promise(resolve => send(id, resolve))) confirmed++;
+            }
+            await finish(confirmed);
+        }
+        // Serialize the IO session writes and let login/logout wait for the whole user action.
+        O46Core.basketHeader.trackWishWrite(removeGroup());
     }
 
     // Build the picker only when opened. A leaf always points to one exact IO variation.
@@ -187,7 +208,7 @@ O46Core.wishPicker = (function () {
             choices = options.get(filters[dim.key]);
         }
         // A catalog can contain identical public attributes and packs. Use a stable,
-        // product-relative letter only for those rows, including in removal mode.
+        // product-relative letter only for those rows.
         function signature(id) { return JSON.stringify([...attributes.map(dim => dim.text(id)), unit(id)]); }
         function letter(index) {
             let result = '';
@@ -232,9 +253,9 @@ O46Core.wishPicker = (function () {
         field.append(button);
     }
     function renderDialog() {
-        const {product, remove, filters} = dialog;
+        const {product, filters} = dialog;
         const {rows, names} = product;
-        let choices = product.ids.filter(id => rows[id][0] && saved.has(id) === remove);
+        const choices = product.ids.filter(id => rows[id][0] && !saved.has(id));
         if (!choices.includes(dialog.selected)) dialog.selected = '';
         fields.replaceChildren();
         const attributes = Object.entries(names).map(([key, field]) => ({
@@ -249,7 +270,7 @@ O46Core.wishPicker = (function () {
         }
         content.classList.toggle('eg-wish-compact', choices.length <= 6);
         status.textContent = dialog.error || '';
-        save.textContent = title.textContent = remove ? labels.remove : labels.add;
+        save.textContent = title.textContent = labels.add;
         save.disabled = !!pending || !dialog.selected;
     }
 
@@ -277,16 +298,18 @@ O46Core.wishPicker = (function () {
             return;
         }
         const active = selectedId(product);
-        const marked = product.ids.filter(id => product.rows[id][0] && saved.has(id));
-        const remove = active ? marked.includes(active) : marked.length > 0;
-        const id = active || (remove && marked.length === 1 ? marked[0] : product.ids.length === 1 ? product.ids[0] : '');
-        if (id) {
-            if (!remove && !product.rows[id][0]) notice(product, labels.unavailable);
-            else write(product, id, remove);
+        if (isMarked(product, active)) {
+            write(product, active ? [active] : product.ids.filter(id => saved.has(id)), true);
             return;
         }
-        if (!remove && !product.ids.some(id => product.rows[id][0])) { notice(product, labels.unavailable); return; }
-        dialog = {product, remove, filters: {}, selected: '', error: ''};
+        const id = active || (product.ids.length === 1 ? product.ids[0] : '');
+        if (id) {
+            if (!product.rows[id][0]) notice(product, labels.unavailable);
+            else write(product, [id], false);
+            return;
+        }
+        if (!product.ids.some(id => product.rows[id][0])) { notice(product, labels.unavailable); return; }
+        dialog = {product, filters: {}, selected: '', error: ''};
         renderDialog();
         const parent = product.heart.closest('.modal.show');
         if (parent) {
@@ -371,7 +394,7 @@ O46Core.wishPicker = (function () {
             renderDialog();
             [...fields.querySelectorAll('button')].find(el => el.dataset.wishKey === wishKey && el.dataset.wishValue === wishValue)?.focus();
         });
-        save.addEventListener('click', () => { if (dialog) write(dialog.product, dialog.selected, dialog.remove); });
+        save.addEventListener('click', () => { if (dialog) write(dialog.product, [dialog.selected], false); });
         $(modal).on('hidden.bs.modal', () => { dialog = null; });
         document.addEventListener('click', event => {
             const heart = event.target.closest?.('.eg-wish-heart');

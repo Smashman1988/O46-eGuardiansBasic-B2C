@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Ein Klick auf das rote Herz entfernt die ausgewählte Variante direkt. Ohne ausgewählte Größe entfernt das Herz alle gemerkten Varianten dieses Artikels. Die Merkliste zeigt den von IO bestätigten Stand.
+
 - Wer nach dem Abmelden eine Kontovariante entfernt, erneut merkt und nochmals entfernt, findet sie beim nächsten Login im selben Konto weiterhin gelöscht. Beim erneuten Merken bleibt die Gastkopie vor der automatischen Übernahme in ein anderes Konto geschützt. Der Abgleich einer bereits bestätigten Gastlöschung löst keine weiteren Abgleiche in anderen Tabs aus.
 
 - Wird eine im Kundenkonto gemerkte Variante nach dem Abmelden entfernt, berücksichtigt der Shop die vorgemerkte Löschung auch bei späteren IO-Antworten im Gastbrowser. Erscheint die Variante dort erneut, entfernt der Shop die Gastkopie. Die Änderung im Kundenkonto erfolgt bei der nächsten Anmeldung mit demselben Konto.

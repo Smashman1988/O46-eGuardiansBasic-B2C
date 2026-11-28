@@ -571,6 +571,11 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
     // Ceres and the theme share these existing reads and writes. Keep IO's query, headers and events.
     let routedJquery, loginRequests = 0, wishRead = null;
     const wishWrites = new Set();
+    function trackWishWrite(task) {
+        wishWrites.add(task);
+        const done = () => wishWrites.delete(task);
+        task.then(done, done);
+    }
     function routeWishRequests() {
         const jq = window.jQuery;
         if (!wishApi || !jq?.ajaxPrefilter || routedJquery === jq) return;
@@ -634,8 +639,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 });
                 if (method === 'POST' || method === 'DELETE') {
                     const finished = new Promise(resolve => xhr.always(() => queueMicrotask(() => resolve(Promise.all([receipt,wishRead])))));
-                    wishWrites.add(finished);
-                    finished.then(() => wishWrites.delete(finished));
+                    trackWishWrite(finished);
                 }
             }
             if (path) settings.url = wishApi + path + url.search;
@@ -1313,7 +1317,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
         }
         if (!receive(record(), false) || hasWishes()) return refresh();
     }
-    return { start, accept, refresh, refreshAfterWrite, invalidate, get ownerEpoch() { return ownerEpoch; },
+    return { start, accept, refresh, refreshAfterWrite, trackWishWrite, invalidate, get ownerEpoch() { return ownerEpoch; },
         get pendingRead() { return request; },
         get pendingWishWrite() { return wishWrites.size ? Promise.all([...wishWrites, wishRead]) : wishRead; },
         wishParams(data) { return ownerToken ? {...data,wishScope:ownerToken} : data; }

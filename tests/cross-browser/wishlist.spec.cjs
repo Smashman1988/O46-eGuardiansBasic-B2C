@@ -131,7 +131,7 @@ test('Merklistenherz mit bestätigten Antworten, Hover, Touch und Wiederholung',
 test('Kartenherz bestätigt nur den im Sitzungsabgleich gespeicherten Zustand', async ({context,page,shop}) => {
     const io = await session(context, []);
     await shop.open();
-    const product = card(page,10002), button = heart(product), notice = product.getByRole('status');
+    const product = card(page,10002), button = heart(product), notice = product.locator('[data-wish-notice]');
     await state(button,false);
     await page.evaluate(()=>Object.assign(window.messageServiceTranslations,{wishlistplus:'Gespeichert',wishlistminus:'Entfernt'}));
     const error = await page.locator('#eg-wish-picker').getAttribute('data-error');
@@ -141,14 +141,17 @@ test('Kartenherz bestätigt nur den im Sitzungsabgleich gespeicherten Zustand', 
         await expect.poll(()=>io.writes.length).toBe(index+1);
         expect(io.writes[index]).toEqual([removing ? 'DELETE' : 'POST',110002]);
         io.confirm(true,persisted);
-        await expect(notice).toHaveText(persisted ? (removing ? 'Entfernt' : 'Gespeichert') : error);
+        await expect(button).toHaveAttribute('aria-busy','false');
+        await expect(notice).toHaveText(persisted ? (removing ? '' : 'Gespeichert') : error);
+        if (removing && persisted) await expect(notice).toBeHidden();
+        else await expect(notice).toBeVisible();
         await state(button,io.ids.has(110002));
         expect(io.reads).toBe(index+2);
     }
 });
 
 test('Varianten zwischen Karte, Schnellansicht, Produktseite und Verlauf', async ({context,page,shop}) => {
-    const io = await session(context, [], 17);
+    const io = await session(context, [999], 17);
     await shop.open();
     const first = card(page,10001), button = heart(first);
     await state(button,false);
@@ -182,15 +185,37 @@ test('Varianten zwischen Karte, Schnellansicht, Produktseite und Verlauf', async
     await expect.poll(() => io.writes[3]).toEqual(['POST',102]);
     io.confirm(true);
     await state(heart(quick),true);
+    // The selected quickview size is removed directly, leaving its sibling in the list.
+    await heart(quick).click();
+    await expect.poll(() => io.writes[4]).toEqual(['DELETE',102]);
+    await expect(quick.locator('.eg-wish-content')).toBeHidden();
+    io.confirm(true);
+    await state(heart(quick),false);
+    await state(button,true);
+    expect([...io.ids]).toEqual([999,101]);
+    await heart(quick).click();
+    await expect.poll(() => io.writes[5]).toEqual(['POST',102]);
+    io.confirm(true);
+    await state(heart(quick),true);
     await quick.locator('.close:visible').click();
+
+    // One card click removes its saved sizes, then reconciles the private list once.
+    const before = io.reads;
     await button.click();
-    await expect(picker.locator('[data-wish-id]')).toHaveCount(2);
-    await expect(picker.locator('[data-wish-save]')).toBeDisabled();
-    await pickerChoice(page,101);
-    await expect.poll(() => io.writes[4]).toEqual(['DELETE',101]);
+    await expect(picker).toBeHidden();
+    await expect.poll(() => io.writes[6]).toEqual(['DELETE',101]);
+    io.confirm(true);
+    await expect.poll(() => io.writes[7]).toEqual(['DELETE',102]);
+    io.confirm(true);
+    await state(button,false);
+    expect([...io.ids]).toEqual([999]);
+    expect(io.reads).toBe(before+1);
+
+    await button.click();
+    await pickerChoice(page,102);
+    await expect.poll(() => io.writes[8]).toEqual(['POST',102]);
     io.confirm(true);
     await state(button,true);
-    await expect.poll(() => [...io.ids]).toEqual([102]);
     await first.locator('a.thumb-title').click();
     const detail = heart(page.locator('article.single'));
     await state(detail,true);
@@ -200,6 +225,25 @@ test('Varianten zwischen Karte, Schnellansicht, Produktseite und Verlauf', async
     await state(button,true);
     await page.goForward();
     await state(detail,true);
+});
+
+test('Teilweise bestätigtes Entfernen behält die übrige Größe und den anderen Artikel', async ({context,page,shop}) => {
+    const io = await session(context,[101,102,110002],17);
+    await shop.open();
+    const product = card(page,10001), button = heart(product);
+    await state(button,true);
+    const before = io.reads;
+    await button.click();
+    await expect(page.locator('#eg-wish-picker')).toBeHidden();
+    await expect.poll(() => io.writes).toEqual([['DELETE',101]]);
+    io.confirm(true);
+    await expect.poll(() => io.writes).toEqual([['DELETE',101],['DELETE',102]]);
+    io.confirm(false);
+    await expect(product.getByRole('status')).toContainText(/Merkliste/);
+    await state(button,true);
+    await state(heart(card(page,10002)),true);
+    expect([...io.ids]).toEqual([102,110002]);
+    expect(io.reads).toBe(before+1);
 });
 
 test('Beide Tabs verwerfen den alten Herzzustand während des Kontowechsels',async ({context,page,shop})=>{
