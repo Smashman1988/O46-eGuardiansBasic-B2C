@@ -837,7 +837,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
         // The deletion was already confirmed in the source session. Keep it out of the positive backup.
         for (const id of ids) known.delete(id);
         const missing = [...outstanding];
-        let changed = false;
+        let notifyPeers = false;
         for (let offset = 0; offset < missing.length && generation === ticket; offset += 100) {
             const batch = missing.slice(offset,offset+100);
             try {
@@ -848,12 +848,13 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 const result = (await response.json())?.data?.removed;
                 if (!Array.isArray(result) || !result.every(id=>batch.includes(id))) break;
                 for (const id of result) outstanding.delete(id);
-                changed ||= result.length > 0;
+                // A guest-only receipt disappears after this repair. A peer may still be reading the old IO row.
+                notifyPeers ||= result.some(id => !owner.guest || !pending[account]?.[id]);
             } catch (_) { break; }
         }
         if (outstanding.size) pending[target] = Object.fromEntries([...outstanding].map(id => [id,queue[id]]));
         else delete pending[target];
-        return changed;
+        return notifyPeers;
     }
     function markGuestLogin(key, guestScope, pending, succeeded = false) {
         if (!key) return;
@@ -917,7 +918,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 customerIds.delete(Number(id));
             }
         }
-        const reconciled = await applyRemovals(owner,known,pending,ticket,account);
+        const notifyPeers = await applyRemovals(owner,known,pending,ticket,account);
         if (generation !== ticket) return ids;
         function save(record) {
             record.ownerScope = owner.scope;
@@ -937,7 +938,7 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
             save({scope:verified, ids:[...guestIds],
                 imported:[...guestIds].filter(id => imported.has(id) || known.has(id)),
                 customerIds:[...known], restoreAfterLogin:true});
-            if (reconciled) signal('wish');
+            if (notifyPeers) signal('wish');
             return [...known];
         }
         // Recover provenance from IO even if this tab lost its storage.
@@ -1036,8 +1037,8 @@ O46Core.basketHeader = O46Core.basketHeader || (function () {
                 ...(customer.length ? {customerIds:customer} : {})});
         }
         if (restored) O46Core.wishPicker?.invalidateDocuments();
-        // The original deletion already notified peers. Signalling its guest repair can bounce stale reads between tabs.
-        if (restored) signal('wish',true);
+        // Account-backed guest removals retain their receipt until login and need no second signal.
+        if (restored || notifyPeers) signal('wish',restored);
         return [...known];
     }
     async function accept(basket, changed = true, authoritative = false, bootstrap = false, revision = storage('localStorage','getItem',signalKey)) {

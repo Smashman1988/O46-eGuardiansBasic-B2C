@@ -373,3 +373,9 @@ Der lokale B2B-Transfer auf Basis von `8f4b83e` verwendet die öffentlichen Vari
 ### Direktes Entfernen · B2C Core v39 und B2B Core v53
 
 Ein Klick auf ein rotes Herz entfernt die ausgewählte Variante. Ohne konkrete Auswahl entfernt das Herz alle gemerkten Varianten dieses Artikels. Bei der Händlermatrix zählt die ausgewählte Zeile. Das Entfernen auf der Merklistenseite betrifft die angeklickte Zeile. Die bestehenden privaten IO-Schreibvorgänge laufen je Variante nacheinander. Ein anschließender zentraler Abgleich aktualisiert die Anzeige und berücksichtigt auch teilweise erfolgreiche Löschungen. [Lokale Prüfergebnisse](../.cache/wishlist-direct-remove/Pruefbericht.md)
+
+### Native Prüfung von v39 auf 428 und lokale B2C-Korrektur in v40
+
+Alle zehn ausgelieferten B2C-Assets entsprachen v39. Im Gastbrowser entfernte ein Klick auf das rote Kartenherz die Größen L und M ohne Rückfrage. Im zweiten Tab erschien L erneut auf der Merkliste und in der lokalen Sicherung, obwohl IO beide Löschungen bestätigt hatte und die Gastliste bereits leer war. Der zweite Tab hatte seine Sitzungsantwort vor Abschluss des Löschabgleichs angefordert. In v40 entwertet der bestehende tabübergreifende Abgleich diese ältere Antwort, sobald IO die Korrektur einer reinen Gastlöschung bestätigt. Der Regressionstest bildet die beiden überlappenden Lesevorgänge nach. [Native Messung und lokale Gegenprobe](../.cache/native-v39-428/Pruefbericht.md)
+
+Im lokalen B2B-Stand `a26f96e` (Core v53) sind Kartenherzen, vier Herzzustände, Quickview, Varianten-Picker, Direktlöschung und die Anbindung der Händlerzeile bereits vorhanden. Alle zwölf Assets entsprechen dem zuvor lokal geprüften Paket. Die neue Zwei-Tab-Korrektur steht für B2B noch aus. Voraussetzung ist die erfolgreiche native Prüfung des korrigierten B2C-Stands auf 428.

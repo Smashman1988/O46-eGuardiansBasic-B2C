@@ -2,9 +2,11 @@
 
 ## Unreleased · B2C develop
 
+- When a guest removes several sizes, an open wish list discards an older IO response after IO confirms the guest removal during reconciliation. The removed sizes stay out of the browser backup.
+
 - Clicking a saved heart removes the selected variation immediately. With no size selected, the heart removes all saved variations of that product. The wish list shows the result confirmed by IO.
 
-- When a signed-out shopper removes, re-adds and removes an account favourite again, it stays removed on the next sign-in to that account. IO keeps the re-added guest copy out of other customers’ accounts. Reconciling a confirmed guest removal no longer triggers further reads in other tabs.
+- When a signed-out shopper removes, re-adds and removes an account favourite again, it stays removed on the next sign-in to that account. IO keeps the re-added guest copy out of other customers’ accounts. While the removal is pending for that account, reconciling the guest copy requires no further signal to other tabs.
 
 - When a shopper signs out and removes a variation saved in their account, the shop also checks later IO guest responses against that pending removal. If the variation reappears, the shop removes the guest copy. The account is updated the next time the shopper signs in to the same account.
 
