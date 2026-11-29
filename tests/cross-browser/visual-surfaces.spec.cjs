@@ -1,6 +1,40 @@
 const { test, expect } = require('./storefront.cjs');
 const path = require('node:path');
 
+test('Warenkorb richtet die Checkout-Buttons an der sichtbaren Amazon-Fläche aus', async ({page}) => {
+    await page.setContent(`<body data-o46-basket-sync><div class="widget-grid"><div class="widget-inner"><div>
+        <div class="widget widget-link"><a class="btn btn-block">zur Kasse</a></div>
+        <div class="amazon-pay-button-wrapper"><div class="amazon-pay-button" style="width:500px"></div></div>
+        <div class="widget paypal-smart-button">PayPal</div>
+    </div></div></div></body>`);
+    for (const asset of ['checkout', 'main']) {
+        await page.addStyleTag({path: path.join(__dirname, '../../resources/css', asset + '.min.css')});
+    }
+    // On 428 the painted gold surface is inside the shadow root and stops at 600px.
+    const host = page.locator('.amazon-pay-button');
+    await host.evaluate(element => {
+        element.attachShadow({mode:'open'}).innerHTML = '<div id="gold" style="max-width:600px;height:32px"></div>';
+    });
+    const column = page.locator('.widget-inner');
+    const buttons = page.locator('.btn, #gold, .paypal-smart-button');
+    for (const width of [365, 600, 683]) {
+        await column.evaluate((element, width) => { element.style.width = width + 'px'; }, width);
+        const edges = await buttons.evaluateAll(elements => elements.map(element => {
+            const {left, right} = element.getBoundingClientRect();
+            return [left, right];
+        }));
+        expect(edges).toHaveLength(3);
+        const [left, right] = edges[0];
+        expect(right - left).toBe(Math.min(width, 600));
+        expect(edges).toEqual([[left, right], [left, right], [left, right]]);
+    }
+    await page.locator('body').evaluate(element => element.removeAttribute('data-o46-basket-sync'));
+    await expect(page.locator('.btn')).toHaveCSS('width', '683px');
+    await page.locator('body').evaluate(element => element.setAttribute('data-o46-basket-sync', ''));
+    await host.evaluate(element => element.remove());
+    await expect(page.locator('.btn')).toHaveCSS('width', '683px');
+});
+
 test('Kassenlogos behalten Proportionen und Textflucht unabhängig von der Listenposition', async ({page}) => {
     const logo = (width, height) => 'data:image/svg+xml,' +
         encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`);

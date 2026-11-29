@@ -18,7 +18,7 @@ Der lokale Vergleich verwendete das Header-Markup aus dem Warenkorb von 428 und 
 
 Auf 428 hatten „zur Kasse“, der Amazon-Wrapper und das äußere Amazon-Element dieselbe linke Kante und dieselbe Breite. Desktop waren das 663,6 px, mobil 364,7 px. Das Theme gibt dem äußeren Element bereits 100 % Breite und 50 px Höhe. Mobil schloss auch die sichtbare goldene Fläche bündig ab.
 
-Im breiten Desktop-Container endete die goldene Fläche vor der rechten Kante. Das SDK setzte am Element eine Inline-Breite von 500 px. Amazon dokumentiert für diese Integration einen unterstützten Breitenbereich von 150 bis 500 px. Eine weitere Breitenregel am Shop-Container würde diese Grenze nicht aufheben. Der Express-Button behält deshalb seine bestehende Darstellung. [Amazon Pay – Responsive button logic](https://developer.amazon.com/docs/amazon-pay-checkout/amazon-pay-script.html#responsive-button-logic)
+Bei Checkout-CSS v6 endete die goldene Fläche im breiten Desktop-Container vor der rechten Kante. Die Inline-Breite von 500 px betraf das äußere Element. Die Messung der tatsächlich dargestellten Fläche und die Korrektur mit v7 sind unten dokumentiert.
 
 Die lokale Breitenprobe verwendete statische Bildausschnitte der sichtbaren Express-Elemente von 428. Der Vergleich der Spaltenkanten und der lokalen Vorher-/Nachher-Bilder ergab keine Änderung. Es wurde kein Anbieter-Skript im lokalen Vergleich ausgeführt.
 
@@ -35,7 +35,7 @@ Der alte CSS-Selektor erwartete eine andere Verschachtelung und beschränkte sic
 | Google Pay | 40 / 40 px | 40 / 40 px |
 | Amazon Pay | 74 / 66 px | 40 / 40 px |
 
-Die Amazon-Zeile maß auf 428 in beiden Ansichten 86,3 px. Im lokalen Vergleich maß sie jeweils 57 px. Er verwendete die Ceres-Listenstruktur, die sichtbaren Beschreibungen und Logoausschnitte von 428. Alle sechs Logos waren vertikal zentriert, die Texte hatten eine gemeinsame linke Kante, und der grüne Auswahlrahmen blieb erhalten. Keine der zwölf lokal geprüften Zeilen hatte horizontalen Überlauf. Die endgültigen Zeilenhöhen mit den neuen Assets im bereitgestellten Shop sind noch offen.
+Die Amazon-Zeile maß mit v5 auf 428 in beiden Ansichten 86,3 px. Im lokalen Vergleich maß sie jeweils 57 px. Er verwendete die Ceres-Listenstruktur, die sichtbaren Beschreibungen und Logoausschnitte von 428. Alle sechs Logos waren vertikal zentriert, die Texte hatten eine gemeinsame linke Kante, und der grüne Auswahlrahmen blieb erhalten. Keine der zwölf lokal geprüften Zeilen hatte horizontalen Überlauf.
 
 ## Dateien und Prüfungen
 
@@ -44,4 +44,39 @@ Die Amazon-Zeile maß auf 428 in beiden Ansichten 86,3 px. Im lokalen Vergleich 
 - 300 Twig-Headerkontexte bestanden. In Chrome bestanden fünf vorhandene Header- und Layouttests mit einem Worker. Die beiden pixelgenauen Header-Referenzbilder wurden nach Prüfung der Differenz aktualisiert. Alle abweichenden Pixel lagen im 35 × 31 px großen Herzbereich.
 - Der ergänzte Logotest in `tests/cross-browser/visual-surfaces.spec.cjs` bestand bei 320 und 754 px. Er prüft große und kleine Logos, deren Seitenverhältnis, vertikale Zentrierung und Textausrichtung.
 - Beim Positionieren der nativen Kassenaufnahme liefen einzelne Fokus- und Wartebefehle in ein Zeitlimit. Nach dem Schließen des Adressdialogs konnten beide vollständigen Bildausschnitte gesichert und visuell kontrolliert werden.
-- Asset-Abgleich und `git diff --check` bestanden. Die neuen Assets liegen lokal auf B2C `develop`. Es erfolgten kein Commit, Push, Merge, Sync oder Deployment.
+- Asset-Abgleich und `git diff --check` bestanden. Codex hat weder die lokalen Änderungen übertragen noch ein Deployment ausgeführt.
+
+## Native Nachprüfung nach der Bereitstellung von v9/v6
+
+Im vom Nutzer geöffneten Chrome-Tab lud sowohl der Warenkorb als auch die Gastkasse die Ressourcen `/plugin/428/guardiansbasic/css/main.min.css?v=9` und `/plugin/428/guardiansbasic/css/checkout.min.css?v=6`. Geprüft wurden 1680 × 950 und mobil emulierte 390 × 844 CSS-Pixel.
+
+| Messung auf 428 | Desktop | Mobil |
+| --- | ---: | ---: |
+| Headerhöhe vorher → jetzt | 63,98 → 63,98 px | 60,67 → 61,00 px |
+| Gefülltes Herz | 35 × 35 px | 35 × 35 px |
+| Abstand Merklistenlink zu Konto | 25 px | 13,9 px |
+| Amazon-Logo in der Kasse | 59,8 × 40 px | 59,8 × 40 px |
+| Amazon-Zeile vorher → jetzt | 86,3 → 56,3 px | 86,3 → 56,3 px |
+| Wirksame Außenbreite des Express-Buttons | 663,6 px | 364,7 px |
+
+Das Herz war in beiden Aufnahmen deckend rot (`#de443a`) mit sichtbarem Tastaturfokus. Position und Breite des Merklistenlinks stimmten auf ganze Pixel mit der Vorher-Messung überein. Die Navigationsflächen überlappten sich nicht. Der Header hatte 0 px horizontalen Überlauf.
+
+Alle zwölf Logoansichten bewahrten die Proportionen des jeweiligen Bildes. Banküberweisung, PayPal, Kreditkarte, SEPA, Google Pay und Amazon Pay waren vertikal zentriert. Ihre Beschreibungen begannen auf einer gemeinsamen Achse und blieben innerhalb der jeweiligen Zeile. Liste, Zeilen und gesamte Kassenseite hatten 0 px horizontalen Überlauf. Der bestehende grüne Innenrahmen der bereits gewählten Amazon-Zeile entsprach der Vorher-Messung (`rgb(118, 174, 0)`, 1,5 px). Es wurde keine Zahlungsart gewechselt.
+
+**Warenkorb auf breitem Desktop. Das Ziel gleicher sichtbarer Buttonbreiten ist verfehlt.** Im bereitgestellten Screenshot (2565 × 1423 Bildpixel) sind „zur Kasse“ und PayPal jeweils 1025 Bildpixel breit. Der goldene Amazon-Button ist einschließlich Rand rund 900 Bildpixel breit. Alle drei beginnen an derselben linken Kante. Die rechte Amazon-Kante endet rund 125 Bildpixel früher.
+
+Die frühere Breitenmessung erfasste das äußere Amazon-Element. Dort hatte die Theme-Regel `.amazon-pay-button { width: 100% !important; }` Vorrang vor der Inline-Breite des SDK (Desktop 500 px, mobil 364,656 px). Der mobile Warenkorb als Gesamtseite hatte die zuvor dokumentierten 5 px Überbreite, der Header und das äußere Express-Element jeweils 0 px.
+
+![Native Nachprüfung auf Testpluginset 428, Header und Gastkasse auf Desktop und Mobil](428-v9-v6.png)
+
+## Warenkorb mit Checkout-CSS v7 · lokale Korrektur
+
+Im geöffneten Chrome-Warenkorb auf 428 mit v6 maß die Spalte 683,33 CSS-Pixel. Der goldene Bereich im Shadow DOM hatte eine eigene Maximalbreite von 600 px. Bei 600 px Spaltenbreite verliefen die drei Kantenpaare nativ von x = 897 bis 1497. Mobil bei 390 px Viewport verliefen sie von x = 5 bis 369,67.
+
+Checkout-CSS v7 begrenzt im B2C-Warenkorb den gemeinsamen Inhalt der ShopBuilder-Spalte mit Amazon-Button auf 600 px und zentriert ihn. In schmaleren Spalten nutzt die Übersicht weiterhin die verfügbare Breite. Damit stehen auch Gutschein, Summe und Checkout-Buttons in einer Flucht.
+
+Im lokalen Chrome-Test bei 365, 600 und 683 px Spaltenbreite waren alle drei Kantenpaare gleich. Bei 683 px Spaltenbreite blieben 600 px sichtbare Buttonbreite. Der Test prüfte zusätzlich eine Seite ohne Warenkorbkennzeichnung und eine Spalte mit leerem Amazon-Wrapper. In beiden Fällen standen die vollen 683 px zur Verfügung. Der bestehende Test für Kassenlogos bestand ebenfalls.
+
+Die Vorschau verwendet das gebaute v7-Stylesheet mit den gemessenen Spaltenbreiten und statischen Ausschnitten der tatsächlich gerenderten Express-Buttons von 428. [Desktop](Express-v7-Desktop.png) · [Mobil](Express-v7-Mobil.png)
+
+Die native Prüfung der ausgelieferten v7 steht aus. Während der Messung lieferte 428 v6 aus.

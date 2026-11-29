@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Im Warenkorb mit Amazon Express nutzt die Bestellübersicht bis zu 600 px Breite. „Zur Kasse“, Amazon und PayPal schließen links und rechts bündig ab.
+
 - Der Merklistenlink im Header verwendet auf Desktop und Mobil ein dauerhaft gefülltes rotes Herz. In der Kasse sind Zahlungsartenlogos auf 40 px Höhe begrenzt und behalten ihr Seitenverhältnis.
 
 - Im Warenkorb und an der Kasse öffnet „Gutscheincode einlösen“ das native Eingabefeld. In breiten Spalten stehen Überschrift, Eingabefeld und Button in einer Zeile. In schmalen Spalten erscheint das Feld darunter. Ein aktiver Gutschein öffnet das Feld automatisch.

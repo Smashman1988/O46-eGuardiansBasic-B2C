@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- In baskets with Amazon Express, the order summary uses up to 600 px. The checkout, Amazon and PayPal buttons share both edges.
+
 - The header wishlist link now shows a solid red heart on desktop and mobile. Checkout caps payment logos at 40 px high and preserves their aspect ratios.
 
 - In the basket and checkout, “Redeem a coupon code” opens the native input. Wide columns show the heading, input and button on one line. Narrow columns show the input below the heading. An applied coupon opens the field automatically.

@@ -16255,6 +16255,11 @@ h3 {
 .paypal-express-button {
     text-align: center;
 }
+/* Keep the basket summary aligned with the 600px visible Amazon Express button. */
+[data-o46-basket-sync] .widget-grid > .widget-inner > div:has(> .amazon-pay-button-wrapper > .amazon-pay-button) {
+    max-width: min(100%, 600px);
+    margin-inline: auto;
+}
 .amazon-pay-button {
     width: 100% !important;
     height: 50px !important;
