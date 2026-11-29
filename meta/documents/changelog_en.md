@@ -2,6 +2,10 @@
 
 ## Unreleased · B2C develop
 
+- idealo uses the original parameter order and character encoding from main. Adtraction emits the original sequence and number of order and URL referrer scripts, including when both referrers match.
+
+- If a regular IO read reports a deleted guest wishlist variation again, the browser reconciles that variation and renews its removal receipt. An absence reported after 30 seconds without another rollback clears the receipt. An explicit successful re-add takes effect immediately.
+
 - When a guest removes several sizes, an open wish list discards an older IO response after IO confirms the guest removal during reconciliation. The removed sizes stay out of the browser backup.
 
 - Clicking a saved heart removes the selected variation immediately. With no size selected, the heart removes all saved variations of that product. The wish list shows the result confirmed by IO.

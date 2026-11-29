@@ -201,6 +201,48 @@ fs.mkdirSync(out,{recursive:true});
         assert.deepEqual([...guest],[]);assert.deepEqual(restores,[]);
         await context.close();replays.length=0;legacyProfile=true;
 
+        // A new private IO read can return a guest row even after a successful repair.
+        shop=20;
+        const restoredSize=1454653;
+        guest.add(restoredSize);
+        const guestTab=await launch();
+        await known(guestTab,[restoredSize]);
+        const removeGuestSize = () => guestTab.evaluate(id=>new Promise((resolve,reject)=>{
+            eGuardians.apiservice.delete('/rest/io/itemWishList/'+id,O46Core.basketHeader.wishParams({variationId:id}),
+                (response,code)=>code===200 && response.data===true ? resolve() : reject(new Error('DELETE failed')));
+        }),restoredSize);
+        await removeGuestSize();
+        await guestTab.evaluate(()=>O46Core.basketHeader.pendingWishWrite);
+        // The 428 trace still contained the deleted row after 81 seconds.
+        await guestTab.clock.install();
+        for (let rollback=1;rollback<=4;rollback++) {
+            if (rollback>1) await guestTab.clock.setSystemTime(Date.now()+27_000*(rollback-1));
+            guest.add(restoredSize);
+            await guestTab.evaluate(()=>O46Core.basketHeader.refresh());
+            await known(guestTab,[]);
+            assert.deepEqual([...guest],[],'IO must reconcile each independent rollback');
+            assert.equal(replays.length,rollback);
+            await guestTab.evaluate(()=>O46Core.basketHeader.refresh());
+        }
+        // A deliberate successful re-add supersedes this deletion immediately.
+        await guestTab.evaluate(id=>new Promise((resolve,reject)=>{
+            eGuardians.apiservice.post('/rest/io/itemWishList/',{variationId:id},
+                (response,code)=>code===201 ? resolve() : reject(new Error('POST failed')));
+        }),restoredSize);
+        await guestTab.evaluate(()=>O46Core.basketHeader.pendingWishWrite);
+        await guestTab.evaluate(()=>O46Core.basketHeader.refresh());
+        await known(guestTab,[restoredSize]);
+        assert.equal(replays.length,4);
+        await removeGuestSize();
+        await guestTab.evaluate(()=>O46Core.basketHeader.pendingWishWrite);
+        await guestTab.clock.setSystemTime(Date.now()+120_000);
+        await guestTab.evaluate(()=>O46Core.basketHeader.refresh());
+        await known(guestTab,[]);
+        const settled = await backupFor(guestTab,backupKey.replace('-0','-20'));
+        assert.equal(settled.pendingRemovals?.guest,undefined,'A settled guest deletion releases its receipt');
+        assert.equal(replays.length,4,'An absent row triggers no additional write');
+        guest.clear();await context.close();replays.length=0;legacyProfile=true;
+
         // Set 428: POST returned 201, the first basket contained both IDs, then a
         // navigation returned just the old guest row. There was no DELETE or stock pruning.
         shop=18;

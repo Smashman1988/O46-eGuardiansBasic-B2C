@@ -7,13 +7,18 @@ const {setViewport} = require('./viewport.cjs');
 // Use Playwright's verified launcher and lifecycle on every OS. A second CDP
 // connection uses the browser's default profile without Playwright's focus override.
 const test=base.extend({
-    context: async ({context,browserName,channel},use,info)=>{
+    launchOptions: [async ({launchOptions,browserName},use) => {
+        if (browserName!=='chromium') return use(launchOptions);
+        await use({...launchOptions,channel:launchOptions.channel || 'chromium',args:[
+            ...(launchOptions.args || []),'--enable-automation','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0'
+        ]});
+    },{scope:'worker'}],
+    context: async ({context,browser,browserName},use,info)=>{
         if(browserName!=='chromium') return use(context);
-        let owner, observer, observedContext;
+        let observer, observedContext;
         try {
             try {
-                owner=await chromium.launch({channel:channel || 'chromium',headless:true,args:['--enable-automation','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
-                const control=await owner.newBrowserCDPSession();
+                const control=await browser.newBrowserCDPSession();
                 const command=await control.send('Browser.getBrowserCommandLine');
                 await control.detach();
                 const arg=command.arguments.find(arg=>arg.startsWith('--user-data-dir='));
@@ -38,7 +43,7 @@ const test=base.extend({
             }
             await use(observedContext);
         } finally {
-            try { await observer?.close(); } finally { await owner?.close(); }
+            await observer?.close();
         }
     }
 });

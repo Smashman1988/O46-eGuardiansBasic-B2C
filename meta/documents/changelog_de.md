@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht · B2C develop
 
+- idealo verwendet wieder die ursprüngliche Parameterfolge und Zeichenkodierung von main. Adtraction gibt Bestell- und URL-Referrer wieder in der ursprünglichen Reihenfolge und Anzahl aus, auch bei übereinstimmenden Referrern.
+
+- Meldet IO eine bestätigte Gastlöschung beim nächsten regulären Abruf erneut als vorhanden, gleicht der Browser diese Variante nochmals ab. Jede bestätigte Korrektur erneuert die Vormerkung. Nach 30 Sekunden ohne erneuten Widerspruch gibt eine leere Rückmeldung die Vormerkung frei. Ein bewusstes erneutes Hinzufügen gilt sofort.
+
 - Entfernt ein Gast mehrere Größen, verwirft eine parallel geöffnete Merkliste eine ältere IO-Antwort, sobald IO die Gastlöschung nachträglich bestätigt. Dadurch bleiben die entfernten Größen auch aus der lokalen Sicherung gelöscht.
 
 - Ein Klick auf das rote Herz entfernt die ausgewählte Variante direkt. Ohne ausgewählte Größe entfernt das Herz alle gemerkten Varianten dieses Artikels. Die Merkliste zeigt den von IO bestätigten Stand.

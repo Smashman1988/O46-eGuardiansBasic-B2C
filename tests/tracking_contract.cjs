@@ -8,7 +8,6 @@ const after = JSON.parse(fs.readFileSync(afterFile));
 const targets = {34:'1650743749',46:'1963991560',47:'1968260932',48:'1970752041'};
 const programs = {34:1650746450,46:1964449345,47:1968267155,48:1970752346};
 const fields = ['title','firstName','lastName','company','street','houseNumber','additionalAddressLine','postalCode','city','country','email','combinedPhone','birthdate','birthplace','nationality'];
-const names = ['Été & "Öl" + 50% / 帽子',"Crème d'été",'Leinen'];
 async function main() {
     const browser = await chromium.launch();
     const output = {twig:after.twig, cases:{}, externalTransmissions:0, providerConversions:0};
@@ -62,31 +61,25 @@ async function main() {
             assert.deepEqual(next.contextCalls,old.contextCalls);
             assert.deepEqual(next.events,old.events);
             assert.deepEqual(next.n2g,old.n2g);
-            if(key.startsWith('idealo-clean-')){
-                const a=new URL(old.pixel), b=new URL(next.pixel);
-                assert.equal(a.origin+a.pathname,b.origin+b.pathname);
-                assert.deepEqual([...a.searchParams],[...b.searchParams]);
-                assert.deepEqual(JSON.parse('['+a.searchParams.get('bsk')+']'),JSON.parse('['+b.searchParams.get('bsk')+']'));
-                assert.deepEqual(old.blocked,[old.pixel]);
+            const exactPartner = key.startsWith('idealo-') || key.startsWith('adtraction-') ||
+                key === 'voucher-only' || key === 'mixed-networks';
+            if (exactPartner) {
+                assert.equal(data.html,before.cases[key].html,key+' raw Twig output differs from main');
+                assert.deepEqual(next.blocked,old.blocked,key+' intercepted request sequence differs from main');
+                assert.deepEqual(next.receipts,old.receipts,key+' partner receipts differ from main');
+            }
+            if(key.startsWith('idealo-')){
+                assert.equal(next.pixel,old.pixel,key+' browser URL differs from main');
                 assert.deepEqual(next.blocked,[next.pixel]);
-                assert.deepEqual(old.variationCalls,[101,202,101]);assert.deepEqual(next.variationCalls,[101,202]);
-            } else if(key.startsWith('idealo-')){
-                const url=new URL(next.pixel), params=url.searchParams;
-                assert.equal(url.host,'marketing.net.idealo-partner.com');
-                assert.equal(url.pathname,'/ts/i5619682/tsa');
-                assert.deepEqual([...params.keys()],['typ','trc','ctg','sid','cid','orv','orc','bsk']);
-                const positions=JSON.parse('['+params.get('bsk')+']');
-                assert.deepEqual(positions.map(p=>p.prn),names);
-                assert.deepEqual(positions.map(p=>p.pid),['101','202','101']);
-                assert.deepEqual(positions.map(p=>p.qty),['2','1','1']);
-                assert.deepEqual(positions.map(p=>p.pri),['19.95','15.6','10']);
-                for(const p of positions)assert.equal(p.brn,'Marque & Fils '+p.pid);
-                const oldParams=new URL(old.pixel).searchParams;
-                assert.throws(()=>JSON.parse('['+oldParams.get('bsk')+']'),SyntaxError);
-                for(const k of ['typ','trc','ctg','sid','cid','orc','orv'])assert.equal(params.get(k),oldParams.get(k));
+                assert.deepEqual(next.variationCalls,old.variationCalls);
+                const params=new URL(next.pixel).searchParams;
                 assert.equal(params.get('orc'),'EUR');assert.equal(params.get('orv'),'60.5');
-                assert.deepEqual(old.variationCalls,[101,202,101]);assert.deepEqual(next.variationCalls,[101,202]);
-                assert.equal(next.blocked.length,1);
+                if (key.startsWith('idealo-clean-')) {
+                    const positions=JSON.parse('['+params.get('bsk')+']');
+                    assert.deepEqual(positions.map(p=>p.pid),['101','202','101']);
+                    assert.deepEqual(positions.map(p=>p.qty),['2','1','1']);
+                    assert.deepEqual(positions.map(p=>p.pri),['19.95','15.6','10']);
+                }
             } else if(key==='voucher-only'){
                 for(const version of [old,next]){
                     assert.equal(new URL(version.pixel).searchParams.get('bsk'),'');
@@ -104,15 +97,12 @@ async function main() {
                 const [,id,mode,discount]=key.split('-');
                 const different=mode.startsWith('different');
                 const ext=v=>v.scripts.filter(s=>s.src);
-                const expected=mode==='same'?old.scripts.slice(0,-1):old.scripts;
-                assert.deepEqual(next.scripts,expected,key+' order, sources and consent');
+                assert.deepEqual(next.scripts,old.scripts,key+' order, sources and consent');
                 assert.deepEqual(next.adt,old.adt);
-                const previous=mode==='same'?old.receipts.slice(0,1):old.receipts;
-                assert.deepEqual(next.receipts,previous,key+' data at simulated partner');
-                assert.equal(next.receipts.length,different?2:1);
-                if(mode==='same')assert.deepEqual(old.receipts,[...next.receipts,...next.receipts]);
+                const expectedLoads=different || mode==='same' ? 2 : 1;
+                assert.equal(next.receipts.length,expectedLoads);
                 for(const receipt of next.receipts)assert.deepEqual(receipt.data,next.adt);
-                assert.equal(ext(next).length,different?2:1);
+                assert.equal(ext(next).length,expectedLoads);
                 assert.equal(new URL(ext(next)[0].src).searchParams.get('ap'),targets[id]);
                 if(different){
                     const otherPartner=mode.slice('different'.length);

@@ -35,7 +35,7 @@ for (const v of [2, 3]) {
             name === 'seo_pagination' ? {O46_SEO_HISTORY_FIXTURES: path.join(dir, 'heads.json')} : {});
     }
     const old = path.join(dir, 'old.json'), current = path.join(dir, 'new.json');
-    test('tracking_render.php', [twig, old, 'dca87e4'], tag + '-baseline');
+    test('tracking_render.php', [twig, old, '259a6c0d79a8d7be1d49c47ec1be5781c6cd9ac9'], tag + '-baseline');
     test('tracking_render.php', [twig, current], tag + '-current');
     test('tracking_contract.cjs', [old, current, path.join(dir, 'receipts.json')], tag);
     test('wish_list_layout.php', [twig, ceres], tag);
