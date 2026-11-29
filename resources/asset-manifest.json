@@ -2,12 +2,12 @@
   "schemaVersion": 4,
   "assets": {
     "css/checkout.min.css": {
-      "version": 5,
-      "sha256": "8e9d738535f7167c77b885115edb54333cd008dbb82e2f33106b3ea9f5373243"
+      "version": 6,
+      "sha256": "e9e257c34da36048dae9ab334cdadc1d519c20d02504f6dfdb1c518b4c3578ce"
     },
     "css/main.min.css": {
-      "version": 8,
-      "sha256": "0e99c15150ff957c1788d06727c9efbf3102e9579eace250e778397a28eea6e2"
+      "version": 9,
+      "sha256": "5fd3576a5b1f654dd38193817b66939a34c99d7093d959a6639fc1a7455e6ba7"
     },
     "js/cat.min.js": {
       "version": 5,

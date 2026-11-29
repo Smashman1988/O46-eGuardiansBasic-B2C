@@ -13028,8 +13028,13 @@ html.ie .cmp-paginator {
     -webkit-box-align: center;
     align-items: center;
 }
-div.payment-method-select > div > ul > li:nth-child(2) > label > div.icon > img {
-    max-height: 50px;
+.payment-method-select .provider-select-label > .icon > img {
+    display: block;
+    max-width: 100%;
+    max-height: 40px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
 }
 .cmp-method-list .method-list-item.has-error label,
 .cmp-method-list .method-list-item.has-error .label {

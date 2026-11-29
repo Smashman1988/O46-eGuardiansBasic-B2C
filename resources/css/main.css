@@ -6921,6 +6921,10 @@ html:not(.mobile-magic) .btn-basket-open:hover .basket-prev-small{
     display: block;
     color: #504e4b;
 }
+#page-header .wishlist-link:focus-visible {
+    outline: 2px solid #63794e;
+    outline-offset: -2px;
+}
 .wishlist-link .wishlist-count{
     position: absolute;
     font-size: 14px;

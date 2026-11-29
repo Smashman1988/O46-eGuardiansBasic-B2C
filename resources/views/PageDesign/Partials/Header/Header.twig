@@ -70,9 +70,10 @@
                         </button>
                         {% endif %}
                         <a href="{{ services.category.getURLById(5483) }}" title="Zur Merkliste" class="btn-mobile-nav wishlist-link noWishListItems text-black">
-                            <span class="icon-heart1 fs35"></span> 
+                            <svg class="fs35" width="35" height="35" viewBox="0 0 24 24" fill="#de443a" style="vertical-align: -2px" aria-hidden="true" focusable="false">
+                                <path d="M21.55 4.4c-1.27-1.27-2.93-1.9-4.6-1.91s-3.33.63-4.6 1.9l-.35.36-.35-.35c-1.27-1.27-2.94-1.9-4.6-1.9s-3.33.63-4.6 1.9-1.9 2.94-1.9 4.6.63 3.33 1.9 4.6l8.84 8.84c.39.39 1.02.39 1.41 0l8.84-8.84c1.27-1.27 1.9-2.93 1.91-4.6s-.63-3.33-1.91-4.6z"/>
+                            </svg>
                             <span class="mobile-btn-txt ml-1">{{ trans("GuardiansBasic::Template.bookmarks") }}</span>
-                            </span>
                         </a>
                         <button data-eg-event="click" data-eg-handler="modalContent" data-eg-href="{{ loginPreviewUrl }}" data-eg-title="{{ loginTitles[lang]|default('Login') }}" class="btn-unstyled btn-login-open btn-mobile-nav text-black" aria-label="{{ trans('GuardiansBasic::Template.mykonto') }}">
                             <span class="icon-user fs35"></span> 

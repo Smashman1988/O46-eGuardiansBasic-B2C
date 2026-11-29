@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Der Merklistenlink im Header verwendet auf Desktop und Mobil ein dauerhaft gefülltes rotes Herz. In der Kasse sind Zahlungsartenlogos auf 40 px Höhe begrenzt und behalten ihr Seitenverhältnis.
+
 - Im Warenkorb und an der Kasse öffnet „Gutscheincode einlösen“ das native Eingabefeld. In breiten Spalten stehen Überschrift, Eingabefeld und Button in einer Zeile. In schmalen Spalten erscheint das Feld darunter. Ein aktiver Gutschein öffnet das Feld automatisch.
 
 - Das Gutscheinfeld berücksichtigt die Länge der übersetzten Platzhalter. In besonders schmalen Spalten kann der Einlösen-Button unter das Feld wechseln, damit der Eingabehinweis lesbar bleibt.

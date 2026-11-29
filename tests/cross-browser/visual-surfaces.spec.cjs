@@ -1,4 +1,38 @@
 const { test, expect } = require('./storefront.cjs');
+const path = require('node:path');
+
+test('Kassenlogos behalten Proportionen und Textflucht unabhängig von der Listenposition', async ({page}) => {
+    const logo = (width, height) => 'data:image/svg+xml,' +
+        encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`);
+    const row = (name, width, height) => `<li class="method-list-item">
+        <label class="provider-select-label"><div class="icon">
+            <img class="img-fluid" src="${logo(width,height)}" alt="">
+        </div><div class="content">${name}</div></label></li>`;
+    await page.setContent(`<div class="payment-method-select"><fieldset><div class="cmp-method-list list">
+        <ul class="method-list">${row('Großes Logo',150,100)}${row('Kleines Logo',43,32)}</ul>
+        </div></fieldset></div>`);
+    for (const asset of ['checkout','main']) {
+        await page.addStyleTag({path:path.join(__dirname,'../../resources/css',asset+'.min.css')});
+    }
+    for (const width of [320,754]) {
+        await page.setViewportSize({width,height:800});
+        const [large,small] = await page.locator('.provider-select-label').evaluateAll(labels =>
+            labels.map(label => {
+                const image = label.querySelector('img').getBoundingClientRect();
+                const text = label.querySelector('.content').getBoundingClientRect();
+                const box = label.getBoundingClientRect();
+                return {width:image.width, height:image.height, right:image.right, text:text.left,
+                    centered:Math.abs(image.top + image.height/2 - box.top - box.height/2) < 1};
+            }));
+        expect([large.width,large.height]).toEqual([60,40]);
+        expect([small.width,small.height]).toEqual([43,32]);
+        expect(large.text).toBe(small.text);
+        for (const item of [large,small]) {
+            expect(item.centered).toBe(true);
+            expect(item.right).toBeLessThanOrEqual(item.text);
+        }
+    }
+});
 
 // Pixel references use Windows Chrome with fixed fonts and a fixed viewport.
 // The other profiles exercise the same controls with their own rendering engine.

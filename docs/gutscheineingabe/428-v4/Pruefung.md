@@ -30,6 +30,24 @@ Die Textbreiten sind mit der im Theme verwendeten Open Sans Regular bei 15 px er
 
 Die bisherige Umschaltbreite und die festen Innenabstände ließen dem nativen Feld zu wenig Platz. Das Checkout-CSS schaltet jetzt bei 42,5 em Containerbreite in die gemeinsame Zeile. In schmaleren Feldern sparen kompaktere Abstände und das Ausblenden des zweiten Geschenksymbols im Button Platz. Bei besonders wenig Platz darf der Button unter das Feld wechseln. Das Gutschein-Icon der Überschrift bleibt sichtbar.
 
-Der lokale Browsertest misst die übersetzten Platzhalter im gerenderten Ceres-Feld. Mit v4 reproduzierte er den Fehler bereits im deutschen Warenkorb bei 580 px Spaltenbreite. Mit dem gebauten v5 bestanden Warenkorb und Kasse in allen fünf Sprachen, einschließlich der schmalen Spalten mit 295 und 325 px. Der Asset-Abgleich bestätigte die gebauten Min-Dateien und den Versionsverweis. Der native Nachweis auf 428 steht für v5 aus.
+Der lokale Browsertest misst die übersetzten Platzhalter im gerenderten Ceres-Feld. Mit v4 reproduzierte er den Fehler bereits im deutschen Warenkorb bei 580 px Spaltenbreite. Mit dem gebauten v5 bestanden Warenkorb und Kasse in allen fünf Sprachen, einschließlich der schmalen Spalten mit 295 und 325 px. Der Asset-Abgleich bestätigte die gebauten Min-Dateien und den Versionsverweis.
 
 ![Französisches und spanisches Gutscheinfeld bei 325 px Spaltenbreite, links v4 auf 428, rechts v5 im lokalen Browsertest](Gastkasse-FR-ES-Vergleich.png)
+
+## Nativ auf 428 mit v5
+
+Im geöffneten Chrome-Warenkorb und in der von dort aufgerufenen Gastkasse lud jede der fünf Sprachfassungen `/plugin/428/guardiansbasic/css/checkout.min.css?v=5`. Geprüft wurden 23 Darstellungen. Je Sprache wurden beide Seiten bei 390 und 1680 px Browserbreite geöffnet. Hinzu kamen der italienische Warenkorb bei 1440 px und die französische und spanische Gastkasse bei 360 px. Die schmalen Ansichten wurden mit der Chrome-Viewport-Emulation geprüft.
+
+| Sprachfassung | Freier Platz hinter dem vollständigen Platzhalter im mobilen Warenkorb | Freier Platz in der mobilen Gastkasse |
+| --- | ---: | ---: |
+| DE | 83,8 px | 33,4 px |
+| EN | 80,1 px | 39,4 px |
+| FR | 55,0 px | 14,2 px |
+| IT | 78,0 px | 36,1 px |
+| ES | 64,4 px | 23,7 px |
+
+Die Tabelle gilt für 390 px Browserbreite, entsprechend 364,7 px im Warenkorb und 324,7 px in der Gastkasse. Verglichen wurden die verfügbare innere Feldbreite und die Breite des tatsächlich gerenderten Platzhaltertextes in Open Sans Regular bei 15 px. Auch die drei zusätzlichen Ansichten zeigten die vollständigen Texte.
+
+In allen zehn breiten Ansichten standen Überschrift, Eingabe, Button und Pfeil in einer Zeile. In allen 23 Ansichten lagen die Bedienelemente innerhalb des Widgets und überlappten sich nicht. Der Tastaturfokus auf der Überschrift war als 2 px breite olivgrüne Kontur sichtbar. Das Widget selbst hatte 0 px horizontalen Überlauf. Einzelne Gesamtseiten meldeten 5 px Überbreite, die beim Öffnen und Schließen gleich blieb.
+
+![Checkout-CSS v5 auf 428 im breiten deutschen Warenkorb sowie in der schmalen französischen und spanischen Gastkasse](../428-v5/Gutscheinfeld-428.png)
