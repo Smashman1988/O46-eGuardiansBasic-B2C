@@ -1,5 +1,5 @@
 {# Ceres 5.0.86, resources/js/src/app/components/wishList/WishList.vue (AGPL-3.0).
-   Layout for WishList.vue and WishListItem.vue. Keep native quantity and purchase bindings on Ceres updates. #}
+   The wishlist passes the variant minimum to the native Ceres basket action. #}
 <!-- SSR:template(wish-list) -->
 <script type="x/template" data-component="wish-list">
 {% verbatim %}
@@ -47,18 +47,8 @@
             <del>{{ $translate("Ceres::Template.crossPriceRRP", {price: wishListItem.prices.rrp.unitPrice.formatted || $options.filters.currency(wishListItem.prices.rrp.unitPrice.value)}) }}</del>
             <span class="o46-wish-discount" v-if="Math.round(100 * (1 - unitPrice / wishListItem.prices.rrp.unitPrice.value)) > 0">−{{ Math.round(100 * (1 - unitPrice / wishListItem.prices.rrp.unitPrice.value)) }}%</span>
           </template>
-          <small v-if="quantity > 1">{{ $translate("Ceres::Template.basketSum") }}: {{ quantity * unitPrice | currency }}*</small>
         </div>
         <div class="o46-wish-actions">
-          <quantity-input
-              @quantity-change="quantity = $event"
-              :value="wishListItem.variation.intervalOrderQuantity"
-              :min="wishListItem.variation.minimumOrderQuantity"
-              :max="wishListItem.variation.maximumOrderQuantity"
-              :timeout="0"
-              :interval="wishListItem.variation.intervalOrderQuantity"
-              :variation-id="wishListItem.variation.id">
-          </quantity-input>
           <div class="o46-wish-remove">
             <button type="button" @click="removeItem()" data-testing="remove-wlist-item" :aria-label="$translate('Ceres::Template.wishListDelete')">
               <i class="fa fa-trash-o" aria-hidden="true"></i>
@@ -69,19 +59,22 @@
                 :variation-id="wishListItem.variation.id"
                 :is-salable="!!wishListItem.filter && wishListItem.filter.isSalable"
                 :has-children="!!wishListItem.filter && wishListItem.filter.hasActiveChildren"
-                :interval-quantity="wishListItem.variation.intervalOrderQuantity || 1"
-                :minimum-quantity="wishListItem.variation.minimumOrderQuantity"
+                :minimum-quantity="Number(wishListItem.variation.minimumOrderQuantity) || Number(wishListItem.variation.intervalOrderQuantity) || 1"
                 :maximum-quantity="!!wishListItem.variation.maximumOrderQuantity && wishListItem.variation.maximumOrderQuantity > 0 ? wishListItem.variation.maximumOrderQuantity : null"
                 :order-properties="wishListItem.properties.filter((prop) => prop.property.isOderProperty)"
                 :has-order-properties="wishListItem.hasOrderProperties"
                 :has-required-order-property="wishListItem.hasRequiredOrderProperty"
-                :use-large-scale="false"
-                :show-quantity="false"
-                :item-url="wishListItem | itemURL"
                 :has-price="wishListItem | hasItemDefaultPrice"
-                :is-wish-list="true"
-                :prop-quantity="quantity"
-                :item-type="wishListItem.item.itemType">
+                :item-type="wishListItem.item.itemType" inline-template>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-appearance mobile-width-button"
+                    :disabled="isLoading || !isSalable || !hasPrice || hasChildren || requiresProperties || isSet
+                        || !Number.isFinite(minimumQuantity) || minimumQuantity <= 0 || (maximumQuantity > 0 && minimumQuantity > maximumQuantity)"
+                    @click="updateQuantity(minimumQuantity); addToBasket()">
+                  <icon icon="shopping-cart" class="fa-lg mobile-icon-right" :loading="isLoading"></icon>
+                  {{ $translate("Ceres::Template.singleItemAddToBasket") }}
+                </button>
+              </div>
             </add-to-basket>
           </div>
         </div>

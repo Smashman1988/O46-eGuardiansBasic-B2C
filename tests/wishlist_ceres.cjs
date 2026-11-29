@@ -22,7 +22,7 @@ function row(id) {
         await checkMount(true);
         await checkMount(false, true);
         await checkMount(true, true);
-        console.log('Ceres wishlist: price context, quantity, basket POST, both mount orders, HTTP 503 and retry, hidden variants, guest recovery and request counts passed.');
+        console.log('Ceres wishlist: direct minimum-quantity purchases, no navigation or quantity controls, required properties, price context, both mount orders, HTTP 503 and retry, hidden variants, guest recovery and request counts passed.');
     } finally { await browser.close(); }
 
     async function checkMount(coreFirst, afterLogout = false) {
@@ -59,15 +59,24 @@ function row(id) {
                     item.data.filter.isSalable = item.id !== 103;
                     item.data.stock = {net: item.id === 106 ? 0 : 2};
                     item.data.prices.rrp = {currency:'EUR',isNet:false,unitPrice:{value:20}};
-                    if (item.id === 102) item.data.prices.default = {currency:'CHF',isNet:false,unitPrice:{value:5,formatted:'CHF 5.00'}};
-                    if (item.id === 101) item.data.prices.specialOffer = {...item.data.prices.default,unitPrice:{value:4}};
+                    if (item.id === 102) {
+                        item.data.variation.minimumOrderQuantity = 2;
+                        item.data.hasRequiredOrderProperty = false;
+                        item.data.prices.default = {currency:'CHF',isNet:false,unitPrice:{value:5,formatted:'CHF 5.00'}};
+                    }
+                    if (item.id === 101) {
+                        item.data.stock.net = 1;
+                        item.data.variation.maximumOrderQuantity = 1;
+                        item.data.prices.specialOffer = {...item.data.prices.default,unitPrice:{value:4}};
+                    }
                 }
                 return route.fulfill({json:{data:{documents,inactiveVariationIds:ids.has(999)?[999]:[],wishListPruned:pruned}}});
             }
             if (u.pathname === '/rest/io/basket/items' && route.request().method()==='POST') {
                 const fields = new URLSearchParams(route.request().postData());
-                basketWrites.push([Number(fields.get('variationId')), Number(fields.get('quantity'))]);
-                return route.fulfill({json:{data:{variationId:101,quantity:2,price:4}}});
+                const variationId = Number(fields.get('variationId')), quantity = Number(fields.get('quantity'));
+                basketWrites.push([variationId, quantity]);
+                return route.fulfill({json:{data:{variationId,quantity,price:variationId === 101 ? 4 : 5}}});
             }
             if (route.request().method()==='DELETE') {
                 const id = Number(u.pathname.split('/').pop()); writes.push(id);
@@ -147,13 +156,28 @@ function row(id) {
             await page.evaluate(rrp => { ceresStore.state.wishList.wishListItems[0].data.prices.rrp = rrp; }, rrp);
             assert.equal(await first.locator('del, .o46-wish-discount').count(),0);
         }
-        await first.locator('[data-testing="quantity-btn-increase"]').click();
-        await page.waitForFunction(()=>document.querySelector('.o46-wish-prices small')?.textContent.includes('8*'));
-        await Promise.all([
-            page.waitForResponse(response=>new URL(response.url()).pathname==='/rest/io/basket/items'),
-            first.locator('.o46-wish-buy button').click()
-        ]);
-        assert.deepEqual(basketWrites,[[101,2]]);
+        assert.equal(await page.locator('.o46-wish-actions input, .o46-wish-actions .qty-btn').count(),0);
+        const listUrl = page.url();
+        const buy = id => page.locator('[data-wish-entry="'+id+'"] .o46-wish-buy button');
+        async function checkDirectPurchase(id) {
+            assert.equal(await buy(id).innerText(),'Ceres::Template.singleItemAddToBasket');
+            await Promise.all([
+                page.waitForResponse(response=>new URL(response.url()).pathname==='/rest/io/basket/items'),
+                buy(id).click()
+            ]);
+            assert.equal(page.url(),listUrl);
+        }
+        await checkDirectPurchase(101);
+        await checkDirectPurchase(102);
+        await page.evaluate(()=>{
+            const variation = ceresStore.state.wishList.wishListItems.find(row=>row.id===102).data.variation;
+            variation.minimumOrderQuantity = 0;
+            variation.intervalOrderQuantity = 0.5;
+        });
+        await checkDirectPurchase(102);
+        assert.deepEqual(basketWrites,[[101,1],[102,2],[102,0.5]]);
+        await page.evaluate(()=>{ ceresStore.state.wishList.wishListItems.find(row=>row.id===102).data.hasRequiredOrderProperty = true; });
+        assert.equal(await buy(102).isDisabled(),true);
         await control(101).click();
         await page.waitForFunction(()=>document.querySelector('[data-wish-entry="101"] [role=status]').textContent.length>0);
         assert.deepEqual(await page.evaluate(()=>ceresStore.state.wishList.wishListItems.map(i=>i.id)),[101,102,103,106]);

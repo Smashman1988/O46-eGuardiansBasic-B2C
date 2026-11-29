@@ -17,14 +17,7 @@
 .o46-wish-price sup { font-size: 11px; }
 .o46-wish-prices del { color: #63665e; font-size: 13px; }
 .o46-wish-discount { color: #a72a27; background: #fbeceb; border-radius: 4px; padding: 2px 5px; font-size: 12px; font-weight: bold; }
-.o46-wish-prices small { flex-basis: 100%; text-align: right; }
-.o46-wish-actions { grid-area: actions; position: relative; align-self: start; display: grid; grid-template-columns: auto auto minmax(0,1fr); align-items: center; gap: 6px; }
-.o46-wish-actions .qty-box { display: grid !important; grid-template-columns: 34px 34px 34px; grid-template-areas: "less value more"; height: 44px !important; }
-.o46-wish-actions .qty-btn-container { display: contents !important; }
-.o46-wish-actions .qty-input, .o46-wish-actions .qty-btn { width: 100%; min-width: 0; height: 44px; border: 1px solid #ccd0c6; padding: 0; align-items: center; }
-.o46-wish-actions .qty-input { grid-area: value; border-inline: 0; border-radius: 0; }
-.o46-wish-actions [data-testing="quantity-btn-decrease"] { grid-area: less; border-radius: 5px 0 0 5px; }
-.o46-wish-actions [data-testing="quantity-btn-increase"] { grid-area: more; border-radius: 0 5px 5px 0; }
+.o46-wish-actions { grid-area: actions; position: relative; align-self: start; display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; }
 .o46-wish-remove { width: 44px; }
 .o46-wish-remove button { width: 44px; height: 44px; }
 .o46-wish-remove .eg-wish-heart[aria-pressed="true"]:hover { color: #b7352e; fill: currentColor; }
@@ -43,9 +36,7 @@
     .o46-wish-image { height: 88px; align-self: center; }
     .o46-wish-name { font-size: 15px; }
     .o46-wish-prices { justify-content: flex-start; }
-    .o46-wish-prices small { text-align: left; }
     .o46-wish-actions { margin-top: 4px; }
-    .o46-wish-actions .qty-box { grid-template-columns: 40px 32px 40px; }
     .o46-wish-buy .btn { padding-inline: 5px; }
     .o46-wish-buy .btn i { display: none; }
 }
