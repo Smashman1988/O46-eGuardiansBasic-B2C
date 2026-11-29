@@ -2,8 +2,8 @@
   "schemaVersion": 4,
   "assets": {
     "css/checkout.min.css": {
-      "version": 1,
-      "sha256": "9bf47285af9957edb26e66b14901b94533d2d42acb2522d0df4af3c91aaecaee"
+      "version": 3,
+      "sha256": "0a1895dd4d920b92605857b8c6575ab7e5647f791fd41f35af1c82706b5e4300"
     },
     "css/main.min.css": {
       "version": 8,

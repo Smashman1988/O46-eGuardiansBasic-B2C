@@ -1,1 +1,10 @@
-<!-- Insert markup for coupon here -->
+<details class="o46-coupon" v-o46-active-coupon="$store.state.basket.data.couponCode">
+    <summary>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/>
+            <path d="M15 8v1m0 2v2m0 2v1"/>
+        </svg>
+        {{ trans('GuardiansBasic::Template.checkoutCouponHeading') }}
+    </summary>
+    <div class="o46-coupon__body"><coupon></coupon></div>
+</details>

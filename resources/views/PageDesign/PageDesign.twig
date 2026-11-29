@@ -54,6 +54,7 @@
     ? 'category-basket' in bodyClasses
     : (category.id|default(0) > 0 and category.id == config('IO.routing.category_basket'))) %}
 {% set isBasketPage = currentTemplate == 'tpl.basket' or isBasketCategory %}
+{% set hasCheckoutWidgets = isBasketPage or currentTemplate == 'tpl.checkout' or (currentTemplate == 'tpl.category.content' and ('category-checkout' in bodyClasses|default([]) or (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')))) %}
 {% set isWishListPage = currentTemplate == 'tpl.wish-list' or (currentTemplate == 'tpl.category.content'
     and category.id|default(0) > 0 and category.id == config('IO.routing.category_wish-list')) %}
 {# Use the template selected by the IO controller, never a return URL or request templateType. #}
@@ -234,9 +235,15 @@
             {% include getPartial('header') %}
             <div id="page-body" {% if currentTemplate == "tpl.wish-list" %}class="isWishList"{% elseif urls.templateType == 'home' %}class="isHome"{% endif %}>
             {% endif %}
-            {% block PageBody %}
-                <!-- inject content of inherited templates here -->
-            {% endblock %}
+            {% if hasCheckoutWidgets and isVueView %}
+                {# Wrap the native tag emitted by Ceres CouponWidget before Vue compiles the page. #}
+                {% set couponPanel %}{% include "GuardiansBasic::Basket.Components.Coupon" %}{% endset %}
+                {{ block('PageBody')|replace({'<coupon></coupon>': couponPanel})|raw }}
+            {% else %}
+                {% block PageBody %}
+                    <!-- inject content of inherited templates here -->
+                {% endblock %}
+            {% endif %}
             </div>
             {% if isQuickView %}
             {% if isVueView %}
@@ -392,7 +399,13 @@
             {% if assetName is defined and assetName == 'ceres-checkout' %}
                 {{ LayoutContainer.show("Ceres::Checkout.AfterScriptsLoaded") }}
             {% endif %}                    
-            {% if isBasketPage or currentTemplate == 'tpl.checkout' or (currentTemplate == 'tpl.category.content' and ('category-checkout' in bodyClasses|default([]) or (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')))) %}
+            {% if hasCheckoutWidgets %}
+                <script>
+                    // The browser owns the disclosure. Only a newly confirmed code opens it automatically.
+                    Vue.directive('o46-active-coupon', function (panel, binding) {
+                        if (binding.value && binding.value !== binding.oldValue) panel.open = true;
+                    });
+                </script>
                 {% include "GuardiansBasic::Basket.Partials.CheckoutWidgets" %}
             {% endif %}
             {% if isBasketPage %}

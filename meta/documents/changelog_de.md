@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Im Warenkorb und an der Kasse lässt sich „Gutschein einlösen“ aufklappen. Ein aktiver Gutschein öffnet das native Feld automatisch. Bestehende ShopBuilder-Platzierungen bleiben erhalten.
+
 - Warenkorb und Kasse verwenden den bestätigten Warenwert, Gutschein und Versandpreis für die Versandkostenanzeige. Die UVP je Position und die Gesamtersparnis folgen den bestätigten Variantenpreisen ohne zusätzliche Sitzungsabfrage.
 
 - idealo verwendet wieder die ursprüngliche Parameterfolge und Zeichenkodierung von main. Adtraction gibt Bestell- und URL-Referrer wieder in der ursprünglichen Reihenfolge und Anzahl aus, auch bei übereinstimmenden Referrern.

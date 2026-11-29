@@ -30,11 +30,13 @@ function renderTemplates() {
     const code = String.raw`
         require $argv[1];
         $templates = ['Ceres::PageDesign.Macros.LayoutContainer' => '{% macro show(name) %}{% endmacro %}'];
+        $templates['GuardiansBasic::Basket.Components.Coupon'] = file_get_contents($argv[2].'/resources/views/Basket/Components/Coupon.twig');
         if (getenv('O46_BASKET_SYNC_REFERENCE')) $templates['Basket/Partials/QuantitySync.twig'] = file_get_contents(getenv('O46_BASKET_SYNC_REFERENCE'));
         if (getenv('O46_BASKET_EXTRAS_REFERENCE')) $templates['PageDesign/Components/dusparst.twig'] = file_get_contents(getenv('O46_BASKET_EXTRAS_REFERENCE'));
         $templates['GuardiansBasic::PageDesign.Components.shipping-free-meter'] = file_get_contents($argv[2].'/resources/views/PageDesign/Components/shipping-free-meter.twig');
+        $testTemplates = new Twig\Loader\ArrayLoader($templates);
         $twig = new Twig\Environment(new Twig\Loader\ChainLoader([
-            new Twig\Loader\ArrayLoader($templates),
+            $testTemplates,
             new Twig\Loader\FilesystemLoader($argv[2].'/resources/views')
         ]));
         function basketTestTranslation($key) {
@@ -73,6 +75,11 @@ function renderTemplates() {
                 throw new Exception('Merchant-linked cart bundle priority: '.$choice);
         }
         $views = [];
+        if (!preg_match('/({% if hasCheckoutWidgets and isVueView %}.*?)<\/div>/s', $page, $layout)) {
+            throw new Exception('Missing coupon placement');
+        }
+        $testTemplates->setTemplate('coupon-page', $layout[1]);
+        $testTemplates->setTemplate('coupon-content', '{% extends "coupon-page" %}{% block PageBody %}{{ body|raw }}{% endblock %}');
         foreach (['de', 'en', 'fr', 'it', 'es'] as $lang) {
             $GLOBALS['labels'] = [];
             foreach (file($argv[2].'/resources/lang/'.$lang.'/Template.properties') as $line) {
@@ -84,6 +91,12 @@ function renderTemplates() {
                 'basket'=>$basket, 'localizationRepository'=>$localization],
                 'currentTemplate'=>'tpl.basket'];
             $views[$lang] = [];
+            $totals = '<div class="widget widget-basket-totals"><basket-totals></basket-totals></div>';
+            $coupon = '<div class="widget widget-coupon widget-primary mt-3"><coupon></coupon></div>';
+            foreach (['basket' => $coupon.$totals, 'checkout' => $totals.$coupon, 'unconfigured' => $totals, 'other' => $coupon] as $name => $body) {
+                $views[$lang]['couponLayouts'][$name] = $twig->render('coupon-content',
+                    ['body' => $body, 'hasCheckoutWidgets' => $name !== 'other', 'isVueView' => true]);
+            }
             foreach (['meter'=>'PageDesign/Components/shipping-free-meter.twig',
                       'savings'=>'PageDesign/Components/dusparst.twig', 'totals'=>'Basket/Components/BasketTotals.twig',
                       'widgets'=>'Basket/Partials/CheckoutWidgets.twig', 'sync'=>'Basket/Partials/QuantitySync.twig'] as $name=>$view) {
@@ -113,16 +126,19 @@ const high = snapshot(40, 1, 199, [5.5, 12], 14.22);
 const low = snapshot(1, 1, 17.75, [7.5, 12], 8.97);
 
 async function fixture(browser, views, lang, initiallyLoaded, data = initial, options = {}) {
-    const page = await browser.newPage();
+    const page = options.reload?.page || await browser.newPage();
     page.setDefaultTimeout(2500);
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await page.route('**/*', route => { errors.push('Unexpected network ' + route.request().url()); return route.abort(); });
+    const errors = options.reload?.errors || [];
+    if (!options.reload) {
+        page.on('pageerror', error => errors.push(error.message));
+        await page.route('**/*', route => { errors.push('Unexpected network ' + route.request().url()); return route.abort(); });
+    }
     const checkout = options.route === 'checkout';
     await page.setContent('<html lang="' + lang + '"><body '+(checkout ? '' : 'data-o46-basket-sync')+'><main id="page-body"><div id="vue-app"></div></main></body></html>');
     await page.addScriptTag({ content: modules });
     await page.addScriptTag({ content: chunks });
-    await page.evaluate(({data,initiallyLoaded}) => {
+    await page.evaluate(({data,initiallyLoaded,testTranslations}) => {
+        if (testTranslations) window.translations = {Ceres:{Template:testTranslations}};
         window.App = { templateType: document.body.hasAttribute('data-o46-basket-sync') ? 'basket' : 'checkout', language: document.documentElement.lang, config: { log: { data: [] } } };
         window.Vue = ceresRequire('./node_modules/vue/dist/vue.js');
         const Vuex = ceresRequire('./node_modules/vuex/dist/vuex.esm.js').default;
@@ -181,7 +197,7 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial, op
             if (data?.basket) trace.published.push(data.basket.itemSumNet);
         });
         ceresStore.subscribe((m, s) => trace.mutations.push({ type: m.type, net: s.basket.data.itemSumNet }));
-    }, {data, initiallyLoaded});
+    }, {data, initiallyLoaded, testTranslations:options.translations});
     const includes = name => !options.widget || options.widget === name;
     const meter = includes('meter') ? views[lang].meter : '';
     const savings = includes('savings') ? '<div class="o46-save" role="status" aria-live="polite"><span class="o46-save__badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="2.25"/><circle cx="17" cy="17" r="2.25"/><path d="M7 17L17 7"/></svg></span><span class="o46-save__label">Du sparst bei deinem Einkauf:</span><span class="o46-save__amount">'+views[lang].savings+'</span></div>' : '';
@@ -199,18 +215,18 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial, op
             }
         }, html);
     }
-    await page.evaluate(({ rowModule, totalsHtml, initial }) => {
+    await page.evaluate(({ rowModule, totalsHtml, initial, visibleFields }) => {
         const BasketListItem = ceresRequire(rowModule).default;
         const template = new DOMParser().parseFromString(totalsHtml, 'text/html').querySelector('#vue-basket-totals');
         const BasketTotals = { ...ceresRequire('./resources/js/src/app/components/basket/BasketTotals.vue').default,
             ...Vue.compile(template.textContent, {delimiters:['${', '}']}) };
         window.vueApp = new Vue({store: ceresStore, render(h) { return h('section', {attrs:{id:'vue-app'}}, [
             ...this.$store.state.basket.items.map(item => h(BasketListItem, {key:item.id, props:{basketItem:item}})),
-            h(BasketTotals, {props:{visibleFields:['basketValueNet','rebate']}})
+            h(BasketTotals, {props:{visibleFields}})
         ]); }}).$mount('#vue-app');
         window.rows = vueApp.$children;
         if (document.body.hasAttribute('data-o46-basket-sync')) window.dispatchEvent(new CustomEvent('o46:basket-updated', {detail:{items:initial.basketItems,session:{data:initial}}}));
-    }, {rowModule, totalsHtml:views[lang].totals, initial:data});
+    }, {rowModule, totalsHtml:views[lang].totals, initial:data, visibleFields:options.visibleFields || ['basketValueNet','rebate']});
     assert.deepEqual(errors, [], 'Basket scripts anchor and component startup');
     return {page, errors};
 }
@@ -419,12 +435,16 @@ async function main() {
     const views = renderTemplates();
     const browser = await chromium.launch({ executablePath: process.env.O46_BROWSER_EXECUTABLE });
     try {
-        const cases = [['de','widgets'],['de','extras'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
+        const cases = [['de','coupon'],['de','widgets'],['de','extras'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
             ...['queued','missingEvent','failedWrite','bothFailed','newIntent','newSnapshot','newSnapshotReadError',
                 'tab:beforeInit','tab:coalesced','tab:afterWrite','tab:oldReadError'].map(mode => ['de',mode])];
         const selected = process.env.O46_BASKET_CASE ? cases.filter(([,mode]) => mode === process.env.O46_BASKET_CASE) : cases;
         assert.ok(selected.length, 'Requested basket case exists');
         for (const [lang, mode] of selected) {
+            if (mode === 'coupon') {
+                await require('./coupon_disclosure.cjs')({browser, views, fixture, snapshot, pageDesign, ceres, intent});
+                continue;
+            }
             if (mode === 'widgets') { await require('./checkout_widget_cases.cjs')(browser,views,fixture,snapshot,false); continue; }
             if (mode === 'extras') { await extras(browser, views); console.log('PASS', lang, mode); continue; }
             const {page,errors} = await fixture(browser,views,lang,mode !== 'tab:beforeInit');

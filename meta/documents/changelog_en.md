@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The basket and checkout now show a collapsible coupon field. An applied coupon opens the native controls automatically. Existing ShopBuilder placements are preserved.
+
 - Basket and checkout use the confirmed merchandise value, coupon and delivery charge for the free-shipping display. Row RRPs and total savings follow confirmed variation prices without an additional session request.
 
 - idealo uses the original parameter order and character encoding from main. Adtraction emits the original sequence and number of order and URL referrer scripts, including when both referrers match.
