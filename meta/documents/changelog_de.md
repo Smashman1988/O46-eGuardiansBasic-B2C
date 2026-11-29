@@ -2,7 +2,7 @@
 
 ## Unveröffentlicht · B2C develop
 
-- Im Warenkorb und an der Kasse lässt sich „Gutschein einlösen“ aufklappen. Ein aktiver Gutschein öffnet das native Feld automatisch. Bestehende ShopBuilder-Platzierungen bleiben erhalten.
+- Im Warenkorb und an der Kasse öffnet „Gutscheincode einlösen“ das native Eingabefeld. In breiten Spalten stehen Überschrift, Eingabefeld und Button in einer Zeile. In schmalen Spalten erscheint das Feld darunter. Ein aktiver Gutschein öffnet das Feld automatisch.
 
 - Warenkorb und Kasse verwenden den bestätigten Warenwert, Gutschein und Versandpreis für die Versandkostenanzeige. Die UVP je Position und die Gesamtersparnis folgen den bestätigten Variantenpreisen ohne zusätzliche Sitzungsabfrage.
 

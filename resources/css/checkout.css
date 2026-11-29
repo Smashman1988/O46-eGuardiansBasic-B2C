@@ -4,6 +4,8 @@
 }
 
 .o46-coupon {
+    container: o46-coupon / inline-size;
+    position: relative;
     background: #f5f5f5;
     border: 1px solid #e6e6e6;
     border-radius: 8px;
@@ -24,7 +26,7 @@
     list-style: none;
 }
 .o46-coupon > summary::-webkit-details-marker { display: none; }
-.o46-coupon > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.o46-coupon > summary:focus-visible { outline: 2px solid #63794e; outline-offset: -3px; }
 .o46-coupon > summary svg { flex: none; }
 .o46-coupon > summary::after {
     content: "";
@@ -51,6 +53,33 @@
     min-width: 0;
     padding: 0 12px;
     white-space: nowrap;
+}
+
+/* The native summary keeps both the label and the far-right arrow clickable. */
+@container o46-coupon (min-width: 36em) {
+    .o46-coupon[open] > summary {
+        float: inline-start;
+        padding-inline-end: 10px;
+    }
+    .o46-coupon[open] > summary::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 40px;
+    }
+    .o46-coupon[open] > summary::after {
+        position: absolute;
+        inset-inline-end: 16px;
+        top: 50%;
+        margin: 0;
+        transform: translateY(-25%) rotate(225deg);
+    }
+    .o46-coupon[open] > .o46-coupon__body {
+        display: flow-root;
+        margin-inline-end: 40px;
+        padding: 2px 0;
+    }
 }
 
 

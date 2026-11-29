@@ -2,7 +2,7 @@
 
 ## Unreleased · B2C develop
 
-- The basket and checkout now show a collapsible coupon field. An applied coupon opens the native controls automatically. Existing ShopBuilder placements are preserved.
+- In the basket and checkout, “Redeem a coupon code” opens the native input. Wide columns show the heading, input and button on one line. Narrow columns show the input below the heading. An applied coupon opens the field automatically.
 
 - Basket and checkout use the confirmed merchandise value, coupon and delivery charge for the free-shipping display. Row RRPs and total savings follow confirmed variation prices without an additional session request.
 
