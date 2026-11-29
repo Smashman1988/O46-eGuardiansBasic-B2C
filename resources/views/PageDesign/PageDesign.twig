@@ -172,6 +172,7 @@
             {% endblock %}
         {% endset %}
         {% include getPartial('head') %}
+        {% if isWishListPage %}{% include "GuardiansBasic::WishList.Components.Style" %}{% endif %}
         {{ renderedPartialHead|raw }}
          {% if isQuickView %}
         {% set filteredStyles = get_additional_styles() %}
@@ -233,7 +234,7 @@
                 </div>
             {% endif %}
             {% include getPartial('header') %}
-            <div id="page-body" {% if currentTemplate == "tpl.wish-list" %}class="isWishList"{% elseif urls.templateType == 'home' %}class="isHome"{% endif %}>
+            <div id="page-body" {% if isWishListPage %}data-o46-wishlist{% endif %} {% if currentTemplate == "tpl.wish-list" %}class="isWishList"{% elseif urls.templateType == 'home' %}class="isHome"{% endif %}>
             {% endif %}
             {% if hasCheckoutWidgets and isVueView %}
                 {# Wrap the native tag emitted by Ceres CouponWidget before Vue compiles the page. #}
@@ -355,7 +356,12 @@
                 {# Use the Ceres translation block for both wishlist components. Store translations take precedence. #}
                 {% set wishListFallbacks = {
                     wishListInactiveItemAvailability: trans('GuardiansBasic::Template.wishListInactiveItemAvailability'),
-                    wishListInactiveItemId: trans('GuardiansBasic::Template.wishListInactiveItemId')
+                    wishListInactiveItemId: trans('GuardiansBasic::Template.wishListInactiveItemId'),
+                    wishListNoItems: trans('GuardiansBasic::Template.wishListNoItems'),
+                    crossPriceRRP: trans('GuardiansBasic::Template.crossPriceRRP'),
+                    headerBreadcrumbHome: trans('GuardiansBasic::Template.headerBreadcrumbHome'),
+                    basketSum: trans('GuardiansBasic::Template.basketSum'),
+                    itemFootnote: trans('GuardiansBasic::Template.itemFootnote')
                 } %}
                 <!-- SSR:global(translations.Ceres.Template) -->
                 <script type="application/json" data-translation="Ceres::Template">

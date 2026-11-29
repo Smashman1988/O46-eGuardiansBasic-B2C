@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The wishlist now shows compact, centred cards with variant details, unit prices and purchase controls. A higher comparable RRP and percentage saving appear alongside the price. The empty list links back to the shop.
+
 - In baskets with Amazon Express, the order summary uses up to 600 px. The checkout, Amazon and PayPal buttons share both edges.
 
 - The header wishlist link now shows a solid red heart on desktop and mobile. Checkout caps payment logos at 40 px high and preserves their aspect ratios.

@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Die Merkliste zeigt kompakte, zentrierte Karten mit Variantenmerkmalen, Stückpreis und Kaufaktionen. Eine höhere vergleichbare UVP und die prozentuale Ersparnis erscheinen direkt beim Preis. Die leere Liste führt zurück zum Shop.
+
 - Im Warenkorb mit Amazon Express nutzt die Bestellübersicht bis zu 600 px Breite. „Zur Kasse“, Amazon und PayPal schließen links und rechts bündig ab.
 
 - Der Merklistenlink im Header verwendet auf Desktop und Mobil ein dauerhaft gefülltes rotes Herz. In der Kasse sind Zahlungsartenlogos auf 40 px Höhe begrenzt und behalten ihr Seitenverhältnis.
