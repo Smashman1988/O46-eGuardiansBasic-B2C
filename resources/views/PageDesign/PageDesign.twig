@@ -392,6 +392,9 @@
             {% if assetName is defined and assetName == 'ceres-checkout' %}
                 {{ LayoutContainer.show("Ceres::Checkout.AfterScriptsLoaded") }}
             {% endif %}                    
+            {% if isBasketPage or currentTemplate == 'tpl.checkout' or (currentTemplate == 'tpl.category.content' and ('category-checkout' in bodyClasses|default([]) or (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')))) %}
+                {% include "GuardiansBasic::Basket.Partials.CheckoutWidgets" %}
+            {% endif %}
             {% if isBasketPage %}
                 {% include "GuardiansBasic::Basket.Partials.QuantitySync" %}
             {% endif %}

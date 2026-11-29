@@ -1,0 +1,201 @@
+<style>
+    .o46-save:has(.you-save-total[hidden]), .you-save-total[hidden], .basket-mintotal[data-o46-shipping-hint][hidden] { display: none !important; }
+    .o46-widgets-pending :is(.o46-free-ship, .o46-save, .you-save-total, .o46-rrp-line, [data-o46-shipping-hint]) { visibility: hidden; }
+</style>
+<script>
+(function () {
+    const store = window.ceresStore;
+    if (!store || !window.Vue) return;
+    const basketPage = document.body.hasAttribute('data-o46-basket-sync');
+    const locale = document.documentElement.lang || 'de';
+    const rows = new Set();
+    let presentation;
+    let revision = 0;
+    let basketReceived = false;
+    const root = document.documentElement;
+
+
+    function number(value) {
+        if (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value)) value = Number(value);
+        return Number.isFinite(value) && value >= 0 ? value : NaN;
+    }
+
+    function text(node, value) {
+        if (node && node.textContent !== value) node.textContent = value;
+    }
+
+    function line(row, selector, classes, anchorSelector, value) {
+        const nodes = row.querySelectorAll(selector);
+        const anchor = value && row.querySelector(anchorSelector);
+        let node = nodes[0];
+        for (let i = anchor ? 1 : 0; i < nodes.length; i++) nodes[i].remove();
+        if (!anchor) return;
+        if (!node) {
+            node = document.createElement('div');
+            node.className = classes;
+        }
+        text(node, value);
+        if (anchor.nextElementSibling !== node) anchor.after(node);
+    }
+
+    function renderRow(vm) {
+        const entry = presentation?.lines.get(vm.basketItem.id);
+        line(vm.$el, '.o46-rrp-line', 'o46-rrp-line', '.item-total-price', entry?.rrp);
+
+    }
+
+    // Ceres can mount its asynchronous list after the IO response.
+    Vue.mixin({
+        beforeCreate() {
+            if (this.$options.name !== 'basket-list-item') return;
+            this.$once('hook:mounted', () => {
+                if (this.isPreview) return;
+                rows.add(this);
+                renderRow(this);
+                this.$once('hook:beforeDestroy', () => rows.delete(this));
+            });
+        }
+    });
+
+    function project(basket, items) {
+        const currency = basket.currency;
+        const money = new Intl.NumberFormat(locale, {style: 'currency', currency});
+        const digits = money.resolvedOptions().maximumFractionDigits;
+        const decimal = new Intl.NumberFormat('en-US', {useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits});
+        const minor = value => Number(decimal.format(value).replace('.', ''));
+        const format = amount => money.format(amount / 10 ** digits);
+        const lines = new Map();
+        let saving = 0;
+
+        for (const item of items) {
+            // IO nests set components. Separately supplied child/surcharge rows are never merchandise twice.
+            if ([12, 14, 15].includes(item.itemType) || Number(item.itemBundleRowId) > 0) continue;
+            const quantity = number(item.quantity);
+            const data = item.variation?.data;
+            const variationMatches = data && item.variation.id === item.variationId &&
+                (data.variation?.id == null || data.variation.id === item.variationId);
+            const product = [10, 11, 13].includes(item.itemType) && variationMatches && quantity > 0;
+            const entry = {};
+
+            const rrp = data?.prices?.rrp;
+            const unitRrp = number(rrp?.unitPrice?.value);
+            const net = store.state.basket.showNetPrices;
+            const comparable = product && rrp?.currency === currency && typeof net === 'boolean' && rrp.isNet === net &&
+                (net || !(basket.isExportDelivery || basket.totalVats?.length === 0)) && unitRrp > 0;
+            if (comparable) {
+                let price = number(item.price);
+                // BasketListItem includes component option surcharges in the price of a set.
+                for (const part of item.setComponents || []) price += number(part.quantity) * number(part.attributeTotalMarkup);
+                if (Number.isFinite(price)) {
+                    const reference = minor(unitRrp * quantity);
+                    saving += Math.max(0, reference - minor(price * quantity));
+                    entry.rrp = format(reference);
+                }
+            }
+            if (Number.isSafeInteger(item.id) && item.id > 0) lines.set(item.id, entry);
+        }
+        // Inlandsprofil 19: Versandkostenfrei Schwelle und Pauschale gemäß bestätigter Inlandstabelle.
+        const limit = 54;
+        let value = minor(number(basket.itemSum));
+        if (basket.couponCode || Number(basket.couponDiscount) !== 0) {
+            // IO reports promotional discounts separately from the rebated merchandise subtotal.
+            // Check the goods/discount/shipping breakdown before displaying a remaining amount.
+            const rawDiscount = basket.couponDiscount;
+            const discount = typeof rawDiscount === 'number' || (typeof rawDiscount === 'string' && /^-?\d+(?:\.\d+)?$/.test(rawDiscount))
+                ? minor(Math.abs(rawDiscount)) : NaN;
+            if (basket.couponCampaignType === 'promotion' && basket.couponDiscount != null &&
+                value - discount + minor(number(basket.shippingAmount)) === minor(number(basket.basketAmount))) {
+                value = Math.max(0, value - discount);
+            } else if (basket.couponCampaignType !== 'sales' ||
+                value + minor(number(basket.shippingAmount)) !== minor(number(basket.basketAmount))) {
+                value = NaN;
+            }
+        }
+        const threshold = minor(limit);
+        const available = items.length > 0 && currency === 'EUR' && Number.isSafeInteger(value) && Number(basket.shippingCountryId) === 1 &&
+            number(basket.shippingProfileId) > 0 && Number.isFinite(number(basket.shippingAmount)) &&
+            (value >= threshold ? number(basket.shippingAmount) === 0 :
+                Number(basket.shippingProfileId) === 19 && minor(number(basket.shippingAmount)) === 699);
+        return {lines, saving: saving > 0 ? format(saving) : '',
+            meter: available ? {limit, percent: Math.min(100, 100 * value / threshold), done: value >= threshold,
+                remaining: format(Math.max(0, threshold - value)), cap: format(threshold)} : null};
+    }
+
+    function render() {
+        const meter = presentation?.meter;
+        for (const box of document.querySelectorAll('#o46-free-ship')) {
+            box.classList.toggle('is-hidden', !meter);
+            if (!meter) continue;
+            box.dataset.limit = String(meter.limit);
+            box.classList.toggle('o46-free-ship--done', meter.done);
+            box.querySelector('[role=progressbar]').setAttribute('aria-valuenow', String(Math.round(meter.percent)));
+            box.querySelector('.o46-bar').style.width = meter.percent.toFixed(2) + '%';
+            text(box.querySelector('.o46-bar-cap'), meter.cap);
+            text(box.querySelector('.o46-remaining'), (meter.done ? box.dataset.done : box.dataset.remaining)
+                .replace('{amount}', meter.remaining).replace('{limit}', meter.cap));
+        }
+        for (const hint of document.querySelectorAll('[data-o46-shipping-hint]')) {
+            hint.hidden = !meter || meter.done;
+            if (!hint.hidden) text(hint, hint.dataset.o46ShippingHint.replace('{amount}', meter.remaining).replace('{limit}', meter.cap));
+        }
+        for (const amount of document.querySelectorAll('.you-save-total')) {
+            amount.hidden = !presentation?.saving;
+            text(amount, presentation?.saving || '');
+            const label = amount.closest('.o46-save')?.querySelector('.o46-save__label');
+            if (label?.textContent.trim() === 'Du sparst bei deinem Einkauf:') text(label, amount.dataset.label);
+        }
+
+        rows.forEach(renderRow);
+    }
+
+    function invalidate() {
+        revision++;
+        basketReceived = false;
+        presentation = null;
+        root.classList.add('o46-widgets-pending');
+    }
+
+    function confirmed(basket, items) {
+        const version = ++revision;
+        Vue.nextTick(() => {
+            if (version !== revision) return;
+            const country = store.state.localization?.shippingCountryId;
+            const profile = store.state.checkout?.shipping?.shippingProfileId;
+            if (store.state.basket.isBasketLoading || !basket || !Array.isArray(items) || !/^[A-Z]{3}$/.test(basket.currency) ||
+                (country > 0 && Number(country) !== Number(basket.shippingCountryId)) ||
+                (profile > 0 && Number(profile) !== Number(basket.shippingProfileId))) {
+                invalidate();
+                return;
+            }
+            presentation = project(basket, items);
+            render();
+            root.classList.remove('o46-widgets-pending');
+        });
+    }
+
+    store.subscribe((mutation, state) => {
+        const type = mutation.type;
+        if ((type === 'setIsBasketLoading' && mutation.payload) ||
+            (type === 'setShippingCountryId' && Number(mutation.payload) !== Number(state.basket.data.shippingCountryId)) ||
+            (type === 'setShippingProfile' && Number(mutation.payload) !== Number(state.basket.data.shippingProfileId))) invalidate();
+        if (type === 'setBasket') {
+            invalidate();
+            basketReceived = true;
+        }
+        if (!basketPage && basketReceived && (type === 'setBasketItems' || type === 'updateBasketItems')) {
+            basketReceived = false;
+            // AfterBasketItemAdd/Update completes the same IO event synchronously.
+            const version = revision;
+            Promise.resolve().then(() => {
+                if (version === revision) confirmed(store.state.basket.data, store.state.basket.items);
+            });
+        }
+    });
+    if (basketPage) {
+        window.addEventListener('o46:basket-invalidated', invalidate);
+        window.addEventListener('o46:basket-updated', event => confirmed(event.detail?.session?.data?.basket, event.detail?.items));
+    }
+    const initial = store.state.basket;
+    if (initial.isBasketInitiallyLoaded && !initial.isBasketLoading) confirmed(initial.data, initial.items);
+})();
+</script>

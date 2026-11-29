@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- Basket and checkout use the confirmed merchandise value, coupon and delivery charge for the free-shipping display. Row RRPs and total savings follow confirmed variation prices without an additional session request.
+
 - idealo uses the original parameter order and character encoding from main. Adtraction emits the original sequence and number of order and URL referrer scripts, including when both referrers match.
 
 - If a regular IO read reports a deleted guest wishlist variation again, the browser reconciles that variation and renews its removal receipt. An absence reported after 30 seconds without another rollback clears the receipt. An explicit successful re-add takes effect immediately.

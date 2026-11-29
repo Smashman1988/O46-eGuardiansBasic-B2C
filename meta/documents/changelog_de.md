@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Warenkorb und Kasse verwenden den bestätigten Warenwert, Gutschein und Versandpreis für die Versandkostenanzeige. Die UVP je Position und die Gesamtersparnis folgen den bestätigten Variantenpreisen ohne zusätzliche Sitzungsabfrage.
+
 - idealo verwendet wieder die ursprüngliche Parameterfolge und Zeichenkodierung von main. Adtraction gibt Bestell- und URL-Referrer wieder in der ursprünglichen Reihenfolge und Anzahl aus, auch bei übereinstimmenden Referrern.
 
 - Meldet IO eine bestätigte Gastlöschung beim nächsten regulären Abruf erneut als vorhanden, gleicht der Browser diese Variante nochmals ab. Jede bestätigte Korrektur erneuert die Vormerkung. Nach 30 Sekunden ohne erneuten Widerspruch gibt eine leere Rückmeldung die Vormerkung frei. Ein bewusstes erneutes Hinzufügen gilt sofort.

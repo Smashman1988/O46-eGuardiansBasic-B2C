@@ -32,6 +32,7 @@ function renderTemplates() {
         $templates = ['Ceres::PageDesign.Macros.LayoutContainer' => '{% macro show(name) %}{% endmacro %}'];
         if (getenv('O46_BASKET_SYNC_REFERENCE')) $templates['Basket/Partials/QuantitySync.twig'] = file_get_contents(getenv('O46_BASKET_SYNC_REFERENCE'));
         if (getenv('O46_BASKET_EXTRAS_REFERENCE')) $templates['PageDesign/Components/dusparst.twig'] = file_get_contents(getenv('O46_BASKET_EXTRAS_REFERENCE'));
+        $templates['GuardiansBasic::PageDesign.Components.shipping-free-meter'] = file_get_contents($argv[2].'/resources/views/PageDesign/Components/shipping-free-meter.twig');
         $twig = new Twig\Environment(new Twig\Loader\ChainLoader([
             new Twig\Loader\ArrayLoader($templates),
             new Twig\Loader\FilesystemLoader($argv[2].'/resources/views')
@@ -85,7 +86,7 @@ function renderTemplates() {
             $views[$lang] = [];
             foreach (['meter'=>'PageDesign/Components/shipping-free-meter.twig',
                       'savings'=>'PageDesign/Components/dusparst.twig', 'totals'=>'Basket/Components/BasketTotals.twig',
-                      'sync'=>'Basket/Partials/QuantitySync.twig'] as $name=>$view) {
+                      'widgets'=>'Basket/Partials/CheckoutWidgets.twig', 'sync'=>'Basket/Partials/QuantitySync.twig'] as $name=>$view) {
                 $views[$lang][$name] = $twig->render($view, $context);
             }
         }
@@ -96,13 +97,14 @@ function renderTemplates() {
 
 function snapshot(a, b, itemSumNet, unitPrices, rebate = 0) {
     const items = [a, b].map((quantity, i) => ({
-        id: i + 1, itemId: i + 11, variationId: i + 101, variation: { id: i + 101, data: {
+        itemType: 10, id: i + 1, itemId: i + 11, variationId: i + 101, variation: { id: i + 101, data: {
             prices: { default: {currency:'EUR'} }, properties: [], unit: { unitOfMeasurement:'C62',content:1 },
             variation: { minimumOrderQuantity:1, intervalOrderQuantity:1, maximumOrderQuantity:100 }
         } },
         quantity, price: unitPrices[i], basketItemOrderParams: []
     }));
     return { basket: { sessionId: 'local', shippingCountryId:1, itemSumNet, itemSum: +(itemSumNet * 1.19).toFixed(2),
+        shippingProfileId:19, couponDiscount:0, shippingAmount:itemSumNet * 1.19 >= 54 ? 0 : 6.99,
         currency: 'EUR', itemQuantity: a + b, basketRebate: rebate, itemWishListIds: [] }, basketItems: items, showNetPrices: false };
 }
 
@@ -110,17 +112,18 @@ const initial = snapshot(1, 1, 18, [8, 12], 10);
 const high = snapshot(40, 1, 199, [5.5, 12], 14.22);
 const low = snapshot(1, 1, 17.75, [7.5, 12], 8.97);
 
-async function fixture(browser, views, lang, initiallyLoaded, data = initial) {
+async function fixture(browser, views, lang, initiallyLoaded, data = initial, options = {}) {
     const page = await browser.newPage();
     page.setDefaultTimeout(2500);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => { errors.push('Unexpected network ' + route.request().url()); return route.abort(); });
-    await page.setContent('<html lang="' + lang + '"><body data-o46-basket-sync><main id="page-body"><div id="vue-app"></div></main></body></html>');
+    const checkout = options.route === 'checkout';
+    await page.setContent('<html lang="' + lang + '"><body '+(checkout ? '' : 'data-o46-basket-sync')+'><main id="page-body"><div id="vue-app"></div></main></body></html>');
     await page.addScriptTag({ content: modules });
     await page.addScriptTag({ content: chunks });
     await page.evaluate(({data,initiallyLoaded}) => {
-        window.App = { templateType: 'basket', language: document.documentElement.lang, config: { log: { data: [] } } };
+        window.App = { templateType: document.body.hasAttribute('data-o46-basket-sync') ? 'basket' : 'checkout', language: document.documentElement.lang, config: { log: { data: [] } } };
         window.Vue = ceresRequire('./node_modules/vue/dist/vue.js');
         const Vuex = ceresRequire('./node_modules/vuex/dist/vuex.esm.js').default;
         Vue.use(Vuex);
@@ -179,7 +182,11 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial) {
         });
         ceresStore.subscribe((m, s) => trace.mutations.push({ type: m.type, net: s.basket.data.itemSumNet }));
     }, {data, initiallyLoaded});
-    for (const html of [views[lang].meter, views[lang].savings, views[lang].sync]) {
+    const includes = name => !options.widget || options.widget === name;
+    const meter = includes('meter') ? views[lang].meter : '';
+    const savings = includes('savings') ? '<div class="o46-save" role="status" aria-live="polite"><span class="o46-save__badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="2.25"/><circle cx="17" cy="17" r="2.25"/><path d="M7 17L17 7"/></svg></span><span class="o46-save__label">Du sparst bei deinem Einkauf:</span><span class="o46-save__amount">'+views[lang].savings+'</span></div>' : '';
+    const example = '<div id="widget-example">'+meter+savings+''+'</div>';
+    for (const html of [example, views[lang].widgets, checkout ? '' : views[lang].sync]) {
         await page.evaluate(html => {
             const fragment = document.createElement('template');
             fragment.innerHTML = html;
@@ -202,7 +209,7 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial) {
             h(BasketTotals, {props:{visibleFields:['basketValueNet','rebate']}})
         ]); }}).$mount('#vue-app');
         window.rows = vueApp.$children;
-        window.dispatchEvent(new CustomEvent('o46:basket-updated', {detail:{items:initial.basketItems,session:{data:initial}}}));
+        if (document.body.hasAttribute('data-o46-basket-sync')) window.dispatchEvent(new CustomEvent('o46:basket-updated', {detail:{items:initial.basketItems,session:{data:initial}}}));
     }, {rowModule, totalsHtml:views[lang].totals, initial:data});
     assert.deepEqual(errors, [], 'Basket scripts anchor and component startup');
     return {page, errors};
@@ -412,12 +419,13 @@ async function main() {
     const views = renderTemplates();
     const browser = await chromium.launch({ executablePath: process.env.O46_BROWSER_EXECUTABLE });
     try {
-        const cases = [['de','extras'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
+        const cases = [['de','widgets'],['de','extras'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
             ...['queued','missingEvent','failedWrite','bothFailed','newIntent','newSnapshot','newSnapshotReadError',
                 'tab:beforeInit','tab:coalesced','tab:afterWrite','tab:oldReadError'].map(mode => ['de',mode])];
         const selected = process.env.O46_BASKET_CASE ? cases.filter(([,mode]) => mode === process.env.O46_BASKET_CASE) : cases;
         assert.ok(selected.length, 'Requested basket case exists');
         for (const [lang, mode] of selected) {
+            if (mode === 'widgets') { await require('./checkout_widget_cases.cjs')(browser,views,fixture,snapshot,false); continue; }
             if (mode === 'extras') { await extras(browser, views); console.log('PASS', lang, mode); continue; }
             const {page,errors} = await fixture(browser,views,lang,mode !== 'tab:beforeInit');
             try {
@@ -442,7 +450,7 @@ async function extras(browser, views) {
         Object.assign(item, {id:i+1, itemId:i < 19 ? 11 : 12, variationId:i+101});
         item.variation.id = item.variationId;
         Object.assign(item.variation.data.variation, {itemId:item.itemId, weightG:1000});
-        item.variation.data.prices.rrp = {unitPrice:{value:20}, currency:'EUR'};
+        item.variation.data.prices.rrp = {unitPrice:{value:20}, currency:'EUR', isNet:false};
         return item;
     });
     const {page,errors} = await fixture(browser, views, 'de', true, data);
@@ -454,7 +462,7 @@ async function extras(browser, views) {
         });
     }
     async function publish(items) {
-        await page.evaluate(items => window.dispatchEvent(new CustomEvent('o46:basket-updated', {detail:{items}})), items);
+        await page.evaluate(items => window.dispatchEvent(new CustomEvent('o46:basket-updated', {detail:{items,session:{data:{basket:ceresStore.state.basket.data}}}})), items);
         await settle();
     }
     try {
@@ -575,7 +583,7 @@ async function checkView(page, data, lang) {
     assert.equal(view.net, data.basket.itemSumNet);
     assert.equal(view.gross, data.basket.itemSum);
     assert.equal(view.rebate, data.basket.basketRebate);
-    const itemSum = data.basketItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const itemSum = data.basket.itemSum;
     assert.equal(view.limit, 54);
     assert.equal(view.hidden, false);
     assert.equal(view.done, itemSum >= 54);

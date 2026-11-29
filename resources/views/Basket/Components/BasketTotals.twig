@@ -152,11 +152,6 @@
                 {{ trans("Ceres::Template.basketExportDeliveryWarning", { from: "${ shopCountry && shopCountry.currLangName }", to: "${ currentShippingCountry && currentShippingCountry.currLangName }" }) }}
             </div>
         {% endif %}
-        <template v-if="basket.shippingCountryId == 1 && basket.currency === 'EUR' && basket.itemSum > 0 && basket.itemSum < 54">
-            <div class="basket-mintotal">
-                Dir fehlen noch  ${ 54 - basket.itemSum | currency } für eine versandkostenfreie Lieferung.
-                Wir haben hier passende Produkte für dich. Klicke hier.
-            </div>
-        </template>
+        <div class="basket-mintotal" hidden data-o46-shipping-hint="{{ trans('GuardiansBasic::Template.checkoutMeterRemaining') }} {{ trans('GuardiansBasic::Template.checkoutMatchingItems') }}"></div>
     </div>
 </script>
