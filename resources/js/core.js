@@ -1402,6 +1402,10 @@ this.addItem = function(variationId, quantity, callback) {
             }, 3000);
             if (typeof callback === 'function') callback({ data: target.innerHTML });
         };
+        if (document.querySelector('[data-o46-wishlist]')) {
+            // Ceres emits this event after the wishlist item's add-to-basket request succeeds.
+            document.addEventListener('afterBasketItemAdded', this.openBasketPreviewSmall);
+        }
         this.closeBasketPreview = function(){
             $('.loading-basket-prev-wrap').show();
             $('html').removeClass('basket-preview-open');

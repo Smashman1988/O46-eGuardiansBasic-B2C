@@ -10,7 +10,9 @@ assert.ok(base.includes(startup));
 const chunks = fs.readdirSync(path.join(dist,'chunks')).filter(name => /^ceres-\d+\.js$/.test(name))
     .map(name => fs.readFileSync(path.join(dist,'chunks',name),'utf8')).join('\n');
 const template = fs.readFileSync('resources/views/WishList/Components/WishList.twig','utf8').split('{% verbatim %}')[1].split('{% endverbatim %}')[0];
-const controls = fs.readFileSync(process.argv[3],'utf8').match(/<template id="eg-wish-control">[\s\S]*?<div id="eg-wish-picker"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/)[0];
+const renderedPage = fs.readFileSync(process.argv[3],'utf8');
+const controls = renderedPage.match(/<template id="eg-wish-control">[\s\S]*?<div id="eg-wish-picker"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/)[0];
+const toastTemplate = renderedPage.match(/<template id="o46-basket-toast">[\s\S]*?<\/template>/)[0];
 function row(id) {
     return {id,data:{variation:{id,intervalOrderQuantity:1,minimumOrderQuantity:1,maximumOrderQuantity:5,availability:{id:1,names:{name:'Available'}}},item:{id:45},properties:[],attributes:[],unit:{unitOfMeasurement:'C62',content:1},
         texts:{name1:'Fixture'},prices:{default:{currency:'EUR',isNet:false,unitPrice:{value:5}}},images:{},filter:{isSalable:true}}};
@@ -22,12 +24,14 @@ function row(id) {
         await checkMount(true);
         await checkMount(false, true);
         await checkMount(true, true);
-        console.log('Ceres wishlist: direct minimum-quantity purchases, no navigation or quantity controls, required properties, price context, both mount orders, HTTP 503 and retry, hidden variants, guest recovery and request counts passed.');
+        console.log('Ceres wishlist: confirmed purchases show the shared basket toast, pending and rejected purchases show none. Minimum quantities, both mount orders and existing wishlist checks passed.');
     } finally { await browser.close(); }
 
     async function checkMount(coreFirst, afterLogout = false) {
-        const page = await browser.newPage(), errors = [], writes = [];
+        const page = await browser.newPage({viewport:{width:coreFirst ? 390 : 1440,height:860}}), errors = [], writes = [];
         const listPaths = [], basketWrites = [];
+        let releaseRejectedAdd;
+        const rejectedAdd = new Promise(resolve=>{ releaseRejectedAdd = resolve; });
         page.setDefaultTimeout(6000);
         page.on('pageerror', e => errors.push(e.message));
         const ids = new Set(afterLogout ? [] : [101,102,103,106,999]);
@@ -49,7 +53,7 @@ function row(id) {
                 return route.fulfill({json:{data:{available:[...ids]}}});
             }
             if (u.pathname === '/') return route.fulfill({contentType:'text/html',body:
-                '<body id="isVueView" data-eg-wish-api="/rest/guardiansbasic/wishlist" data-eg-wish-shop="0"><header id="page-header" data-eg-basket-currency="EUR"></header><main id="page-body"><div id="app"><wish-list></wish-list></div></main>'+controls+'</body>'});
+                '<body id="isVueView" data-eg-wish-api="/rest/guardiansbasic/wishlist" data-eg-wish-shop="0"><header id="page-header" data-eg-basket-currency="EUR"><div class="basket-prev-small2"><div class="basket-prev-small-data"></div></div></header><main id="page-body" data-o46-wishlist><div id="app"><wish-list></wish-list></div></main>'+controls+toastTemplate+'</body>'});
             if (['/rest/io/itemWishList','/rest/guardiansbasic/wishlist/items'].includes(u.pathname)) {
                 listPaths.push(u.pathname);
                 reads++;
@@ -76,7 +80,11 @@ function row(id) {
                 const fields = new URLSearchParams(route.request().postData());
                 const variationId = Number(fields.get('variationId')), quantity = Number(fields.get('quantity'));
                 basketWrites.push([variationId, quantity]);
-                return route.fulfill({json:{data:{variationId,quantity,price:variationId === 101 ? 4 : 5}}});
+                if (basketWrites.length === 1) {
+                    await rejectedAdd;
+                    return route.fulfill({status:400,json:{data:{exceptionCode:2,placeholder:{}}}});
+                }
+                return route.fulfill({status:201,json:{data:true}});
             }
             if (route.request().method()==='DELETE') {
                 const id = Number(u.pathname.split('/').pop()); writes.push(id);
@@ -88,6 +96,7 @@ function row(id) {
             return route.fulfill({status:204});
         });
         await page.goto('https://fixture.test/');
+        await page.addStyleTag({path:'resources/css/main.min.css'});
         if (afterLogout) await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
             scope:'a'.repeat(64), ids:[], imported:[], customerIds:[202,203], restoreAfterLogin:true
         })),backupKey);
@@ -159,12 +168,25 @@ function row(id) {
         assert.equal(await page.locator('.o46-wish-actions input, .o46-wish-actions .qty-btn').count(),0);
         const listUrl = page.url();
         const buy = id => page.locator('[data-wish-entry="'+id+'"] .o46-wish-buy button');
+        const toast = page.locator('.basket-prev-small-data #wkb-toast.show');
+        const basketPost = request => request.method()==='POST' && new URL(request.url()).pathname==='/rest/io/basket/items';
+        await Promise.all([page.waitForRequest(basketPost), buy(101).click()]);
+        assert.equal(await toast.count(),0);
+        releaseRejectedAdd();
+        await page.waitForFunction(()=>!ceresStore.state.items.isAddToBasketLoading);
+        assert.equal(await toast.count(),0);
         async function checkDirectPurchase(id) {
             assert.equal(await buy(id).innerText(),'Ceres::Template.singleItemAddToBasket');
+            const previous = await toast.elementHandles();
             await Promise.all([
-                page.waitForResponse(response=>new URL(response.url()).pathname==='/rest/io/basket/items'),
+                page.waitForResponse(response=>basketPost(response.request())),
                 buy(id).click()
             ]);
+            await page.waitForFunction(()=>!ceresStore.state.items.isAddToBasketLoading);
+            assert.equal(await toast.count(),1,'Confirmed wishlist add should show one basket toast');
+            assert.equal(await toast.isVisible(),true);
+            assert.equal(await toast.evaluate(el=>el.isEqualNode(document.querySelector('#o46-basket-toast').content.firstElementChild)),true);
+            if (previous.length) assert.equal(await previous[0].evaluate(el=>el.isConnected),false);
             assert.equal(page.url(),listUrl);
         }
         await checkDirectPurchase(101);
@@ -175,7 +197,7 @@ function row(id) {
             variation.intervalOrderQuantity = 0.5;
         });
         await checkDirectPurchase(102);
-        assert.deepEqual(basketWrites,[[101,1],[102,2],[102,0.5]]);
+        assert.deepEqual(basketWrites,[[101,1],[101,1],[102,2],[102,0.5]]);
         await page.evaluate(()=>{ ceresStore.state.wishList.wishListItems.find(row=>row.id===102).data.hasRequiredOrderProperty = true; });
         assert.equal(await buy(102).isDisabled(),true);
         await control(101).click();

@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Die Merkliste zeigt nach dem erfolgreichen Hinzufügen zum Warenkorb dieselbe Bestätigung wie Kategorie und Artikelseite.
+
 - Die Merkliste zeigt kompakte, zentrierte Karten mit Variantenmerkmalen, Stückpreis und Kaufaktionen. „In den Warenkorb“ fügt die Mindestbestellmenge der gemerkten Variante direkt hinzu. Die Merkliste bleibt geöffnet. Die Mengenwahl auf der Merkliste entfällt. Eine höhere vergleichbare UVP und die prozentuale Ersparnis erscheinen direkt beim Preis. Die leere Liste führt zurück zum Shop.
 
 - Im Warenkorb mit Amazon Express nutzt die Bestellübersicht bis zu 600 px Breite. „Zur Kasse“, Amazon und PayPal schließen links und rechts bündig ab.

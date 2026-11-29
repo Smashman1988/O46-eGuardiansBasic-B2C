@@ -30,6 +30,8 @@ Der frühere Warenkorbtest auf 428 prüfte den Ausgangsstand mit Mengenwahl und 
 
 ## Technische Prüfungen
 
+- Der lokale Ceres-Test prüft die Warenkorbmeldung der Merkliste in beiden Startreihenfolgen. Während einer ausstehenden Anfrage und nach einer Ablehnung (HTTP 400) bleibt sie aus. Nach jeder Bestätigung (HTTP 201) erscheint die Meldung aus derselben Vorlage wie auf der Artikelseite. Das gilt auch beim erneuten Hinzufügen.
+
 - Die lokale Layoutmessung umfasste DE bei 320, 360, 390, 768, 1440 und 1920 px sowie EN, FR, IT und ES bei 320, 390, 768 und 1440 px. Bild, Produktinformationen, Preis und Bedienbereich überlappten sich in keiner geprüften Karte. Es gab keinen horizontalen Seitenüberlauf. Jede geprüfte Karte hatte genau zwei Aktionsbuttons, Herz und Kaufbutton. Beide waren mindestens 44 px hoch. Ein Mengenfeld sowie Plus- und Minusbuttons waren auch im DOM nicht vorhanden. Die Produktbilder verwendeten `object-fit: contain`.
 - Der lokale Ceres-Browsertest prüfte den nativen Kaufbutton bei nur einem verfügbaren Stück. Ein Klick erzeugte genau einen Warenkorb-POST für Variante 101 mit Menge 1. Bei Sonderpreis 4 und UVP 20 zeigte die Karte 80 % Ersparnis. Für Variante 102 mit Mindestmenge 2 und Bestellintervall 1 enthielt der POST Menge 2. Ohne hinterlegte Mindestmenge und mit Intervall 0,5 enthielt er Menge 0,5. Die URL blieb bei allen drei Käufen gleich. Bei einer erforderlichen Bestelleigenschaft war der Kaufbutton deaktiviert. Fehlende, gleich hohe, preislich ungültige, abweichend besteuerte und anderswährende UVPs wurden ausgeblendet. CHF-Fertigformatierung, direktes Entfernen, verweigerte Löschung mit Wiederholung, nachträglich hinzukommende Varianten und beide Startreihenfolgen bestanden.
 - Die lokalen Bestandsprüfungen für Gast-Persistenz, Browserneustart, Login/Logout, zwei Konten, zwei Tabs, Sitzungswechsel und Bereinigung unverkäuflicher Varianten bestanden. Die IO-Migrationsprüfung lief gegen den lokalen IO-Referenzcode.
@@ -44,6 +46,7 @@ Der frühere Warenkorbtest auf 428 prüfte den Ausgangsstand mit Mengenwahl und 
 | `resources/views/WishList/Components/WishList.twig` | Karten und Leerzustand im vorhandenen Ceres-Template. Varianten-ID, Mengengrenzen, Verkaufsprüfung, Kaufaktion und Entfernen bleiben an ihre bisherigen Komponenten gebunden. |
 | `resources/views/ResultFields/BasketItem.fields.json` | Die von der Merkliste genutzte IO-Suche fordert Mindestmenge, Bestellintervall, Höchstmenge, Artikeltyp und aktive Untervarianten an. |
 | `resources/views/WishList/Components/Style.twig` | Responsive Gestaltung der Merkliste einschließlich Tastaturfokus. |
+| `resources/js/core.js` | Verbindet auf der Merkliste das Ceres-Ereignis `afterBasketItemAdded` mit der vorhandenen Warenkorbmeldung. |
 | `resources/views/PageDesign/PageDesign.twig` | Bindet die Styles nur für die Merklistenseite ein und ergänzt den dort vorhandenen Übersetzungsblock für IT und ES. |
 | `resources/views/Category/Content/CategoryContent.twig` | Verwendet auf der Merklistenseite die vorhandene ShopBuilder-H1. Fehlt sie, gibt das Theme die Kategorieüberschrift aus. |
 | `resources/lang/it/Template.properties`, `resources/lang/es/Template.properties` | Lokalisierte Ersatztexte für fehlende Ceres-Schlüssel. Auf 428 war in beiden Sprachen der interne Schlüssel für das Fußnotenzeichen sichtbar. |
