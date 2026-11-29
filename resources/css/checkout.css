@@ -55,8 +55,21 @@
     white-space: nowrap;
 }
 
+/* Keep room for the translated placeholder and action in smaller ShopBuilder columns. */
+@container o46-coupon (max-width: 45em) {
+    .o46-coupon__body { padding-inline: 6px; }
+    .o46-coupon__body .input-group .form-control,
+    .o46-coupon__body .input-group-btn .btn { padding-inline: 6px; }
+    .o46-coupon__body .input-group-btn .fa-gift { display: none; }
+}
+@container o46-coupon (max-width: 24em) {
+    .o46-coupon__body .input-group { flex-wrap: wrap; row-gap: 4px; }
+    .o46-coupon__body .input-group .form-control { flex-basis: 14.75em; }
+    .o46-coupon__body:lang(en) .input-group .form-control { flex-basis: 10.25em; }
+}
+
 /* The native summary keeps both the label and the far-right arrow clickable. */
-@container o46-coupon (min-width: 36em) {
+@container o46-coupon (min-width: 42.5em) {
     .o46-coupon[open] > summary {
         float: inline-start;
         padding-inline-end: 10px;

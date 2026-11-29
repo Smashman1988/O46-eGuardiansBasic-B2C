@@ -4,6 +4,8 @@
 
 - Im Warenkorb und an der Kasse öffnet „Gutscheincode einlösen“ das native Eingabefeld. In breiten Spalten stehen Überschrift, Eingabefeld und Button in einer Zeile. In schmalen Spalten erscheint das Feld darunter. Ein aktiver Gutschein öffnet das Feld automatisch.
 
+- Das Gutscheinfeld berücksichtigt die Länge der übersetzten Platzhalter. In besonders schmalen Spalten kann der Einlösen-Button unter das Feld wechseln, damit der Eingabehinweis lesbar bleibt.
+
 - Warenkorb und Kasse verwenden den bestätigten Warenwert, Gutschein und Versandpreis für die Versandkostenanzeige. Die UVP je Position und die Gesamtersparnis folgen den bestätigten Variantenpreisen ohne zusätzliche Sitzungsabfrage.
 
 - idealo verwendet wieder die ursprüngliche Parameterfolge und Zeichenkodierung von main. Adtraction gibt Bestell- und URL-Referrer wieder in der ursprünglichen Reihenfolge und Anzahl aus, auch bei übereinstimmenden Referrern.

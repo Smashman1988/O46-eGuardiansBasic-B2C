@@ -4,6 +4,8 @@
 
 - In the basket and checkout, “Redeem a coupon code” opens the native input. Wide columns show the heading, input and button on one line. Narrow columns show the input below the heading. An applied coupon opens the field automatically.
 
+- The coupon field reserves space for translated placeholders. In very narrow columns the redeem button can wrap below the field to keep the full hint visible.
+
 - Basket and checkout use the confirmed merchandise value, coupon and delivery charge for the free-shipping display. Row RRPs and total savings follow confirmed variation prices without an additional session request.
 
 - idealo uses the original parameter order and character encoding from main. Adtraction emits the original sequence and number of order and URL referrer scripts, including when both referrers match.

@@ -42,7 +42,19 @@ async function checkLayout(page, columnWidth, inline, imagePrefix) {
         input.boundingBox(), panel.locator('button').boundingBox()]);
     const centerY = r => r.y + r.height / 2;
     assert.ok(field.width > 100 && button.x + button.width <= opened.x + opened.width);
-    assert.ok(Math.abs(centerY(field) - centerY(button)) < 1);
+    const text = await input.evaluate(el => {
+        const style = getComputedStyle(el);
+        const placeholder = getComputedStyle(el, '::placeholder');
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = [placeholder.fontWeight, placeholder.fontSize, placeholder.fontFamily].join(' ');
+        return {value:el.placeholder, required:context.measureText(el.placeholder).width,
+            available:el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)};
+    });
+    assert.ok(text.required <= text.available,
+        columnWidth + 'px: "' + text.value + '" needs ' + text.required + 'px, available ' + text.available + 'px');
+    assert.ok((Math.abs(centerY(field) - centerY(button)) < 1 && button.x >= field.x + field.width - 1) ||
+        (!inline && columnWidth < 320 && button.y >= field.y + field.height),
+        'The field and button align or wrap without overlap in a very narrow column');
     if (inline) {
         assert.ok(Math.abs(opened.height - closed.height) < 1, 'Opening a wide panel keeps its height');
         assert.ok(field.x >= label.x + label.width - 1 && Math.abs(centerY(label) - centerY(field)) < 1);
@@ -61,9 +73,9 @@ async function checkLayout(page, columnWidth, inline, imagePrefix) {
 module.exports = async function testCoupon({browser, views, fixture, snapshot, pageDesign, ceres, intent}) {
     const directive = pageDesign.match(/<script>([^<]*Vue\.directive\('o46-active-coupon'[^<]*)<\/script>/)[1];
     function nativeLabels(lang) {
-        // The Ceres reference ships DE/EN/FR. Use sample store labels for the other two layout checks.
-        if (lang === 'it') return {couponEnterCoupon:'Inserisci il codice sconto', couponRedeem:'Applica', couponRemove:'Rimuovi'};
-        if (lang === 'es') return {couponEnterCoupon:'Introduce el código de descuento', couponRedeem:'Canjear', couponRemove:'Quitar'};
+        // The Ceres reference ships DE/EN/FR. The IT/ES field and redeem labels come from preview 428.
+        if (lang === 'it') return {couponEnterCoupon:'Inserisci il codice coupon', couponRedeem:'Riscattare', couponRemove:'Rimuovi'};
+        if (lang === 'es') return {couponEnterCoupon:'Introduce el código de cupón', couponRedeem:'Redimir', couponRemove:'Quitar'};
         const file = path.join(ceres, 'resources/lang', lang, 'Template.properties');
         return Object.fromEntries([...fs.readFileSync(file, 'utf8').matchAll(/^(coupon\w+)\s*=\s*"([^"]*)"/gm)]
             .map(match => [match[1], match[2]]));
@@ -151,12 +163,14 @@ module.exports = async function testCoupon({browser, views, fixture, snapshot, p
             const name = route === 'basket' ? 'Warenkorb' : 'Kasse';
             assert.equal(await isOpen(panel), false);
             await page.setViewportSize({width:1366,height:900});
-            const minimumField = await checkLayout(page, 580, true);
+            const minimumField = await checkLayout(page, 640, true);
             const wideField = await checkLayout(page, route === 'basket' ? 684 : 781, true, name + '-Desktop');
-            assert.ok(wideField > minimumField + 90, 'Input expands with the available column');
+            assert.ok(wideField > minimumField, 'Input expands with the available column');
+            await checkLayout(page, 564, false);
             await checkLayout(page, 365, false); // Narrow ShopBuilder column in a wide browser.
             await page.setViewportSize({width:390,height:844});
             await checkLayout(page, route === 'basket' ? 365 : 325, false, name + '-Mobil');
+            await checkLayout(page, 295, false);
             if (route === 'basket') {
                 await page.setViewportSize({width:1366,height:900});
                 await page.locator('#coupon-example').evaluate(el => { el.style.width = '684px'; });
@@ -221,14 +235,18 @@ module.exports = async function testCoupon({browser, views, fixture, snapshot, p
         } finally { await page.close(); }
     }
     for (const lang of ['en','fr','it','es']) {
-        const {page, errors} = await mount('basket', basket(1,false), undefined, lang);
-        try {
-            await stylePreview(page);
-            assert.equal((await page.locator('.o46-coupon summary').innerText()).trim(), headings[lang]);
-            await checkLayout(page, 580, true);
-            await checkLayout(page, 325, false);
-            assert.deepEqual(errors, []);
-        } finally { await page.close(); }
+        for (const route of ['basket','checkout']) {
+            const {page, errors} = await mount(route, basket(1,false), undefined, lang);
+            try {
+                await stylePreview(page);
+                assert.equal((await page.locator('.o46-coupon summary').innerText()).trim(), headings[lang]);
+                for (const width of [684, 678, 640, 564, 365, 325, 295]) {
+                    const image = route === 'checkout' && width === 325 ? lang + '-Kasse-schmal' : undefined;
+                    await checkLayout(page, width, width >= 640, image);
+                }
+                assert.deepEqual(errors, []);
+            } finally { await page.close(); }
+        }
     }
     console.log('PASS coupon placement, headings and wide/narrow layout for DE, EN, FR, IT, ES; unconfigured pages preserved');
 };
