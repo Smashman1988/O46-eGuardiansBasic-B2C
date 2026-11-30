@@ -5,31 +5,45 @@ const {execFileSync} = require('node:child_process');
 async function checkLayout(page, offers) {
     const column = 'widget-inner col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12';
     await page.setContent(`<body data-o46-basket-sync><main id="page-body">
+        <div class="widget widget-code"><div class="widget-inner"><div style="padding-left:10px">Reservierungshinweis</div></div></div>
         <div class="widget widget-grid widget-two-col row o46-basket-layout">
             <div class="${column}"><div>Positionen</div></div>
-            <div class="${column}"><div>Summe<div class="amazon-pay-button-wrapper"><div class="amazon-pay-button"></div></div></div></div>
+            <div class="${column}"><div>Summe
+                <div class="amazon-pay-button-wrapper"><div class="amazon-pay-button" style="position:relative;width:500px"></div></div>
+                <div class="widget paypal-smart-button"><div class="paypalSmartButtons"><div class="paypal-buttons"
+                    style="display:inline-block;width:100%;max-width:500px;height:40px"></div></div></div>
+            </div></div>
         </div>${offers}</main></body>`);
     for (const asset of ['checkout', 'main']) await page.addStyleTag({path:'resources/css/'+asset+'.min.css'});
     const grid = page.locator('.o46-basket-layout');
     const offersGrid = page.locator('.o46-live-grid-four');
     await page.locator('.amazon-pay-button').evaluate(el => {
-        el.attachShadow({mode:'open'}).innerHTML='<div id="gold" style="max-width:600px;height:32px"></div>';
+        el.attachShadow({mode:'open'}).innerHTML='<div id="gold" style="position:absolute;inset:0;width:100%;max-width:600px;height:32px"></div>';
     });
-    for (const width of [390,700,768,820,1246,1440,2560]) {
+    const hintStart = () => page.getByText('Reservierungshinweis').evaluate(element => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return text.getBoundingClientRect().left;
+    });
+    for (const width of [390,700,768,820,1246,1280,1440,1920,2560]) {
         await page.setViewportSize({width,height:850});
         const [left,right] = await grid.locator(':scope > .widget-inner > div').evaluateAll(
             elements=>elements.map(e=>e.getBoundingClientRect().toJSON()));
         assert.equal(left.width,right.width);
         assert.equal(left.left,width-right.right);
-        assert.equal(left.width,width<768 ? Math.min(width-10,600) : Math.min((width-46)/2,600));
+        assert.equal(left.width,width<768 ? width-10 : Math.min((width-46)/2,750));
+        assert.equal(await hintStart(),left.left);
         if (width<768) assert.ok(right.top>=left.bottom);
         else {
             assert.equal(right.left,width/2+8);
             assert.equal(left.right,width/2-8);
         }
         const gold = await page.locator('#gold').boundingBox();
-        assert.equal(gold.x,right.left);
-        assert.equal(gold.width,right.width);
+        assert.equal(gold.width,Math.min(right.width,600));
+        assert.equal(gold.x + gold.width/2,right.left + right.width/2);
+        const paypal = await page.locator('.paypal-buttons').boundingBox();
+        assert.equal(paypal.width,Math.min(right.width,500));
+        assert.equal(paypal.x + paypal.width/2,right.left + right.width/2);
         const capacity = width<768 ? 2 : 4;
         const layouts = await offersGrid.evaluate(element => {
             const all = [...element.children], layouts = [];
@@ -52,6 +66,7 @@ async function checkLayout(page, offers) {
     }
     await grid.evaluate(e=>e.classList.remove('o46-basket-layout'));
     assert.equal(await page.locator('.widget-grid > .widget-inner').last().locator(':scope > div').evaluate(e=>e.offsetWidth),600);
+    assert.equal(await hintStart(),10);
 }
 
 module.exports = async function ({browser,views,fixture,snapshot,php,twig}) {
@@ -117,6 +132,7 @@ module.exports = async function ({browser,views,fixture,snapshot,php,twig}) {
         assert.deepEqual(calls,[['GET','/product-10007/'],['POST','/rest/io/basket/items/']]);
         assert.equal(page.url(),'https://storefront.test/warenkorb/');
         assert.deepEqual(errors,[]);
-        console.log('PASS basket column and Express edges at 390/700/768/820/1246/1440/2560 px, 1/2/3/4 offers and unmarked grid. PASS LiveShopping Quickview GET, one add POST, two rows, totals, shipping, savings and header without reload or readback.');
+        console.log('PASS equal basket columns, aligned notice and centred Express buttons at nine widths, 1/2/3/4 offers and unmarked grid. PASS LiveShopping Quickview GET, one add POST, two rows, totals, shipping, savings and header without reload or readback.');
     } finally { await page.close(); }
 };
+module.exports.checkLayout = checkLayout;

@@ -2,7 +2,7 @@
 
 ## Unveröffentlicht · B2C develop
 
-- Im ShopBuilder-Warenkorbraster mit der Klasse `o46-basket-layout` stehen Artikel und Bestellübersicht symmetrisch zur Seitenmitte. Beide nutzen bis zu 600 px, passend zur sichtbaren Breite des Amazon-Express-Buttons. Dazwischen bleiben 16 px Abstand. Mobil stehen die Inhalte untereinander.
+- Im Warenkorbraster mit `o46-basket-layout` nutzen Artikel und Bestellübersicht jeweils bis zu 750 px mit 16 px Abstand in der Mitte. Der Reservierungshinweis beginnt an der linken Artikelkante. Schmalere Express-Buttons stehen mittig in der Bestellübersicht. Mobil stehen die Spalten untereinander.
 - Ein gemeinsames Code-Widget zeigt ein bis vier aktive LiveShopping-Angebote im Warenkorb. Unvollständige Reihen sind zentriert und behalten die reguläre Kartenbreite. Die Produktbilder laden beim Scrollen. Der bestehende Startseiten-Include verwendet weiterhin die IDs 1 bis 6.
 
 - Die Merkliste zeigt nach dem erfolgreichen Hinzufügen zum Warenkorb dieselbe Bestätigung wie Kategorie und Artikelseite.

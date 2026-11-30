@@ -16260,7 +16260,16 @@ h3 {
     max-width: min(100%, 600px);
     margin-inline: auto;
 }
-/* ShopBuilder supplies the 50/50 columns and their mobile stacking. */
+/* ShopBuilder supplies the 50/50 columns and their mobile stacking. The
+   reservation notice is the code widget immediately before the marked row. */
+.o46-basket-layout.widget-grid,
+.widget-code:has(+ .o46-basket-layout) {
+    --o46-basket-inset: 5px;
+}
+.widget-code:has(+ .o46-basket-layout) > .widget-inner > div:only-child {
+    /* The saved notice has an inline 10px left padding. */
+    padding-inline-start: var(--o46-basket-inset) !important;
+}
 .o46-basket-layout.widget-grid {
     margin-inline: 0;
 }
@@ -16268,17 +16277,24 @@ h3 {
 .o46-basket-layout > .widget-inner > div {
     min-width: 0;
 }
-.o46-basket-layout > .widget-inner > div {
+.o46-basket-layout .amazon-pay-button-wrapper {
+    /* The SDK anchors its visible, at most 600px wide button to the host's left. */
     max-width: 600px;
     margin-inline: auto;
 }
+.o46-basket-layout .paypalSmartButtons {
+    text-align: center;
+}
 @media (min-width: 768px) {
-    .o46-basket-layout.widget-grid { padding-inline: 15px; }
+    .o46-basket-layout.widget-grid,
+    .widget-code:has(+ .o46-basket-layout) {
+        /* Two 750px content columns and the 16px gap. */
+        --o46-basket-inset: max(15px, calc((100% - 1516px) / 2));
+    }
+    .o46-basket-layout.widget-grid { padding-inline: var(--o46-basket-inset); }
     .o46-basket-layout > .widget-inner { padding-inline: 0; }
     .o46-basket-layout > .widget-inner:first-child { padding-inline-end: 8px; }
     .o46-basket-layout > .widget-inner:last-child { padding-inline-start: 8px; }
-    .o46-basket-layout > .widget-inner:first-child > div { margin-inline-end: 0; }
-    .o46-basket-layout > .widget-inner:last-child > div { margin-inline-start: 0; }
 }
 .category-product-list.o46-live-grid-four {
     display: flex;

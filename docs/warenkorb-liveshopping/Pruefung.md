@@ -1,5 +1,24 @@
 # B2C-Warenkorb und LiveShopping
 
+## Breiter Warenkorb mit Checkout-CSS v11
+
+Die Vorher-Bilder stammen aus dem geöffneten Warenkorb auf Testpluginset 428. Der Browser lud dort `checkout.min.css?v=10`. Auf allen vier Desktopbreiten maß sowohl die Artikelspalte als auch die Bestellübersicht 600 CSS-Pixel. Der graue Hinweis war ein eigenes Code-Widget unmittelbar vor dem markierten Raster. Sein Text begann auf jeder Breite bei x = 10 px.
+
+Mit v11 wächst das Raster bis auf 1516 px. Zwei Inhaltsflächen von je 750 px und ein 16-px-Abstand nutzen bei 1920 und 2560 px insgesamt 300 px mehr als bisher. Die Mitte des Abstands liegt in der Mitte des verfügbaren Seiteninhalts. Der graue Hintergrund behält seine Breite und sein Text beginnt an derselben Kante wie die Artikelliste. Bei 390 px stehen die Spalten untereinander.
+
+| Bildschirmbreite | Spalte vorher auf 428 | Spalte nachher lokal | Sichtbare Amazon-Fläche¹ | Freiraum je Seite am Amazon-Button | Vorher auf 428 | Nachher lokal |
+| ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 1280 px | 600 px | 609,3 px | 600 px | 4,7 px | [Bild](428-v10-1280.jpg) | [Bild](Lokal-v11-1280.png) |
+| 1440 px | 600 px | 689,3 px | 600 px | 44,7 px | [Bild](428-v10-1440.jpg) | [Bild](Lokal-v11-1440.png) |
+| 1920 px | 600 px | 750 px | 600 px | 75 px | [Bild](428-v10-1920.jpg) | [Bild](Lokal-v11-1920.png) |
+| 2560 px | 600 px | 750 px | 600 px | 75 px | [Bild](428-v10-2560.jpg) | [Bild](Lokal-v11-2560.png) |
+| 820 px, Tablet | 379,3 px | 379,3 px | 379,3 px | 0 px | [Bild](428-v10-820.jpg) | [Bild](Lokal-v11-820.png) |
+| 390 px, Mobil | 364,7 px | 364,7 px | 364,7 px | 0 px | [Bild](428-v10-390.jpg) | [Bild](Lokal-v11-390.png) |
+
+¹ Auf 428 wurde die goldene Fläche im gerenderten Amazon-Button gemessen. Das SDK positioniert sie links im äußeren Button und begrenzt sie auf 600 px. Die Nachher-Bilder verwenden das Warenkorb-Markup, das Produktbild, die verfügbare Seitenbreite und die aufgenommenen Express-Flächen aus der Vorschau. Lokal lädt Chrome das gebaute v11. Für PayPal wurde bei vergrößerter Spalte nur der einfarbige Bereich beidseits der Beschriftung erweitert. In diesem Vergleich lief kein Zahlungs-SDK. Die native Auslieferung und Darstellung von v11 steht aus.
+
+In allen sechs Nachher-Bildern decken Versandhinweis, Lieferlandfeld, Summen, Ersparnis, Gutscheinfeld, Kassenbutton und PayPal-Darstellung die rechte Inhaltsbreite ab. Die Pixelmessung der goldenen Fläche ergab bei allen sechs Breiten weniger als einen CSS-Pixel Abweichung zwischen ihrer Mitte und der Spaltenmitte. Die Außenabstände waren symmetrisch und das Raster hatte 0 px horizontalen Überlauf. Der Layouttest prüfte zusätzlich die Breiten 700, 768 und 1246 px, einen schmaleren PayPal-Button, das benachbarte Angebotsraster und einen Warenkorb ohne Markierung. Asset-Abgleich und `git diff --check` bestanden.
+
 ## Korrektur der Spaltenbreite mit Checkout-CSS v10
 
 Auf breiten Bildschirmen nutzte v9 die gesamte verfügbare Breite. Der sichtbare Amazon-Express-Button endete bei 600 CSS-Pixeln. v10 begrenzt die beiden Widget-Inhalte auf jeweils 600 px. Links endet der Inhalt 8 px vor der Seitenmitte, rechts beginnt er 8 px dahinter. In der gestapelten Ansicht stehen beide Inhalte zentriert.

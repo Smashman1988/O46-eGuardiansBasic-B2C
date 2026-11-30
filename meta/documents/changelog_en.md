@@ -2,7 +2,7 @@
 
 ## Unreleased · B2C develop
 
-- In the ShopBuilder basket grid marked with `o46-basket-layout`, items and the order summary sit symmetrically on either side of the page centre. Each uses up to 600 px, matching the visible Amazon Express button. The columns have a 16 px gap and stack on mobile.
+- In the basket grid marked with `o46-basket-layout`, items and the order summary each use up to 750 px with a 16 px central gap. The reservation notice aligns with the left edge of the items. Narrower express buttons are centred in the summary. The columns stack on mobile.
 - A single code widget can display one to four active LiveShopping offers in the basket. Incomplete rows are centred and keep the normal card width. Product images load on scroll. The existing homepage include still uses IDs 1 through 6.
 
 - Adding an item from the wishlist now shows the same basket confirmation as the category and product pages once the basket accepts the item.
