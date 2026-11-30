@@ -1,6 +1,38 @@
 # B2C-Warenkorb und LiveShopping
 
-## Breiter Warenkorb mit Checkout-CSS v11
+## Mobiler PayPal-Außenabstand mit Checkout-CSS v12
+
+Auf Testpluginset 428 setzte die eingebettete Widget-Regel `.paypalSmartButtons div` beide seitlichen Außenabstände auf 10 px. Checkout-CSS v11 setzte nur den linken Außenabstand zurück. Der äußere Button nutzte bereits die gesamte Spalte. Rechts ragten deshalb 5 px über den mobilen Seitenrand hinaus.
+
+V12 setzt im gestapelten Raster ausschließlich den rechten Außenabstand von `.o46-basket-layout .paypalSmartButtons > .paypal-buttons` auf null. Die Regel endet am bestehenden Umschaltpunkt für die zweispaltige Darstellung.
+
+| Bildschirmbreite | Seitenüberlauf v11 auf 428 | Seitenüberlauf v12 lokal | Sichtbare PayPal-Breite v12 lokal |
+| ---: | ---: | ---: | ---: |
+| 320 px | 5 px | 0 px | 295 px |
+| 360 px | 5 px | 0 px | 335 px |
+| 390 px | 5 px | 0 px | 365 px |
+| 430 px | 5 px | 0 px | 405 px |
+| 768 px | 0 px | 0 px | 353,5 px |
+| 1920 px | 0 px | 0 px | 750 px |
+
+Der lokale Chrome-Vergleich verwendete das erfasste ShopBuilder-Markup, die auf 428 gelesene Randregel und statische Express-Flächen. Mit dem gebauten v11 reproduzierte er den nativen Überlauf in allen sechs Größen. Mit dem gebauten v12 waren Seite und Raster in allen sechs Größen frei von horizontalem Überlauf. Die PayPal-Fläche deckte jeweils die volle Spalte ab. Bei 768 und 1920 px waren die Warenkorbbilder von v11 und v12 pixelgleich. Bei 1920 px betrug der Mittelabstand 16 px und die goldene Amazon-Fläche hatte beidseits 75 px Freiraum. Der Kontrollfall ohne Rastermarkierung behielt seinen rechten Widget-Rand. Eine native Messung von v12 steht aus.
+
+## Native Nachprüfung von Checkout-CSS v11 auf Testpluginset 428
+
+Der geöffnete B2C-Warenkorb in Chrome lud `/plugin/428/guardiansbasic/css/checkout.min.css?v=11`. Die berechneten Abstände entsprachen der v11-Regel. Gemessen wurden die Kanten der Artikelspalte und der Bestellübersicht sowie die sichtbare goldene Fläche im geladenen Amazon-Button. Die vier Aufnahmen zeigen die tatsächlichen Express-Buttons.
+
+| Bildschirmbreite | Breite je Spalte | Abstand in der Mitte | Außenabstand je Seite | Goldene Amazon-Fläche | Freiraum je Seite am Amazon-Button | Seitenüberlauf | Aufnahme auf 428 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1440 px | 689,3 px | 16 px | 15 px | 600 px | 44,7 px | 0 px | [Desktop](428-v11-1440.jpg) |
+| 1920 px | 750 px | 16 px | 194,3 px | 600 px | 75 px | 0 px | [Desktop](428-v11-1920.jpg) |
+| 2560 px | 750 px | 16 px | 514,3 px | 600 px | 75 px | 0 px | [Desktop](428-v11-2560.jpg) |
+| 390 px, mobile Chrome-Ansicht | 364,7 px | gestapelt | 5 px | 364,7 px | 0 px | **5 px** | [Mobil](428-v11-390.jpg) |
+
+In allen vier Ansichten begann der Reservierungshinweis an der linken Kante des ersten Artikelbilds. Versandkostenfrei-Anzeige, Lieferlandfeld, Summen, Ersparnis, Gutschein, Kassenbutton und PayPal nutzten die gesamte rechte Spaltenbreite. Die sichtbaren Farbflächen von Amazon und PayPal wurden zusätzlich in den Aufnahmen geprüft.
+
+**Befund bei v11.** Das äußere PayPal-Button-Element hatte bei voller Spaltenbreite einen berechneten rechten Rand von 10 px. Dieser ragte über die 5 px Außenabstand hinaus. Dokument und Warenkorbraster hatten bei 390 px Bildschirmbreite jeweils 375 px sichtbare und 380 px scrollbare Breite. Auf allen drei Desktopbreiten lag dieser Rand innerhalb des Seitenbereichs. Die Prüfung erfolgte ohne Eingriff ins Theme oder in die Zahlungsabläufe.
+
+## Lokaler Vorvergleich mit Checkout-CSS v11
 
 Die Vorher-Bilder stammen aus dem geöffneten Warenkorb auf Testpluginset 428. Der Browser lud dort `checkout.min.css?v=10`. Auf allen vier Desktopbreiten maß sowohl die Artikelspalte als auch die Bestellübersicht 600 CSS-Pixel. Der graue Hinweis war ein eigenes Code-Widget unmittelbar vor dem markierten Raster. Sein Text begann auf jeder Breite bei x = 10 px.
 
@@ -15,7 +47,7 @@ Mit v11 wächst das Raster bis auf 1516 px. Zwei Inhaltsflächen von je 750 px u
 | 820 px, Tablet | 379,3 px | 379,3 px | 379,3 px | 0 px | [Bild](428-v10-820.jpg) | [Bild](Lokal-v11-820.png) |
 | 390 px, Mobil | 364,7 px | 364,7 px | 364,7 px | 0 px | [Bild](428-v10-390.jpg) | [Bild](Lokal-v11-390.png) |
 
-¹ Auf 428 wurde die goldene Fläche im gerenderten Amazon-Button gemessen. Das SDK positioniert sie links im äußeren Button und begrenzt sie auf 600 px. Die Nachher-Bilder verwenden das Warenkorb-Markup, das Produktbild, die verfügbare Seitenbreite und die aufgenommenen Express-Flächen aus der Vorschau. Lokal lädt Chrome das gebaute v11. Für PayPal wurde bei vergrößerter Spalte nur der einfarbige Bereich beidseits der Beschriftung erweitert. In diesem Vergleich lief kein Zahlungs-SDK. Die native Auslieferung und Darstellung von v11 steht aus.
+¹ Auf 428 wurde die goldene Fläche im gerenderten Amazon-Button gemessen. Das SDK positioniert sie links im äußeren Button und begrenzt sie auf 600 px. Die Nachher-Bilder verwenden das Warenkorb-Markup, das Produktbild, die verfügbare Seitenbreite und die aufgenommenen Express-Flächen aus der Vorschau. Lokal lädt Chrome das gebaute v11. Für PayPal wurde bei vergrößerter Spalte nur der einfarbige Bereich beidseits der Beschriftung erweitert. In diesem Vergleich lief kein Zahlungs-SDK.
 
 In allen sechs Nachher-Bildern decken Versandhinweis, Lieferlandfeld, Summen, Ersparnis, Gutscheinfeld, Kassenbutton und PayPal-Darstellung die rechte Inhaltsbreite ab. Die Pixelmessung der goldenen Fläche ergab bei allen sechs Breiten weniger als einen CSS-Pixel Abweichung zwischen ihrer Mitte und der Spaltenmitte. Die Außenabstände waren symmetrisch und das Raster hatte 0 px horizontalen Überlauf. Der Layouttest prüfte zusätzlich die Breiten 700, 768 und 1246 px, einen schmaleren PayPal-Button, das benachbarte Angebotsraster und einen Warenkorb ohne Markierung. Asset-Abgleich und `git diff --check` bestanden.
 

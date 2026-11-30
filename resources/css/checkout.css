@@ -16285,6 +16285,11 @@ h3 {
 .o46-basket-layout .paypalSmartButtons {
     text-align: center;
 }
+@media (max-width: 767.98px) {
+    .o46-basket-layout .paypalSmartButtons > .paypal-buttons {
+        margin-right: 0;
+    }
+}
 @media (min-width: 768px) {
     .o46-basket-layout.widget-grid,
     .widget-code:has(+ .o46-basket-layout) {
