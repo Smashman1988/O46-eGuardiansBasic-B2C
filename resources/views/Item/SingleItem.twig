@@ -559,11 +559,13 @@
                 </div>
                 <div class="col-12">
                     <div class="category-product-list row disp-flexi">
+                        {% set cardVendorLogoBase = cardVendorLogoBase ?? (plugin_path('GuardiansBasic') ~ '/images/vendors/') -%}
                         {% set crossAttributeMapsByItem = getCardAttributeMaps(crossSimiliar|map(item => item.data.variation.itemId), true, crossSimiliar|default([])) %}
                         {% for itemCross in crossSimiliar %}
                             <div class="col-6 col-sm-6 col-md-6 col-lg-6 col-xl-6 col-xlg-3 col-xxlg-3">
                                 {% include "GuardiansBasic::Category.Item.Partials.CategoryListItem" with {
                                     'item': itemCross,
+                                    'cardVendorLogoBase': cardVendorLogoBase,
                                     'cardAttributeMap': crossAttributeMapsByItem[itemCross.data.variation.itemId] ?? null,
                                     'currencycheck': currencycheck,
                                     'isShoeCategory': isShoeCategory,

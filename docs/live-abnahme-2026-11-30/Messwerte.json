@@ -1,0 +1,4352 @@
+{
+  "seiten": [
+    {
+      "gast": "A",
+      "seite": "Startseite A",
+      "pfad": "/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 78,
+      "lcpMs": 772,
+      "cls": 0.1642,
+      "htmlBytes": 472980,
+      "dom": 3405,
+      "requests": 156,
+      "produktkarten": 66,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Online Outlet für Mode, Schuhe, Elektronik, Haushalt, Spielzeug | 90% Rabatt",
+        "beschreibung": "Online Outlet für Mode, Schuhe, Elektronik, Haushalt, Spielzeug | 90% Rabatt ❤  Outlet-Store im Internet mit Rechnungskauf  ✓ Jeden Tage neue Deals bequem auf Rechnung bestellen ✅",
+        "canonical": "https://www.outlet46.de/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Kategorie A",
+      "pfad": "/alle-artikel/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 37,
+      "lcpMs": 152,
+      "cls": 0.0007,
+      "htmlBytes": 297850,
+      "dom": 1739,
+      "requests": 65,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅",
+        "canonical": "https://www.outlet46.de/alle-artikel/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Kategorie A mit privatem Zustand",
+      "pfad": "/alle-artikel/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 30,
+      "lcpMs": 104,
+      "cls": 0,
+      "htmlBytes": 297850,
+      "dom": 1739,
+      "requests": 65,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅",
+        "canonical": "https://www.outlet46.de/alle-artikel/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Gefilterte Kategorie",
+      "pfad": "/alle-artikel/?facets=9262",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 40,
+      "lcpMs": 188,
+      "cls": 0,
+      "htmlBytes": 291002,
+      "dom": 1736,
+      "requests": 59,
+      "produktkarten": 10,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅",
+        "canonical": "https://www.outlet46.de/alle-artikel/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Folgeseite",
+      "pfad": "/alle-artikel/?page=2",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 5839,
+      "lcpMs": 6020,
+      "cls": 0.0013,
+      "htmlBytes": 298747,
+      "dom": 2073,
+      "requests": 69,
+      "produktkarten": 24,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de – Seite 2",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅ – Seite 2",
+        "canonical": "https://www.outlet46.de/alle-artikel/?page=2",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Suche",
+      "pfad": "/search/?query=Schuhe",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1454,
+      "lcpMs": 1516,
+      "cls": 0.0009,
+      "htmlBytes": 298409,
+      "dom": 1736,
+      "requests": 68,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Suchergebnisse für: Schuhe",
+        "beschreibung": "",
+        "canonical": "https://www.outlet46.de/search/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": false,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Artikeldetailseite",
+      "pfad": "/60x100cm-chenille-badteppich-aus-mikrofaser-mit-antirutsch-beschichtung-superweich-saugfaehig-grau-anthrazit/a-2351867/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 3514,
+      "lcpMs": 3636,
+      "cls": 0.0001,
+      "htmlBytes": 273150,
+      "dom": 1505,
+      "requests": 47,
+      "produktkarten": 4,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "60x100cm Chenille Badteppich aus Mikrofaser mit Antirutsch-Beschichtung, superweich & saugfähig, Grau/Anthrazit",
+        "beschreibung": "⭐ Superweicher Chenille Badteppich 60x100cm aus saugfähiger Mikrofaser ✅ Mit Antirutsch-Beschichtung und für Fußbodenheizung geeignet ✅ Jetzt günstig entdecken!",
+        "canonical": "https://www.outlet46.de/60x100cm-chenille-badteppich-aus-mikrofaser-mit-antirutsch-beschichtung-superweich-saugfaehig-grau-anthrazit/a-2351867/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "Product",
+            "9.99",
+            "EUR",
+            "https://schema.org/InStock"
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 1,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Marke",
+      "pfad": "/marken-online-outlet/goezze/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1310,
+      "lcpMs": 1380,
+      "cls": 0.0001,
+      "htmlBytes": 266066,
+      "dom": 1492,
+      "requests": 49,
+      "produktkarten": 4,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Spare bei GÖZZE Handtüchern ❤",
+        "beschreibung": "GÖZZE Outlet-SALE | SPARE bei GÖZZE ❤ ✌⚡GÖZZE Outlet günstig ✅GÖZZE Handtücher reduziert auf Rechnung ⭐",
+        "canonical": "https://www.outlet46.de/marken-online-outlet/goezze/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Merkliste",
+      "pfad": "/merkliste/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 45,
+      "lcpMs": 196,
+      "cls": 0.077,
+      "htmlBytes": 348768,
+      "dom": 2037,
+      "requests": 63,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 2,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Deine Merkliste auf Outlet46.de",
+        "beschreibung": "Deine Merkliste auf Outlet46.de | Wunschliste Outlet46 | Wunschzettel Outlet46 | sei aber schnell - was weg ist, ist weg!",
+        "canonical": "https://www.outlet46.de/merkliste/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Warenkorb",
+      "pfad": "/warenkorb/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 3741,
+      "lcpMs": 4408,
+      "cls": 0.1248,
+      "htmlBytes": 378916,
+      "dom": 2566,
+      "requests": 89,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [
+        [
+          "www.paypal.com",
+          422
+        ]
+      ],
+      "seo": {
+        "titel": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "beschreibung": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "canonical": "https://www.outlet46.de/warenkorb/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Gemeinsame Kategorieseite mit Gastzustand",
+      "pfad": "/alle-artikel/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 4590,
+      "lcpMs": 4636,
+      "cls": 0.0066,
+      "htmlBytes": 297906,
+      "dom": 1739,
+      "requests": 93,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [
+        [
+          "www.paypal.com",
+          422
+        ]
+      ],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅",
+        "canonical": "https://www.outlet46.de/alle-artikel/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Kategorie en",
+      "pfad": "/en/All-Articles/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 78,
+      "lcpMs": 124,
+      "cls": 0.0001,
+      "htmlBytes": 295585,
+      "dom": 1734,
+      "requests": 83,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "All articles: shoes, fashion & accessories SALE from Outlet46.de",
+        "beschreibung": "All articles in the area of ​​shoes, fashion & accessories at Outlet46.de at a glance. Top reduced ✅ over 2 million satisfied customers✅ free shipping✅ top brands✅",
+        "canonical": "https://www.outlet46.de/en/All-Articles/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Kategorie fr",
+      "pfad": "/fr/tous-les-articles/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 47,
+      "lcpMs": 100,
+      "cls": 0.0004,
+      "htmlBytes": 301722,
+      "dom": 1737,
+      "requests": 82,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Tous les articles : chaussures, mode et accessoires VENTE de Outlet46.de",
+        "beschreibung": "Tous les articles dans le domaine des chaussures, de la mode et des accessoires sur Outlet46.de en un coup d'œil. Top réduit ✅ plus de 2 millions de clients satisfaits ✅ Livraison gratuite ✅ Top marques ✅",
+        "canonical": "https://www.outlet46.de/fr/tous-les-articles/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "search en",
+      "pfad": "/en/search/?query=adidas",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2204,
+      "lcpMs": 2264,
+      "cls": 0.0001,
+      "htmlBytes": 300334,
+      "dom": 1836,
+      "requests": 68,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Search results for: adidas",
+        "beschreibung": "",
+        "canonical": "https://www.outlet46.de/en/search/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": false,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "search fr",
+      "pfad": "/fr/search/?query=adidas",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 4917,
+      "lcpMs": 4984,
+      "cls": 0.0001,
+      "htmlBytes": 305368,
+      "dom": 1839,
+      "requests": 58,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Résultats de recherche pour: adidas",
+        "beschreibung": "",
+        "canonical": "https://www.outlet46.de/fr/search/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": false,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "search it",
+      "pfad": "/it/search/?query=adidas",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2392,
+      "lcpMs": 2456,
+      "cls": 0.0001,
+      "htmlBytes": 303365,
+      "dom": 1839,
+      "requests": 64,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Cerca risultati per: adidas",
+        "beschreibung": "",
+        "canonical": "https://www.outlet46.de/it/search/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": false,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "search es",
+      "pfad": "/es/search/?query=adidas",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2426,
+      "lcpMs": 2492,
+      "cls": 0.0001,
+      "htmlBytes": 305151,
+      "dom": 1839,
+      "requests": 58,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Resultados de búsqueda para: adidas",
+        "beschreibung": "",
+        "canonical": "https://www.outlet46.de/es/search/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": false,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "basket en",
+      "pfad": "/en/shopping-cart/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 5748,
+      "lcpMs": 5976,
+      "cls": 0.1136,
+      "htmlBytes": 370738,
+      "dom": 2583,
+      "requests": 80,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "The shopping cart for bargains from Outlet 46",
+        "beschreibung": "The shopping cart for bargains from Outlet 46",
+        "canonical": "https://www.outlet46.de/en/shopping-cart/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "basket fr",
+      "pfad": "/fr/Panier/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2598,
+      "lcpMs": 2728,
+      "cls": 0.1135,
+      "htmlBytes": 382872,
+      "dom": 2586,
+      "requests": 88,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Le caddie des bonnes affaires d'Outlet 46",
+        "beschreibung": "Le caddie des bonnes affaires d'Outlet 46",
+        "canonical": "https://www.outlet46.de/fr/Panier/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "basket it",
+      "pfad": "/it/carrello/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2263,
+      "lcpMs": 2508,
+      "cls": 0.1065,
+      "htmlBytes": 370411,
+      "dom": 2586,
+      "requests": 86,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Il carrello delle occasioni dell'Outlet 46",
+        "beschreibung": "Il carrello delle occasioni dell'Outlet 46",
+        "canonical": "https://www.outlet46.de/it/carrello/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "basket es",
+      "pfad": "/es/carrito-de-compras/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2161,
+      "lcpMs": 2872,
+      "cls": 0.1229,
+      "htmlBytes": 372077,
+      "dom": 2586,
+      "requests": 83,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "El carro de la compra de chollos del Outlet 46",
+        "beschreibung": "El carro de la compra de chollos del Outlet 46",
+        "canonical": "https://www.outlet46.de/es/carrito-de-compras/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "A",
+      "seite": "Nach Entfernung der letzten Position",
+      "pfad": "/warenkorb/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1428,
+      "lcpMs": 2016,
+      "cls": 0.0814,
+      "htmlBytes": 378893,
+      "dom": 2468,
+      "requests": 85,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [
+        [
+          "www.paypal.com",
+          422
+        ]
+      ],
+      "seo": {
+        "titel": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "beschreibung": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "canonical": "https://www.outlet46.de/warenkorb/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            false
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Startseite B",
+      "pfad": "/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 99,
+      "lcpMs": 916,
+      "cls": 0.1642,
+      "htmlBytes": 472901,
+      "dom": 3404,
+      "requests": 155,
+      "produktkarten": 66,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Online Outlet für Mode, Schuhe, Elektronik, Haushalt, Spielzeug | 90% Rabatt",
+        "beschreibung": "Online Outlet für Mode, Schuhe, Elektronik, Haushalt, Spielzeug | 90% Rabatt ❤  Outlet-Store im Internet mit Rechnungskauf  ✓ Jeden Tage neue Deals bequem auf Rechnung bestellen ✅",
+        "canonical": "https://www.outlet46.de/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Kategorie B ohne persönliche Auswahl",
+      "pfad": "/alle-artikel/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 45,
+      "lcpMs": 132,
+      "cls": 0.0003,
+      "htmlBytes": 297902,
+      "dom": 1739,
+      "requests": 65,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Alle Artikel: Schuhe, Mode & Accessoires SALE von Outlet46.de",
+        "beschreibung": "Alle Artikel im Bereich Schuhe, Mode & Accessoires bei Outlet46.de auf einen Blick. Top reduziert ✅ über 2 Millionen zufriedene Kunden✅ Versandkostenfrei✅ Top Marken✅",
+        "canonical": "https://www.outlet46.de/alle-artikel/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Leerer Warenkorb B",
+      "pfad": "/warenkorb/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1372,
+      "lcpMs": 1428,
+      "cls": 0.7734,
+      "htmlBytes": 378893,
+      "dom": 2468,
+      "requests": 83,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [
+        [
+          "www.paypal.com",
+          422
+        ]
+      ],
+      "seo": {
+        "titel": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "beschreibung": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "canonical": "https://www.outlet46.de/warenkorb/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            false
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Kontozugang als Gast",
+      "pfad": "/login/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1740,
+      "lcpMs": 1824,
+      "cls": 0.0772,
+      "htmlBytes": 338579,
+      "dom": 2064,
+      "requests": 59,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Sicherer Login von Outlet46.de",
+        "beschreibung": "Sicherer Login von Outlet46.de",
+        "canonical": "https://www.outlet46.de/login/",
+        "robots": "noindex, nofollow",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Gefüllte Gastmerkliste",
+      "pfad": "/merkliste/",
+      "http": 200,
+      "shopBooster": "hit",
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "no-cache",
+      "ttfbMs": 42,
+      "lcpMs": 704,
+      "cls": 0.0846,
+      "htmlBytes": 348768,
+      "dom": 2061,
+      "requests": 65,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 2,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Deine Merkliste auf Outlet46.de",
+        "beschreibung": "Deine Merkliste auf Outlet46.de | Wunschliste Outlet46 | Wunschzettel Outlet46 | sei aber schnell - was weg ist, ist weg!",
+        "canonical": "https://www.outlet46.de/merkliste/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Kasse",
+      "pfad": "/kasse/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 3667,
+      "lcpMs": 3724,
+      "cls": 0.0565,
+      "htmlBytes": 564264,
+      "dom": 3104,
+      "requests": 102,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Der Kassenbereich von Outlet46.de | Hier sind deine Daten sicher!",
+        "beschreibung": "Der Kassenbereich von Outlet46.de | Hier sind deine Daten sicher!",
+        "canonical": "https://www.outlet46.de/kasse/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Währung CHF",
+      "pfad": "/warenkorb/?currency=CHF",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1760,
+      "lcpMs": 2560,
+      "cls": 0.0814,
+      "htmlBytes": 380792,
+      "dom": 2539,
+      "requests": 109,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "Cannot set properties of undefined (setting 'PAGE_TYPE')",
+          "gtm": false
+        },
+        {
+          "msg": "Cannot set properties of undefined (setting 'PAGE_TYPE')",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "beschreibung": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "canonical": "https://www.outlet46.de/warenkorb/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Währung EUR",
+      "pfad": "/warenkorb/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 1696,
+      "lcpMs": 2788,
+      "cls": 0.1104,
+      "htmlBytes": 378908,
+      "dom": 2540,
+      "requests": 110,
+      "produktkarten": 3,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        },
+        {
+          "msg": "paypal_plenty_sdk.Googlepay is not a function",
+          "gtm": false
+        }
+      ],
+      "fehlabrufe": [
+        [
+          "www.paypal.com",
+          422
+        ]
+      ],
+      "seo": {
+        "titel": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "beschreibung": "Der Warenkorb für Schnäppchen aus dem Outlet 46",
+        "canonical": "https://www.outlet46.de/warenkorb/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [
+            true
+          ],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 1,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Kategorie it",
+      "pfad": "/it/tutti-gli-articoli/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2977,
+      "lcpMs": 3020,
+      "cls": 0.0004,
+      "htmlBytes": 300361,
+      "dom": 1739,
+      "requests": 70,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Tutti gli articoli: scarpe, moda e accessori SALDI da Outlet46.de",
+        "beschreibung": "Tutti gli articoli nel settore delle scarpe, della moda e degli accessori su Outlet46.de a colpo d'occhio. Top ridotto ✅ oltre 2 milioni di clienti soddisfatti ✅ Spedizione gratuita ✅ Top brand ✅",
+        "canonical": "https://www.outlet46.de/it/tutti-gli-articoli/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "Kategorie es",
+      "pfad": "/es/todos-los-articulos/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2862,
+      "lcpMs": 2900,
+      "cls": 0.0001,
+      "htmlBytes": 301665,
+      "dom": 1739,
+      "requests": 82,
+      "produktkarten": 12,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "Todos los artículos: zapatos, moda y accesorios VENTA de Outlet46.de",
+        "beschreibung": "Todos los artículos en el área de zapatos, moda y accesorios en Outlet46.de de un vistazo. Top rebajado ✅ más de 2 millones de clientes satisfechos ✅ Envío gratis ✅ Primeras marcas ✅",
+        "canonical": "https://www.outlet46.de/es/todos-los-articulos/",
+        "robots": "INDEX,FOLLOW",
+        "sprachen": [
+          "x-default",
+          "de",
+          "en",
+          "fr",
+          "it",
+          "es"
+        ],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 6,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "checkout en",
+      "pfad": "/en/cash-register/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 3260,
+      "lcpMs": 4548,
+      "cls": 0.0578,
+      "htmlBytes": 557279,
+      "dom": 3085,
+      "requests": 94,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [
+        [
+          "Externe Zahlungsintegration",
+          2
+        ]
+      ],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "The checkout area of ​​Outlet46.de | Your data is safe here!",
+        "beschreibung": "The checkout area of ​​Outlet46.de | Your data is safe here!",
+        "canonical": "https://www.outlet46.de/en/cash-register/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "checkout fr",
+      "pfad": "/fr/caisse-enregistreuse/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2905,
+      "lcpMs": 4160,
+      "cls": 0.0608,
+      "htmlBytes": 569877,
+      "dom": 3092,
+      "requests": 84,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "La zone de paiement de Outlet46.de | Vos données sont en sécurité ici !",
+        "beschreibung": "La zone de paiement de Outlet46.de | Vos données sont en sécurité ici !",
+        "canonical": "https://www.outlet46.de/fr/caisse-enregistreuse/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "checkout it",
+      "pfad": "/it/cassa/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2827,
+      "lcpMs": 4164,
+      "cls": 0.0549,
+      "htmlBytes": 556411,
+      "dom": 3088,
+      "requests": 84,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "L'area casse di Outlet46.de | I tuoi dati sono al sicuro qui!",
+        "beschreibung": "L'area casse di Outlet46.de | I tuoi dati sono al sicuro qui!",
+        "canonical": "https://www.outlet46.de/it/cassa/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    },
+    {
+      "gast": "B",
+      "seite": "checkout es",
+      "pfad": "/es/caja-de-efectivo/",
+      "http": 200,
+      "shopBooster": null,
+      "cloudFront": "Miss from cloudfront",
+      "cacheControl": "must-revalidate, no-store, private",
+      "ttfbMs": 2811,
+      "lcpMs": 4076,
+      "cls": 0.0577,
+      "htmlBytes": 558275,
+      "dom": 3088,
+      "requests": 84,
+      "produktkarten": 0,
+      "horizontaleUeberbreite": 0,
+      "merklistenRequests": 1,
+      "doppelteXHR": [],
+      "jsFehler": [],
+      "fehlabrufe": [],
+      "seo": {
+        "titel": "El área de pago de Outlet46.de | ¡Tus datos están seguros aquí!",
+        "beschreibung": "El área de pago de Outlet46.de | ¡Tus datos están seguros aquí!",
+        "canonical": "https://www.outlet46.de/es/caja-de-efectivo/",
+        "robots": "NOINDEX,FOLLOW",
+        "sprachen": [],
+        "jsonLd": [
+          [
+            "WebSite",
+            null,
+            null,
+            null
+          ]
+        ],
+        "html": {
+          "titleTag": true,
+          "description": true,
+          "canonical": true,
+          "robots": true,
+          "hreflang": 0,
+          "structured": 1,
+          "rawWish": 0,
+          "rawHeaders": [],
+          "itemPush": [],
+          "containsPreviewLink": false
+        }
+      },
+      "pluginsets": [
+        "428"
+      ],
+      "tracking": {
+        "basketKeys": 0,
+        "productKeys": 0,
+        "consent": []
+      }
+    }
+  ],
+  "assets": [
+    {
+      "name": "css/checkout.min.css",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 12,
+      "status": 200,
+      "sha256": "6620bcf5a269eed972de9c59019dbea58bf0f46809fbf44f12dcfe18c607d7c2",
+      "expected": "6620bcf5a269eed972de9c59019dbea58bf0f46809fbf44f12dcfe18c607d7c2",
+      "bytes": 349414,
+      "mime": "text/css; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "css/main.min.css",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 9,
+      "status": 200,
+      "sha256": "5fd3576a5b1f654dd38193817b66939a34c99d7093d959a6639fc1a7455e6ba7",
+      "expected": "5fd3576a5b1f654dd38193817b66939a34c99d7093d959a6639fc1a7455e6ba7",
+      "bytes": 221869,
+      "mime": "text/css; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/cat.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 5,
+      "status": 200,
+      "sha256": "10ad69732d63d7611dbdbda4905b7496d1178518efe214dcf50175bdf65d2fa1",
+      "expected": "10ad69732d63d7611dbdbda4905b7496d1178518efe214dcf50175bdf65d2fa1",
+      "bytes": 40147,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/core.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 43,
+      "status": 200,
+      "sha256": "eb3429ee14a53c9126cc0217a32e94f68f4fd4134de4853ebd5fc930ea747b61",
+      "expected": "eb3429ee14a53c9126cc0217a32e94f68f4fd4134de4853ebd5fc930ea747b61",
+      "bytes": 140187,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/facets.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 2,
+      "status": 200,
+      "sha256": "a25b058952485c5418363c8177df35314c3b206028ad5429dafd5f4ec0a684cf",
+      "expected": "a25b058952485c5418363c8177df35314c3b206028ad5429dafd5f4ec0a684cf",
+      "bytes": 8093,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/item.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 6,
+      "status": 200,
+      "sha256": "5b7d72e49eeaa7df0a95f456c808cbc6e6e5c67ad6dc890bee77970a7eff9269",
+      "expected": "5b7d72e49eeaa7df0a95f456c808cbc6e6e5c67ad6dc890bee77970a7eff9269",
+      "bytes": 13520,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/jquery-3.7.1.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 1,
+      "status": 200,
+      "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+      "expected": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+      "bytes": 87533,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/magiczoom.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 1,
+      "status": 200,
+      "sha256": "1e23342e39817586c448d281818f8e8e255d4183baa6bbcef3c24c6d52eeb81e",
+      "expected": "1e23342e39817586c448d281818f8e8e255d4183baa6bbcef3c24c6d52eeb81e",
+      "bytes": 93262,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/main.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 4,
+      "status": 200,
+      "sha256": "87e6d49e7c7371c09939b7e529c19903e3612bc5ef863e4d5ca09e1010a6e313",
+      "expected": "87e6d49e7c7371c09939b7e529c19903e3612bc5ef863e4d5ca09e1010a6e313",
+      "bytes": 12468,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/vue.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": 4,
+      "status": 200,
+      "sha256": "2e6aba92bf5e56f0d9fc2e1c90bac673de8c5c3c226a2804b47896f02a8af534",
+      "expected": "2e6aba92bf5e56f0d9fc2e1c90bac673de8c5c3c226a2804b47896f02a8af534",
+      "bytes": 12581,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "css/main-111025.min.css",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "0b7ce7da32981645147964131b6dc975ef3827c77913cb4632b23c7733577ca9",
+      "expected": "0b7ce7da32981645147964131b6dc975ef3827c77913cb4632b23c7733577ca9",
+      "bytes": 195699,
+      "mime": "text/css; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "css/checkout-140525.min.css",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "4f1bbf4447c2404522ce23692aa470eac58a8f01665003bae1b718ad6fdf7b0c",
+      "expected": "4f1bbf4447c2404522ce23692aa470eac58a8f01665003bae1b718ad6fdf7b0c",
+      "bytes": 346944,
+      "mime": "text/css; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/cat-050525.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "7383043fab7707ac453759146afdf38d7ff4688eb0c4eaf87c42e905f29a723c",
+      "expected": "7383043fab7707ac453759146afdf38d7ff4688eb0c4eaf87c42e905f29a723c",
+      "bytes": 222604,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/item-050525.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "a9480adbe72c23cff995a48eff2e972511478d36cfae163a29ed1a8bd362c966",
+      "expected": "a9480adbe72c23cff995a48eff2e972511478d36cfae163a29ed1a8bd362c966",
+      "bytes": 203012,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/main-050525.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "47e38f926601711fd78bfa6cea760183016b228c2687c788e55b66636ee65801",
+      "expected": "47e38f926601711fd78bfa6cea760183016b228c2687c788e55b66636ee65801",
+      "bytes": 201067,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    },
+    {
+      "name": "js/vue-060525.min.js",
+      "base": "https://cdn02.plentyone.com/gesikq7l45vs/plugin/428/guardiansbasic/",
+      "version": null,
+      "status": 200,
+      "sha256": "e7b01b2f28211ffca4e2803b2e5dac58c4a3f163c2d7123bb183f74c31e8d1f4",
+      "expected": "e7b01b2f28211ffca4e2803b2e5dac58c4a3f163c2d7123bb183f74c31e8d1f4",
+      "bytes": 197212,
+      "mime": "text/javascript; charset=utf-8",
+      "match": true
+    }
+  ],
+  "geladeneBundles": {
+    "css/main.min.css": [
+      "428",
+      "9",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/facets.min.js": [
+      "428",
+      "2",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/jquery-3.7.1.min.js": [
+      "428",
+      "1",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/main.min.js": [
+      "428",
+      "4",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/core.min.js": [
+      "428",
+      "43",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/cat.min.js": [
+      "428",
+      "5",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/magiczoom.min.js": [
+      "428",
+      "1",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "js/item.min.js": [
+      "428",
+      "6",
+      200,
+      "cdn02.plentyone.com"
+    ],
+    "css/checkout.min.css": [
+      "428",
+      "12",
+      200,
+      "cdn02.plentyone.com"
+    ]
+  },
+  "zusatzGET": [
+    {
+      "url": "/60x100cm-chenille-badteppich-aus-mikrofaser-mit-antirutsch-beschichtung-superweich-saugfaehig-grau-anthrazit/a-2351867/",
+      "status": 200,
+      "plenty": "hit",
+      "cache": "no-cache",
+      "cloud": "Miss from cloudfront",
+      "currency": "EUR",
+      "ms": 139
+    },
+    {
+      "url": "/marken-online-outlet/goezze/",
+      "status": 200,
+      "plenty": null,
+      "cache": "must-revalidate, no-store, private",
+      "cloud": "Miss from cloudfront",
+      "currency": "EUR",
+      "ms": 1686
+    },
+    {
+      "url": "/alle-artikel/?currency=CHF",
+      "status": 200,
+      "plenty": null,
+      "cache": "must-revalidate, no-store, private",
+      "cloud": "Miss from cloudfront",
+      "currency": "CHF",
+      "ms": 2775
+    }
+  ],
+  "kaeufe": [
+    {
+      "label": "Kategorie",
+      "selected": {
+        "id": 1454758,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454758,
+        "quantity": 1,
+        "price": 9.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 1,
+        "itemSum": 9.99,
+        "shippingAmount": 6.99,
+        "basketAmount": 16.98,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "1",
+        "sum": "9,99",
+        "currency": "EUR"
+      },
+      "toast": false
+    },
+    {
+      "label": "Startseite LiveShopping",
+      "selected": {
+        "id": 1452547,
+        "selected": [
+          "XS",
+          ""
+        ],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1452547,
+        "quantity": 1,
+        "price": 29.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 2,
+        "itemSum": 39.98,
+        "shippingAmount": 6.99,
+        "basketAmount": 46.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "2",
+        "sum": "39,98",
+        "currency": "EUR"
+      },
+      "toast": true
+    },
+    {
+      "label": "Suche",
+      "selected": {
+        "id": 1454745,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454745,
+        "quantity": 1,
+        "price": 14.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 3,
+        "itemSum": 32.97,
+        "shippingAmount": 6.99,
+        "basketAmount": 39.96,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "3",
+        "sum": "32,97",
+        "currency": "EUR"
+      },
+      "toast": false
+    },
+    {
+      "label": "PDP",
+      "selected": {
+        "id": 1454758,
+        "selected": [],
+        "price": "9,99 "
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454758,
+        "quantity": 2,
+        "price": 9.99
+      },
+      "previous": 1,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 4,
+        "itemSum": 42.96,
+        "shippingAmount": 6.99,
+        "basketAmount": 49.95,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "4",
+        "sum": "42,96",
+        "currency": "EUR"
+      },
+      "toast": true
+    },
+    {
+      "label": "Quickview Variantenwahl",
+      "selected": {
+        "id": 1452547,
+        "selected": [
+          "XS",
+          ""
+        ],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1452547,
+        "quantity": 2,
+        "price": 29.99
+      },
+      "previous": 1,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 3,
+        "itemSum": 69.97,
+        "shippingAmount": 0,
+        "basketAmount": 69.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "3",
+        "sum": "69,97",
+        "currency": "EUR"
+      },
+      "toast": true
+    },
+    {
+      "label": "Merkliste",
+      "selected": {
+        "id": 1454758,
+        "price": "9,99 €*"
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454758,
+        "quantity": 1,
+        "price": 9.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 1,
+        "itemSum": 9.99,
+        "shippingAmount": 6.99,
+        "basketAmount": 16.98,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "1",
+        "sum": "9,99",
+        "currency": "EUR"
+      },
+      "toast": true
+    },
+    {
+      "label": "Warenkorb-LiveShopping",
+      "selected": {
+        "id": 1450877,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1450877,
+        "quantity": 1,
+        "price": 3.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 5,
+        "itemSum": 46.95,
+        "shippingAmount": 6.99,
+        "basketAmount": 53.94,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "5",
+        "currency": "EUR"
+      },
+      "toast": false
+    },
+    {
+      "label": "Nachgeladene Karte",
+      "selected": {
+        "id": 1454735,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454735,
+        "quantity": 1,
+        "price": 7.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 2,
+        "itemSum": 17.98,
+        "shippingAmount": 6.99,
+        "basketAmount": 24.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "2",
+        "sum": "17,98",
+        "currency": "EUR"
+      },
+      "toast": false
+    },
+    {
+      "label": "Kassenstichprobe",
+      "selected": {
+        "id": 1454745,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1454745,
+        "quantity": 1,
+        "price": 14.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 1,
+        "itemSum": 14.99,
+        "shippingAmount": 6.99,
+        "basketAmount": 21.98,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "1",
+        "sum": "14,99",
+        "currency": "EUR"
+      },
+      "toast": true
+    }
+  ],
+  "eigeneBereinigung": [
+    {
+      "session": "A",
+      "items": 0,
+      "wishes": 0
+    },
+    {
+      "session": "B",
+      "items": 0,
+      "wishes": 0
+    },
+    {
+      "session": "Kasse",
+      "items": 0,
+      "wishes": 0
+    }
+  ],
+  "warenkorblayout": [
+    {
+      "width": 320,
+      "cols": [
+        295,
+        295
+      ],
+      "stacked": true,
+      "gap": -295,
+      "outer": [
+        5,
+        5
+      ],
+      "notice": 0,
+      "amazon": [
+        295,
+        0,
+        0
+      ],
+      "paypalMargin": "0px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          295
+        ],
+        [
+          ".widget-shipping-country select",
+          295
+        ],
+        [
+          ".cmp-totals dl",
+          295
+        ],
+        [
+          ".o46-save",
+          295
+        ],
+        [
+          ".o46-coupon",
+          295
+        ],
+        [
+          ".widget-link a",
+          295
+        ],
+        [
+          ".paypal-buttons iframe",
+          295
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 360,
+      "cols": [
+        335,
+        335
+      ],
+      "stacked": true,
+      "gap": -335,
+      "outer": [
+        5,
+        5
+      ],
+      "notice": 0,
+      "amazon": [
+        335,
+        0,
+        0
+      ],
+      "paypalMargin": "0px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          335
+        ],
+        [
+          ".widget-shipping-country select",
+          335
+        ],
+        [
+          ".cmp-totals dl",
+          335
+        ],
+        [
+          ".o46-save",
+          335
+        ],
+        [
+          ".o46-coupon",
+          335
+        ],
+        [
+          ".widget-link a",
+          335
+        ],
+        [
+          ".paypal-buttons iframe",
+          335
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 390,
+      "cols": [
+        365,
+        365
+      ],
+      "stacked": true,
+      "gap": -365,
+      "outer": [
+        5,
+        5
+      ],
+      "notice": 0,
+      "amazon": [
+        365,
+        0,
+        0
+      ],
+      "paypalMargin": "0px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          365
+        ],
+        [
+          ".widget-shipping-country select",
+          365
+        ],
+        [
+          ".cmp-totals dl",
+          365
+        ],
+        [
+          ".o46-save",
+          365
+        ],
+        [
+          ".o46-coupon",
+          365
+        ],
+        [
+          ".widget-link a",
+          365
+        ],
+        [
+          ".paypal-buttons iframe",
+          365
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 430,
+      "cols": [
+        405,
+        405
+      ],
+      "stacked": true,
+      "gap": -405,
+      "outer": [
+        5,
+        5
+      ],
+      "notice": 0,
+      "amazon": [
+        405,
+        0,
+        0
+      ],
+      "paypalMargin": "0px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          405
+        ],
+        [
+          ".widget-shipping-country select",
+          405
+        ],
+        [
+          ".cmp-totals dl",
+          405
+        ],
+        [
+          ".o46-save",
+          405
+        ],
+        [
+          ".o46-coupon",
+          405
+        ],
+        [
+          ".widget-link a",
+          405
+        ],
+        [
+          ".paypal-buttons iframe",
+          405
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 768,
+      "cols": [
+        353.5,
+        353.5
+      ],
+      "stacked": false,
+      "gap": 16,
+      "outer": [
+        15,
+        15
+      ],
+      "notice": 0,
+      "amazon": [
+        353.5,
+        0,
+        0
+      ],
+      "paypalMargin": "10px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          353.5
+        ],
+        [
+          ".widget-shipping-country select",
+          353.5
+        ],
+        [
+          ".cmp-totals dl",
+          353.5
+        ],
+        [
+          ".o46-save",
+          353.5
+        ],
+        [
+          ".o46-coupon",
+          353.5
+        ],
+        [
+          ".widget-link a",
+          353.5
+        ],
+        [
+          ".paypal-buttons iframe",
+          353.5
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 1440,
+      "cols": [
+        689.5,
+        689.5
+      ],
+      "stacked": false,
+      "gap": 16,
+      "outer": [
+        15,
+        15
+      ],
+      "notice": 0,
+      "amazon": [
+        600,
+        44.75,
+        44.75
+      ],
+      "paypalMargin": "10px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          689.5
+        ],
+        [
+          ".widget-shipping-country select",
+          689.5
+        ],
+        [
+          ".cmp-totals dl",
+          689.5
+        ],
+        [
+          ".o46-save",
+          689.5
+        ],
+        [
+          ".o46-coupon",
+          689.5
+        ],
+        [
+          ".widget-link a",
+          689.5
+        ],
+        [
+          ".paypal-buttons iframe",
+          689.5
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 1920,
+      "cols": [
+        750,
+        750
+      ],
+      "stacked": false,
+      "gap": 16,
+      "outer": [
+        194.5,
+        194.5
+      ],
+      "notice": 0,
+      "amazon": [
+        600,
+        75,
+        75
+      ],
+      "paypalMargin": "10px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          750
+        ],
+        [
+          ".widget-shipping-country select",
+          750
+        ],
+        [
+          ".cmp-totals dl",
+          750
+        ],
+        [
+          ".o46-save",
+          750
+        ],
+        [
+          ".o46-coupon",
+          750
+        ],
+        [
+          ".widget-link a",
+          750
+        ],
+        [
+          ".paypal-buttons iframe",
+          750
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    },
+    {
+      "width": 2560,
+      "cols": [
+        750,
+        750
+      ],
+      "stacked": false,
+      "gap": 16,
+      "outer": [
+        514.5,
+        514.5
+      ],
+      "notice": 0,
+      "amazon": [
+        600,
+        75,
+        75
+      ],
+      "paypalMargin": "10px",
+      "controls": [
+        [
+          "#o46-free-ship",
+          750
+        ],
+        [
+          ".widget-shipping-country select",
+          750
+        ],
+        [
+          ".cmp-totals dl",
+          750
+        ],
+        [
+          ".o46-save",
+          750
+        ],
+        [
+          ".o46-coupon",
+          750
+        ],
+        [
+          ".widget-link a",
+          750
+        ],
+        [
+          ".paypal-buttons iframe",
+          750
+        ]
+      ],
+      "overflow": 0,
+      "gridOverflow": 0
+    }
+  ],
+  "privaterVergleich": {
+    "gastA": {
+      "header": {
+        "quantity": "1",
+        "sum": "9,99",
+        "currency": "EUR"
+      },
+      "io": {
+        "guest": true,
+        "ids": [
+          1454758
+        ],
+        "basket": {
+          "items": 1,
+          "sum": 9.99,
+          "currency": "EUR"
+        }
+      },
+      "activeHearts": 1,
+      "cards": 12
+    },
+    "gastB": {
+      "header": {
+        "quantity": "0",
+        "sum": "0,00",
+        "currency": "EUR"
+      },
+      "wishes": 0,
+      "lines": 0,
+      "hearts": 0
+    }
+  },
+  "facetten": {
+    "before": 0,
+    "after": 232,
+    "again": 232,
+    "calls": []
+  },
+  "sprachen": [
+    {
+      "name": "basket en",
+      "summary": "Redeem a coupon code",
+      "zustand": [
+        {
+          "open": true,
+          "placeholder": "Your coupon code",
+          "inputWidth": 263.078125,
+          "inline": true,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        },
+        {
+          "open": true,
+          "placeholder": "Your coupon code",
+          "inputWidth": 207.84375,
+          "inline": false,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "name": "basket fr",
+      "summary": "Utiliser un code promo",
+      "zustand": [
+        {
+          "open": true,
+          "placeholder": "Saisir le code du bon d’achat",
+          "inputWidth": 311.90625,
+          "inline": true,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        },
+        {
+          "open": true,
+          "placeholder": "Saisir le code du bon d’achat",
+          "inputWidth": 254.140625,
+          "inline": false,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "name": "basket it",
+      "summary": "Applica un codice sconto",
+      "zustand": [
+        {
+          "open": true,
+          "placeholder": "Inserisci il codice coupon",
+          "inputWidth": 297.328125,
+          "inline": true,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        },
+        {
+          "open": true,
+          "placeholder": "Inserisci il codice coupon",
+          "inputWidth": 252.28125,
+          "inline": false,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        }
+      ]
+    },
+    {
+      "name": "basket es",
+      "summary": "Canjear un código promocional",
+      "zustand": [
+        {
+          "open": true,
+          "placeholder": "Introduce el código de cupón",
+          "inputWidth": 266.15625,
+          "inline": true,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        },
+        {
+          "open": true,
+          "placeholder": "Introduce el código de cupón",
+          "inputWidth": 268.4375,
+          "inline": false,
+          "focus": true,
+          "outline": "2px",
+          "overflow": 0
+        }
+      ]
+    }
+  ],
+  "kasse": [
+    {
+      "lang": "de",
+      "states": [
+        {
+          "viewportPx": 1440,
+          "eingabebreitePx": 548.609375,
+          "summary": "Gutscheincode einlösen",
+          "placeholder": "Gutschein-Code eingeben",
+          "textWidth": 180,
+          "usable": 523,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 1920,
+          "eingabebreitePx": 523.78125,
+          "summary": "Gutscheincode einlösen",
+          "placeholder": "Gutschein-Code eingeben",
+          "textWidth": 240,
+          "usable": 498,
+          "inline": true,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 2560,
+          "eingabebreitePx": 795.5,
+          "summary": "Gutscheincode einlösen",
+          "placeholder": "Gutschein-Code eingeben",
+          "textWidth": 264,
+          "usable": 728,
+          "inline": true,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 390,
+          "eingabebreitePx": 311,
+          "summary": "Gutscheincode einlösen",
+          "placeholder": "Gutschein-Code eingeben",
+          "textWidth": 180,
+          "usable": 285,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        }
+      ],
+      "logos": [
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            34.7
+          ],
+          "intrinsic": [
+            138,
+            44
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            39.2,
+            40
+          ],
+          "intrinsic": [
+            50,
+            51
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            43,
+            32
+          ],
+          "intrinsic": [
+            43,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            100,
+            32
+          ],
+          "intrinsic": [
+            100,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            83,
+            40
+          ],
+          "intrinsic": [
+            83,
+            40
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            59.8,
+            40
+          ],
+          "intrinsic": [
+            224,
+            150
+          ],
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "states": [
+        {
+          "viewportPx": 1440,
+          "eingabebreitePx": 492.25,
+          "summary": "Redeem a coupon code",
+          "placeholder": "Your coupon code",
+          "textWidth": 127,
+          "usable": 466,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 390,
+          "eingabebreitePx": 179.75,
+          "summary": "Redeem a coupon code",
+          "placeholder": "Your coupon code",
+          "textWidth": 127,
+          "usable": 154,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        }
+      ],
+      "logos": [
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            34.7
+          ],
+          "intrinsic": [
+            138,
+            44
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            39.2,
+            40
+          ],
+          "intrinsic": [
+            50,
+            51
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            43,
+            32
+          ],
+          "intrinsic": [
+            43,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            83,
+            40
+          ],
+          "intrinsic": [
+            83,
+            40
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            59.8,
+            40
+          ],
+          "intrinsic": [
+            224,
+            150
+          ],
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "lang": "fr",
+      "states": [
+        {
+          "viewportPx": 1440,
+          "eingabebreitePx": 538.546875,
+          "summary": "Utiliser un code promo",
+          "placeholder": "Saisir le code du bon d’achat",
+          "textWidth": 199,
+          "usable": 513,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 390,
+          "eingabebreitePx": 226.046875,
+          "summary": "Utiliser un code promo",
+          "placeholder": "Saisir le code du bon d’achat",
+          "textWidth": 199,
+          "usable": 200,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        }
+      ],
+      "logos": [
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            34.7
+          ],
+          "intrinsic": [
+            138,
+            44
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            39.2,
+            40
+          ],
+          "intrinsic": [
+            50,
+            51
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            43,
+            32
+          ],
+          "intrinsic": [
+            43,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            83,
+            40
+          ],
+          "intrinsic": [
+            83,
+            40
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            59.8,
+            40
+          ],
+          "intrinsic": [
+            224,
+            150
+          ],
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "lang": "it",
+      "states": [
+        {
+          "viewportPx": 1440,
+          "eingabebreitePx": 536.6875,
+          "summary": "Applica un codice sconto",
+          "placeholder": "Inserisci il codice coupon",
+          "textWidth": 174,
+          "usable": 511,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 390,
+          "eingabebreitePx": 224.1875,
+          "summary": "Applica un codice sconto",
+          "placeholder": "Inserisci il codice coupon",
+          "textWidth": 174,
+          "usable": 198,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        }
+      ],
+      "logos": [
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            34.7
+          ],
+          "intrinsic": [
+            138,
+            44
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            39.2,
+            40
+          ],
+          "intrinsic": [
+            50,
+            51
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            43,
+            32
+          ],
+          "intrinsic": [
+            43,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            83,
+            40
+          ],
+          "intrinsic": [
+            83,
+            40
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            59.8,
+            40
+          ],
+          "intrinsic": [
+            224,
+            150
+          ],
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "lang": "es",
+      "states": [
+        {
+          "viewportPx": 1440,
+          "eingabebreitePx": 552.75,
+          "summary": "Canjear un código promocional",
+          "placeholder": "Introduce el código de cupón",
+          "textWidth": 203,
+          "usable": 527,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        },
+        {
+          "viewportPx": 390,
+          "eingabebreitePx": 240.25,
+          "summary": "Canjear un código promocional",
+          "placeholder": "Introduce el código de cupón",
+          "textWidth": 203,
+          "usable": 214,
+          "inline": false,
+          "focus": true,
+          "overflow": 0
+        }
+      ],
+      "logos": [
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            24.3
+          ],
+          "intrinsic": [
+            256,
+            57
+          ],
+          "fit": "fill"
+        },
+        {
+          "display": [
+            108.9,
+            34.7
+          ],
+          "intrinsic": [
+            138,
+            44
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            39.2,
+            40
+          ],
+          "intrinsic": [
+            50,
+            51
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            43,
+            32
+          ],
+          "intrinsic": [
+            43,
+            32
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            83,
+            40
+          ],
+          "intrinsic": [
+            83,
+            40
+          ],
+          "fit": "contain"
+        },
+        {
+          "display": [
+            59.8,
+            40
+          ],
+          "intrinsic": [
+            224,
+            150
+          ],
+          "fit": "contain"
+        }
+      ]
+    }
+  ],
+  "lieferland": [
+    {
+      "label": "Österreich",
+      "io": {
+        "currency": "EUR",
+        "itemQuantity": 2,
+        "itemSum": 40.06,
+        "shippingAmount": 7.99,
+        "basketAmount": 48.05,
+        "couponDiscount": 0,
+        "shippingCountryId": 2,
+        "couponCode": false
+      },
+      "ui": {
+        "rows": [
+          {
+            "qty": "1",
+            "price": "10,07 €"
+          },
+          {
+            "qty": "1",
+            "price": "29,99 €"
+          }
+        ],
+        "ship": "  ",
+        "save": "   Du sparst bei deinem Einkauf: ",
+        "saveVisible": false,
+        "totals": "Warenwert (Brutto)40,06 € Versandkosten (Brutto)7,99 € MwSt. 19%7,50 €\nGesamtsumme (Brutto)48,05 €",
+        "liveCards": [
+          "2351189",
+          "2351148",
+          "2350135"
+        ]
+      }
+    },
+    {
+      "label": "Deutschland",
+      "io": {
+        "currency": "EUR",
+        "itemQuantity": 2,
+        "itemSum": 39.98,
+        "shippingAmount": 6.99,
+        "basketAmount": 46.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "ui": {
+        "rows": [
+          {
+            "qty": "1",
+            "price": "9,99 €"
+          },
+          {
+            "qty": "1",
+            "price": "29,99 €"
+          }
+        ],
+        "ship": "54,00 €\n\nNoch 14,02 € bis zur Versandfreigrenze von 54,00 € in Deutschland.",
+        "save": "Du sparst bei deinem Einkauf:\n118,92 €",
+        "saveVisible": true,
+        "totals": "Warenwert (Brutto)39,98 € Versandkosten (Brutto)6,99 € MwSt. 19%7,50 €\nGesamtsumme (Brutto)46,97 €",
+        "liveCards": [
+          "2351189",
+          "2351148",
+          "2350135"
+        ]
+      }
+    }
+  ],
+  "waehrung": {
+    "foreign": {
+      "io": {
+        "currency": "CHF",
+        "itemQuantity": 2,
+        "itemSum": 36.57,
+        "shippingAmount": 6.39,
+        "basketAmount": 42.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "ui": {
+        "rows": [
+          {
+            "qty": "1",
+            "price": "9,14 CHF"
+          },
+          {
+            "qty": "1",
+            "price": "27,43 CHF"
+          }
+        ],
+        "ship": "  ",
+        "save": "Du sparst bei deinem Einkauf:\n108,78 CHF",
+        "saveVisible": true,
+        "totals": "Warenwert (Brutto)36,57 CHF Versandkosten (Brutto)6,39 CHF MwSt. 19%6,86 CHF\nGesamtsumme (Brutto)42,97 CHF",
+        "liveCards": [
+          "2351189",
+          "2351148",
+          "2350135"
+        ]
+      }
+    },
+    "eur": {
+      "io": {
+        "currency": "EUR",
+        "itemQuantity": 2,
+        "itemSum": 39.98,
+        "shippingAmount": 6.99,
+        "basketAmount": 46.97,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "ui": {
+        "rows": [
+          {
+            "qty": "1",
+            "price": "9,99 €"
+          },
+          {
+            "qty": "1",
+            "price": "29,99 €"
+          }
+        ],
+        "ship": "54,00 €\n\nNoch 14,02 € bis zur Versandfreigrenze von 54,00 € in Deutschland.",
+        "save": "Du sparst bei deinem Einkauf:\n118,92 €",
+        "saveVisible": true,
+        "totals": "Warenwert (Brutto)39,98 € Versandkosten (Brutto)6,99 € MwSt. 19%7,50 €\nGesamtsumme (Brutto)46,97 €",
+        "liveCards": [
+          "2351189",
+          "2351148",
+          "2350135"
+        ]
+      }
+    }
+  },
+  "korbGutschein": {
+    "before": {
+      "currency": "EUR",
+      "itemQuantity": 9,
+      "itemSum": 111.91,
+      "shippingAmount": 0,
+      "basketAmount": 111.91,
+      "couponDiscount": 0,
+      "shippingCountryId": 1,
+      "couponCode": false
+    },
+    "after": {
+      "currency": "EUR",
+      "itemQuantity": 9,
+      "itemSum": 111.91,
+      "shippingAmount": 0,
+      "basketAmount": 104.08,
+      "couponDiscount": -7.83,
+      "shippingCountryId": 1,
+      "couponCode": true
+    },
+    "open": true,
+    "widgets": {
+      "rows": [
+        {
+          "qty": "1",
+          "price": "9,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "7,99 €"
+        },
+        {
+          "qty": "6",
+          "price": "89,94 €"
+        },
+        {
+          "qty": "1",
+          "price": "3,99 €"
+        }
+      ],
+      "ship": "",
+      "save": null,
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)111,91 € Versandkosten (Brutto)0,00 € MwSt. 19%17,87 €\nGesamtsumme (Brutto)111,91 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    }
+  },
+  "korbGutscheinNachReload": {
+    "open": true,
+    "widgets": {
+      "rows": [
+        {
+          "qty": "7",
+          "price": "104,93 €"
+        }
+      ],
+      "ship": "54,00 €\n\nDein Einkauf ist versandkostenfrei.",
+      "save": "Du sparst bei deinem Einkauf:\n174,72 €",
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)104,93 € Versandkosten (Brutto)0,00 € Gutschein-7,35 € MwSt. 19%15,58 €\nGesamtsumme (Brutto)97,58 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    },
+    "io": {
+      "currency": "EUR",
+      "itemQuantity": 7,
+      "itemSum": 104.93,
+      "shippingAmount": 0,
+      "basketAmount": 97.58,
+      "couponDiscount": -7.35,
+      "shippingCountryId": 1,
+      "couponCode": true
+    }
+  },
+  "positionspreis": {
+    "quantity": "7",
+    "price": "104,93 €",
+    "rrp": "279,65 €"
+  },
+  "headerHerz": [
+    {
+      "width": 1440,
+      "fill": "rgb(222, 68, 58)",
+      "visible": true
+    },
+    {
+      "width": 390,
+      "fill": "rgb(222, 68, 58)",
+      "visible": true
+    }
+  ],
+  "liveGrid": {
+    "arrangement": [
+      {
+        "id": "2351189",
+        "width": 346.25,
+        "x": 183.125,
+        "top": 361.78125,
+        "load": "auto"
+      },
+      {
+        "id": "2351148",
+        "width": 346.25,
+        "x": 539.375,
+        "top": 361.78125,
+        "load": "auto"
+      },
+      {
+        "id": "2350135",
+        "width": 346.25,
+        "x": 895.625,
+        "top": 361.78125,
+        "load": "auto"
+      }
+    ],
+    "before": {
+      "rows": [
+        {
+          "qty": "2",
+          "price": "19,98 €"
+        },
+        {
+          "qty": "1",
+          "price": "7,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "14,99 €"
+        }
+      ],
+      "ship": "54,00 €\n\nNoch 11,04 € bis zur Versandfreigrenze von 54,00 € in Deutschland.",
+      "save": "Du sparst bei deinem Einkauf:\n84,88 €",
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)42,96 € Versandkosten (Brutto)6,99 € MwSt. 19%7,98 €\nGesamtsumme (Brutto)49,95 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    },
+    "after": {
+      "rows": [
+        {
+          "qty": "2",
+          "price": "19,98 €"
+        },
+        {
+          "qty": "1",
+          "price": "7,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "14,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "3,99 €"
+        }
+      ],
+      "ship": "54,00 €\n\nNoch 7,05 € bis zur Versandfreigrenze von 54,00 € in Deutschland.",
+      "save": "Du sparst bei deinem Einkauf:\n95,88 €",
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)46,95 € Versandkosten (Brutto)6,99 € MwSt. 19%8,61 €\nGesamtsumme (Brutto)53,94 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    },
+    "confirmed": {
+      "label": "Warenkorb-LiveShopping",
+      "selected": {
+        "id": 1450877,
+        "selected": [],
+        "price": ""
+      },
+      "ack": 201,
+      "item": {
+        "variant": 1450877,
+        "quantity": 1,
+        "price": 3.99
+      },
+      "previous": 0,
+      "state": {
+        "currency": "EUR",
+        "itemQuantity": 5,
+        "itemSum": 46.95,
+        "shippingAmount": 6.99,
+        "basketAmount": 53.94,
+        "couponDiscount": 0,
+        "shippingCountryId": 1,
+        "couponCode": false
+      },
+      "header": {
+        "quantity": "5",
+        "currency": "EUR"
+      },
+      "toast": false
+    }
+  },
+  "netzwerkUmschalten": [],
+  "geloeschtePosition": {
+    "io": {
+      "currency": "EUR",
+      "itemQuantity": 2,
+      "itemSum": 59.98,
+      "shippingAmount": 0,
+      "basketAmount": 59.98,
+      "couponDiscount": 0,
+      "shippingCountryId": 1,
+      "couponCode": false
+    },
+    "ui": {
+      "rows": [
+        {
+          "qty": "2",
+          "price": "59,98 €"
+        }
+      ],
+      "ship": "54,00 €\n\nDein Einkauf ist versandkostenfrei.",
+      "save": "Du sparst bei deinem Einkauf:\n199,92 €",
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)59,98 € Versandkosten (Brutto)0,00 € MwSt. 19%9,58 €\nGesamtsumme (Brutto)59,98 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    },
+    "header": {
+      "quantity": "2",
+      "currency": "EUR"
+    }
+  },
+  "mengenaenderung": {
+    "ack": 200,
+    "wanted": 1,
+    "saved": 1,
+    "basket": {
+      "currency": "EUR",
+      "itemQuantity": 4,
+      "itemSum": 36.96,
+      "shippingAmount": 6.99,
+      "basketAmount": 43.95,
+      "couponDiscount": 0,
+      "shippingCountryId": 1,
+      "couponCode": false
+    },
+    "widgets": {
+      "rows": [
+        {
+          "qty": "1",
+          "price": "9,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "7,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "14,99 €"
+        },
+        {
+          "qty": "1",
+          "price": "3,99 €"
+        }
+      ],
+      "ship": "54,00 €\n\nNoch 17,04 € bis zur Versandfreigrenze von 54,00 € in Deutschland.",
+      "save": "Du sparst bei deinem Einkauf:\n76,92 €",
+      "saveVisible": true,
+      "totals": "Warenwert (Brutto)36,96 € Versandkosten (Brutto)6,99 € MwSt. 19%7,02 €\nGesamtsumme (Brutto)43,95 €",
+      "liveCards": [
+        "2351189",
+        "2351148",
+        "2350135"
+      ]
+    }
+  },
+  "leererWarenkorb": {
+    "rows": [],
+    "ship": "  ",
+    "save": "   Du sparst bei deinem Einkauf: ",
+    "saveVisible": false,
+    "totals": "Warenwert (Brutto)0,00 € Versandkosten (Brutto)0,00 €\nGesamtsumme (Brutto)0,00 €",
+    "liveCards": [
+      "2351189",
+      "2351148",
+      "2350135"
+    ]
+  },
+  "oberflaecheBeiGutscheinReload": {
+    "rows": [
+      {
+        "qty": "7",
+        "price": "104,93 €"
+      }
+    ],
+    "ship": "54,00 €\n\nDein Einkauf ist versandkostenfrei.",
+    "save": "Du sparst bei deinem Einkauf:\n174,72 €",
+    "saveVisible": true,
+    "totals": "Warenwert (Brutto)104,93 € Versandkosten (Brutto)0,00 € Gutschein-7,35 € MwSt. 19%15,58 €\nGesamtsumme (Brutto)97,58 €",
+    "liveCards": [
+      "2351189",
+      "2351148",
+      "2350135"
+    ]
+  }
+}

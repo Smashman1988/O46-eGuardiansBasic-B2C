@@ -2,6 +2,44 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## T39 · Herstellerlogo-Pfade der Produktkarten · 30. November 2026
+
+**B2C-Stand** `develop` bei `2d998ed1`. Referenz für die Vorbereitung der Tagliste ist der B2B-Transfer `8a847a0`. In B2C hatte `CategoryGridOnly.twig` bereits eine Pfadbasis für die ganze Liste. `TagListCards.twig` und weitere Aufrufer überließen die Auflösung jeder Karte. Der Eager-Zweig in `CategoryListItem.twig` rief `plugin_path('GuardiansBasic')` auch bei vorbereiteter Basis erneut auf.
+
+Die Listen übergeben jetzt `cardVendorLogoBase` an die gemeinsame Karte. Die erste Kategorieseite verwendet dieselbe Basis für die beiden Preload-Links. `CategoryListItem2.twig` delegiert mit Eager-Bildern an dieselbe Karte. Der Einzelkarten-Aufruf, etwa aus `LiveShoppingItem.twig`, behält den bedarfsweisen Fallback. Für die Taglisten auf Startseite, Abverkauf, Neuheiten und Topseller genügte die Änderung an ihrem gemeinsamen Partial.
+
+| Gerenderter Fall | Pfadauflösungen vorher | Pfadauflösungen nachher |
+|---|---:|---:|
+| Tagliste mit 50 passenden Logos, Lazy oder Eager | 50 | 1 |
+| Tagliste mit 50 Eager-Karten und bereits übergebener Basis | 50 | 0 |
+| Erste Kategorieseite, 50 Karten und zwei Logo-Preloads | 52 | 1 |
+| Kategorie-Folgeseite, Kategoriefragment oder ItemListView, je 50 Karten | 50 | 1 |
+| Zwei Herstellerlogo-Preloads im Content-Head | 2 | 1 |
+| Vier PDP-Empfehlungen | 4 | 1 |
+| Bestehendes CategoryGridOnly, 50 Karten, Lazy / Eager | 1 / 51 | 1 / 1 |
+| Leere Tagliste / einzelne passende Karte ohne übergebene Basis | 0 / 1 | 0 / 1 |
+
+**Gezielter lokaler Nachweis.** `tests/card_image_loading.php` zählt den tatsächlichen Twig-Funktionsaufruf. Für den A/B-Lauf wurde `O46_VENDOR_BASELINE_VIEWS` auf die ursprünglichen Views aus `2d998ed1` gesetzt. Alle 18 Fälle je Engine lieferten vor und nach der Änderung denselben SHA-256-Wert über das vollständige gerenderte Fixture-HTML. Die Fälle umfassen auch externe und lokale Bild-URLs, fehlende Logos, Lazy-Attribute und Eager-Bilder. Eine nichtleere Tagliste ohne passende Herstellerlogos bereitet die Basis ebenfalls einmal vor. Eine Einzelkarte ohne passendes Logo benötigt dafür keinen Aufruf.
+
+Getestet mit Twig 2.16.1 und 3.30.0. Je Engine bestanden außerdem 30 Bildlade-Raster, 72 Listen-, 50 Empfehlungs- und 24 Taglistenvergleiche sowie 135 Startseiten- und 75 Warenkorbvergleiche über die bestehenden LiveShopping-Karten. Der Nachweis betrifft lokale Pfadermittlung und HTML-Ausgabe. Es gab keine Shop- oder Pluginset-Änderung.
+
+## B2C-Preisfilter · Gezielte Gegenprüfung am 30. November 2026
+
+**Produktion, Kategorie „Alle Artikel“.** Die Chrome-Erweiterung zeigte auf `www.outlet46.de` das geladene Asset `428/guardiansbasic/js/facets.min.js?v=2`. IO lieferte für alle vier Zählanfragen eine Trefferzahl und eine Preisfacette. Die Übernahme blieb jeweils mit „Filter konnten nicht aktualisiert werden“ gesperrt. Die URL änderte sich bei diesen Versuchen nicht.
+
+| Eingabe | `data.itemList.total` | Wert der Preisfacette |
+|---|---:|---|
+| 3–20 EUR | 2.149 | `{"id":"price","priceMax":20,"priceMin":3}` |
+| Nur Mindestpreis 3 EUR | 2.362 | `{"id":"price","priceMin":3}` |
+| Nur Höchstpreis 20 EUR | 2.961 | `{"id":"price","priceMax":20}` |
+| OneSize (3118) und 3–20 EUR | 859 | `{"id":"price","priceMax":20,"priceMin":3}` |
+
+OneSize allein ergab 1.444 Treffer und eine aktive Übernahme. Auf der direkt geöffneten URL mit OneSize und beiden Preisgrenzen ließ sich der Preischip entfernen. Danach blieb ausschließlich `facets=3118` gesetzt.
+
+**Ursache und Transfer.** In B2C `develop` bei `2d998ed` verlangte der gemeinsame Validator auch für Intervallwerte eine numerische Checkbox-ID, einen Namen und eine Trefferzahl. IO kennzeichnet das Intervall mit `id: "price"` und liefert die gesetzten Grenzen. Aus dem auf B2B 427 geprüften Stand `ce32228` wurden nur die typspezifische Antwortprüfung und das Überspringen der Preisgruppe beim Checkbox-Aufbau übernommen. Numerische IDs, Namen und Trefferzahlen bleiben für Checkboxen Pflicht. Der lokale B2C-Build verwendet `facets.min.js?v=3` in beiden vorhandenen Ladepfaden.
+
+**Lokale Gegenprüfung.** Quelle und Bundle durchliefen je vier gültige Kombinationen und drei ungültige Antworten. Die Eingabe allein löste keine Anfrage aus, „Anwenden“ jeweils genau eine. Die bestehenden Facettentests bestanden unter Twig 2 und 3 mit je 133 Fällen und je 14 Einbindungsrouten. Fünf Browserfälle prüften die Bundle-Einbindung mit 0 Abrufen ohne Filter und je 1 bei SSR, Einfügen, schrittweisem Aufbau und Remount. B2C v3 ist ausschließlich lokal geprüft.
+
 **Gesamtaudit vom 28. November 2026.** B2C-Pluginset 428 lieferte Core v40. Die lokal über 81 Sekunden geprüfte Folgekorrektur hat Core v42. B2B wurde auf `a26f96e` ausschließlich lokal mit eigener Fehlerreproduktion bearbeitet. Die aktuellen Entscheidungen stehen im [Gesamtabgleich](#gesamtabgleich-vom-28-november-2026). Die Paketabschnitte dokumentieren den jeweiligen früheren Stand.
 
 **Stand 26.11.2026, Paket 13.** B2C führt. Header und SEO-Head von `b169611` sind auf 428 nativ bestätigt. Für T15a steht die bytegenaue Auslieferung eines historischen CSS-Pfads aus dem CDN-Cache von 428 aus. B2B wird auf Basis von `5d8756b` ausschließlich lokal geprüft. Der Betreiber veröffentlicht beide Themes. Die native B2B-Abnahme ist bewusst zurückgestellt.

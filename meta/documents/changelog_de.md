@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Produktlisten bereiten den Herstellerlogo-Pfad einmal für alle Karten vor. Eine Tagliste mit 50 passenden Logos benötigt dadurch eine statt 50 Pfadauflösungen. Bild-URLs, Preload-Links und Ladeverhalten bleiben gleich.
+
+- Der Preisfilter übernimmt wieder Mindestpreis, Höchstpreis und Preisbereiche, auch zusammen mit weiteren Filtern. Die Oberfläche erkennt das von IO gelieferte Preisintervall.
+
 - Auf Mobilgeräten nutzt der PayPal-Button im markierten Warenkorbraster die volle Spaltenbreite. Der zusätzliche rechte Rand entfällt, sodass der Warenkorb seitlich nicht mehr überläuft.
 - Im Warenkorbraster mit `o46-basket-layout` nutzen Artikel und Bestellübersicht jeweils bis zu 750 px mit 16 px Abstand in der Mitte. Der Reservierungshinweis beginnt an der linken Artikelkante. Schmalere Express-Buttons stehen mittig in der Bestellübersicht. Mobil stehen die Spalten untereinander.
 - Ein gemeinsames Code-Widget zeigt ein bis vier aktive LiveShopping-Angebote im Warenkorb. Unvollständige Reihen sind zentriert und behalten die reguläre Kartenbreite. Die Produktbilder laden beim Scrollen. Der bestehende Startseiten-Include verwendet weiterhin die IDs 1 bis 6.

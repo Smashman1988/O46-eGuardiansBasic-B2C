@@ -19,7 +19,8 @@ class ImageCardFixture {
     function count($key) { $this->calls[$key]=($this->calls[$key]??0)+1; }
     function trans($key) { $this->count('trans'); $parts=explode('::Template.',$key);return $this->dictionary[end($parts)]??$key; }
     function path($name) { $this->count('path');return '/fixture/'.$name; }
-    function partial($name) { return 'layout'; }
+    function partial($name) { return $name === 'page-metadata' ? 'meta' : 'layout'; }
+    function config($key) { return ['Ceres.pagination.rowsPerPage'=>'3', 'Ceres.pagination.columnsPerPage'=>4][$key] ?? ''; }
     function noop() { return ''; }
     function url($data) { $this->count('itemURL');return $this->itemUrl ?? '/'.$this->lang.'/product-'.$data['variation']['itemId'].'/'; }
     function name($data) { $this->count('itemName');return $data['texts']['name1']; }
@@ -36,14 +37,14 @@ class ImageCardServices {
 }
 function imageEnvironment($baseline, $fixture) {
     $names=['Category.Item.CategoryItem','Category.Item.CategoryItemContent','Category.Item.Partials.CategoryListItem','Category.Item.Partials.CategoryListItem2','Category.Item.Partials.CategoryGridOnly','Category.Item.Partials.CategoryAttributes','Category.Item.Partials.AllItemsLink','Category.Macros.render-rating'];
-    $templates=['layout'=>'{% block PageBody %}{% endblock %}'];
+    $templates=['layout'=>'{% block PageBody %}{% endblock %}','meta'=>''];
     foreach($names as $name){$relative=str_replace('.','/',$name).'.twig';$file=$baseline.'/'.$relative;if(!is_file($file))$file=__DIR__.'/../resources/views/'.$relative;$templates['GuardiansBasic::'.$name]=file_get_contents($file);}
     foreach(['Category.Item.Partials.Pagination','Category.Item.Partials.FacetFilter2','Category.Item.Partials.FacetFilter3'] as $name)$templates['GuardiansBasic::'.$name]='';
     foreach(['Ceres::PageDesign.Macros.LayoutContainer','Ceres::PageDesign.Macros.ItemName'] as $name)$templates[$name]='';
     $twig=new Twig\Environment(new Twig\Loader\ArrayLoader($templates));
     $extension = (new ReflectionClass(GuardiansBasic\Extensions\Base_Extension::class))->newInstanceWithoutConstructor();
     $twig->addFunction(new Twig\TwigFunction('getCardLinks',[$extension,'getCardLinks']));
-    foreach(['trans'=>'trans','plugin_path'=>'path','getPartial'=>'partial','config'=>'noop','queryString'=>'noop','getStorefrontLanguageRoutes'=>'noop','createSeoPage'=>'noop','getAttributesWithImages'=>'attributes','getCardAttributeMaps'=>'batch'] as $name=>$method)$twig->addFunction(new Twig\TwigFunction($name,[$fixture,$method]));
+    foreach(['trans'=>'trans','plugin_path'=>'path','getPartial'=>'partial','config'=>'config','component'=>'noop','queryString'=>'noop','getStorefrontLanguageRoutes'=>'noop','createSeoPage'=>'noop','getAttributesWithImages'=>'attributes','getCardAttributeMaps'=>'batch'] as $name=>$method)$twig->addFunction(new Twig\TwigFunction($name,[$fixture,$method]));
     foreach(['itemURL'=>'url','itemName'=>'name','orderByKey'=>'order'] as $name=>$method)$twig->addFilter(new Twig\TwigFilter($name,[$fixture,$method]));
     return $twig;
 }
@@ -113,3 +114,95 @@ foreach (['CHF'=>'&currency=CHF','EUR'=>'',''=>''] as $currency=>$parameter) {
 }
 file_put_contents($argv[2],json_encode($rows,JSON_THROW_ON_ERROR));
 echo count($rows)." card grids rendered and checked\n";
+
+// Compare complete Twig output, including whitespace, src/data-src and preload tags.
+// For a measured A/B run, point O46_VENDOR_BASELINE_VIEWS at the pre-change views.
+function vendorPathChecks($views, $baseline) {
+    $fixture = new ImageCardFixture('de');
+    $items = imageItems(50,'de');
+    foreach ($items as &$item) {
+        $item['data']['item']['manufacturer']['logo'] = 'https://cdn02.outlet46.de/frontend/vendor/sample.jpg';
+    }
+    unset($item);
+    $context = [
+        'lang'=>'de','services'=>new ImageCardServices('de'),'category'=>['id'=>44,'details'=>[['name'=>'Fixture']]],
+        'currentPage'=>1,'pageMax'=>3,'request'=>new class {function get($key) {return null;}},
+        'isQuickView'=>true,'currencycheck'=>'EUR','cardColumnClass'=>'col-6'
+    ];
+    $partial = 'GuardiansBasic::Category.Item.Partials.';
+    $cases = [
+        'tag-50'=>[$partial.'TagListCards',50,1,[]],
+        'tag-50-eager'=>[$partial.'TagListCards',50,1,['cardEagerImages'=>true]],
+        'tag-empty'=>[$partial.'TagListCards',0,0,[]],
+        'tag-inherited-eager'=>[$partial.'TagListCards',50,0,['cardEagerImages'=>true,'cardVendorLogoBase'=>'/fixture/GuardiansBasic/images/vendors/']],
+        'category-first'=>['GuardiansBasic::Category.Item.CategoryItem',50,1,[]],
+        'category-next'=>['GuardiansBasic::Category.Item.CategoryItem',50,1,['currentPage'=>2]],
+        'content-grid'=>['GuardiansBasic::Category.Item.CategoryItemContent',50,1,[]],
+        'content-preloads'=>['content-preloads',2,1,[]],
+        'item-list'=>['GuardiansBasic::ItemList.ItemListView',50,1,[]],
+        'pdp-recommendations'=>['recommendations',4,1,[]],
+        'grid-lazy'=>[$partial.'CategoryGridOnly',50,1,[]],
+        'grid-eager'=>[$partial.'CategoryGridOnly',50,1,['cardEagerImages'=>true]],
+        'standalone-lazy'=>[$partial.'CategoryListItem',1,1,[]],
+        'standalone-eager'=>[$partial.'CategoryListItem2',1,1,[]],
+        'external-only'=>[$partial.'TagListCards',50,1,[]],
+        'standalone-external'=>[$partial.'CategoryListItem',1,0,[]],
+        'standalone-empty-logo'=>[$partial.'CategoryListItem2',1,0,[]],
+        'mixed-logos'=>[$partial.'TagListCards',4,1,[]]
+    ];
+    $results = [];
+    foreach (array_filter(['before'=>$baseline,'after'=>$views]) as $version=>$source) {
+        $twig = imageEnvironment($source,$fixture);
+        $loader = $twig->getLoader();
+        $loader->setTemplate('layout','{% block PartialHead %}{% endblock %}{% block PageBody %}{% endblock %}');
+        $loader->setTemplate('meta','');
+        foreach (['Category.Item.Partials.TagListCards','ItemList.ItemListView'] as $name) {
+            $loader->setTemplate('GuardiansBasic::'.$name,file_get_contents($source.'/'.str_replace('.','/',$name).'.twig'));
+        }
+        $loader->setTemplate($partial.'FacetFilter','');
+        $pdp = file_get_contents($source.'/Item/SingleItem.twig');
+        $content = file_get_contents($source.'/Category/Content/CategoryContent.twig');
+        imageCheck(preg_match('~\{% if crossSimiliar\|length > 0 %\}.*?\{% endfor %\}\s*</div>\s*</div>\s*\{% endif %\}~s',$pdp,$recommendations) === 1,'PDP recommendation block');
+        $loader->setTemplate('recommendations',$recommendations[0]);
+        $start = strpos($content,'{% set counter = 0 %}');
+        $end = strpos($content,'{% endfor %}',$start);
+        imageCheck($start !== false && $end !== false,'Content logo preload block');
+        $loader->setTemplate('content-preloads',substr($content,$start,$end-$start+strlen('{% endfor %}')));
+        foreach ($cases as $label=>[$template,$n,$expected,$extra]) {
+            $list = array_slice($items,0,$n);
+            if (in_array($label,['external-only','standalone-external','standalone-empty-logo'],true)) {
+                foreach ($list as &$entry) $entry['data']['item']['manufacturer']['logo'] = $label === 'standalone-empty-logo' ? '' : 'https://fixture.test/external.svg';
+                unset($entry);
+            }
+            if ($label === 'mixed-logos') {
+                $list[0]['data']['item']['manufacturer']['logo'] = '';
+                $list[1]['data']['item']['manufacturer']['logo'] = 'https://fixture.test/external.svg';
+                $list[2]['data']['item']['manufacturer']['logo'] = '/local/brand.png';
+            }
+            $fixture->calls = [];
+            $html = $twig->render($template,$extra+['itemList'=>$list,'itemListHomeTopSell'=>$list,
+                'crossSimiliar'=>$list,'item'=>$list[0]??null]+$context);
+            $calls = $fixture->calls['path'] ?? 0;
+            if ($label === 'content-preloads') {
+                imageCheck(substr_count($html,'href="/fixture/GuardiansBasic/images/vendors/sample.jpg"')===2,'Content preload targets');
+            } else {
+                imageCheck(substr_count($html,'data-eg-item="')===$n,'Rendered card count: '.$label);
+            }
+            if ($label === 'mixed-logos') {
+                imageCheck(substr_count($html,'class="lozad cat-logo"')===3 && str_contains($html,'data-src="https://fixture.test/external.svg"')
+                    && str_contains($html,'data-src="/local/brand.png"'),'Mixed logo URLs / lazy loading');
+            }
+            if ($version === 'after') {
+                imageCheck($calls===$expected,$label.' expected '.$expected.' path resolutions, got '.$calls);
+                if ($baseline) imageCheck($results[$label]['sha256']===hash('sha256',$html),'HTML changed: '.$label);
+            }
+            $results[$label][$version]=$calls;
+            $results[$label]['sha256']=hash('sha256',$html);
+        }
+    }
+    return $results;
+}
+$vendorBaseline = getenv('O46_VENDOR_BASELINE_VIEWS');
+$vendorResults = vendorPathChecks($views,$vendorBaseline);
+file_put_contents(dirname($argv[2]).'/vendor-logo-paths.json',json_encode($vendorResults,JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR));
+echo count($vendorResults).' vendor logo cases passed'.($vendorBaseline?' with byte-identical before/after HTML':'')."\n";

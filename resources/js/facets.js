@@ -102,13 +102,26 @@
         const value = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
         return Number.isSafeInteger(value) && value >= 0 ? value : null;
     }
+    function validFacet(facet) {
+        if (!facet || !validId(facet.id) || typeof facet.name !== 'string' || !Array.isArray(facet.values)) return false;
+        if (facet.type === 'price') {
+            return facet.values.every(range => {
+                if (range?.id !== 'price') return false;
+                const bounds = [range.priceMin, range.priceMax].filter(value => value != null && value !== '');
+                return bounds.length > 0 && bounds.every(value =>
+                    (typeof value === 'number' || typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value)) &&
+                    Number.isFinite(Number(value)) && Number(value) >= 0);
+            });
+        }
+        return facet.values.every(value => value && validId(value.id) && typeof value.name === 'string' && countValue(value.count) !== null);
+    }
     function updateValues(root, facets) {
         const state = states.get(root);
         // Keep zero-count/selected values and their original ordering; add newly available values.
         for (const rows of Object.values(state.values)) for (const row of rows) row[2] = 0;
         for (const facet of facets) {
             const id = String(facet.id);
-            if (!validId(id)) continue;
+            if (facet.type === 'price') continue;
             if (!state.values[id]) state.values[id] = [];
             const rows = state.values[id], byId = new Map(rows.map(row => [String(row[0]), row]));
             for (const value of facet.values || []) {
@@ -145,10 +158,7 @@
             const result = (await response.json()).data;
             if (sequence !== state.sequence) return;
             const total = countValue(result?.itemList?.total);
-            if (total === null || !Array.isArray(result.facets) || !result.facets.every(facet =>
-                facet && validId(facet.id) && typeof facet.name === 'string' && Array.isArray(facet.values) &&
-                facet.values.every(value => value && validId(value.id) && typeof value.name === 'string' && countValue(value.count) !== null)
-            )) throw new Error('Invalid facet response');
+            if (total === null || !Array.isArray(result.facets) || !result.facets.every(validFacet)) throw new Error('Invalid facet response');
             updateValues(root, result.facets);
             root.setAttribute('aria-busy', 'false');
             buttons(root, false, total, target.pathname + target.search);

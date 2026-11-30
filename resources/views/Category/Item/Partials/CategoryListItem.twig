@@ -18,7 +18,7 @@
 {% set cardManufacturer = item.data.item.manufacturer -%}
 {% set rawLogo = cardManufacturer.logo -%}
 {% set vendorPrefix = 'https://cdn02.outlet46.de/frontend/vendor/' -%}
-{% set vendorlogo = vendorPrefix in (rawLogo ?? '') ? (rawLogo | replace({(vendorPrefix): cardEagerImages ? plugin_path('GuardiansBasic') ~ '/images/vendors/' : (cardVendorLogoBase ?? (plugin_path('GuardiansBasic') ~ '/images/vendors/'))}) | default(rawLogo)) : rawLogo -%}
+{% set vendorlogo = vendorPrefix in (rawLogo ?? '') ? (rawLogo | replace({(vendorPrefix): cardVendorLogoBase ?? (plugin_path('GuardiansBasic') ~ '/images/vendors/')}) | default(rawLogo)) : rawLogo -%}
 <div class="cat-item{% if hasRRP %} has-rrp{% endif %} has-variations" data-eg-item="{{ item.data.variation.itemId }}"><div class="article-body cat-item-image text-center {% if isShoeCategory %}cat-item-shoe{% endif %}"><a class="product-list article a" href="{{ links.product }}" title="{{ itemName }}">{%- if img is not empty -%}<picture>
 {%- if cardHasResponsiveImage -%}
 <source type="image/avif" media="(min-width: {{ cardImageMinViewport }}px)" srcset="{{ img }}.avif"><source media="(min-width: {{ cardImageMinViewport }}px)" srcset="{{ img }}">

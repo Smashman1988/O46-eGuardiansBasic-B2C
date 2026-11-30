@@ -2,6 +2,10 @@
 
 ## Unreleased · B2C develop
 
+- Product lists resolve the manufacturer logo base once for all cards. A tag list with 50 matching logos now needs one path lookup instead of 50. Image URLs, preload links and loading behaviour are preserved.
+
+- The price filter accepts minimum prices, maximum prices and ranges, including in combination with other filters. It now recognises the price interval returned by IO.
+
 - On mobile, the PayPal button fills its column in the marked basket grid. Removing its extra right margin prevents horizontal scrolling.
 - In the basket grid marked with `o46-basket-layout`, items and the order summary each use up to 750 px with a 16 px central gap. The reservation notice aligns with the left edge of the items. Narrower express buttons are centred in the summary. The columns stack on mobile.
 - A single code widget can display one to four active LiveShopping offers in the basket. Incomplete rows are centred and keep the normal card width. Product images load on scroll. The existing homepage include still uses IDs 1 through 6.

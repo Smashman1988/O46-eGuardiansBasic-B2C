@@ -551,7 +551,7 @@
             {% if (category.id or isSearch) and not isItem and not isBasketPage and (rendersItemGrid is not defined or rendersItemGrid) %}
                 {% if currentTemplate == 'tpl.login' or (currentTemplate == 'tpl.category.content' and (currentPath in newsletterPaths
                     or (bodyClasses is defined ? 'category-login' in bodyClasses : category.id == config('IO.routing.category_login')))) %}
-                <script data-facets-src="{{ plugin_path('GuardiansBasic') }}/js/facets.min.js?v=2">
+                <script data-facets-src="{{ plugin_path('GuardiansBasic') }}/js/facets.min.js?v=3">
                     (function (src) {
                         var loading = false;
                         var marker = '[data-eg-compact-facets] [data-eg-facet-data]';
@@ -576,7 +576,7 @@
                     })(document.currentScript.dataset.facetsSrc);
                 </script>
                 {% else %}
-                <script src="{{ plugin_path('GuardiansBasic') }}/js/facets.min.js?v=2" defer></script>
+                <script src="{{ plugin_path('GuardiansBasic') }}/js/facets.min.js?v=3" defer></script>
                 {% endif %}
             {% endif %}
             {# Keep the existing page selection and Ceres-owned jQuery exception. #}

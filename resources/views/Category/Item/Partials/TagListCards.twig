@@ -1,3 +1,4 @@
+{% set cardVendorLogoBase = cardVendorLogoBase ?? (itemListHomeTopSell is not empty ? (plugin_path('GuardiansBasic') ~ '/images/vendors/') : null) %}
 {% set cardCurrency = currencycheck ?? services.checkout.getCurrencyData().name %}
 {% set translations = {
     tSustainability: translations.tSustainability|default('') ?: trans('GuardiansBasic::Template.sustainability'),
@@ -16,6 +17,7 @@
         {% include 'GuardiansBasic::Category.Item.Partials.CategoryListItem' with {
             'item': item,
             'currencycheck': cardCurrency ?? 'EUR',
+            'cardVendorLogoBase': cardVendorLogoBase,
             'cardAttributeMap': cardAttributeMap ?? tagListAttributeMaps[item.data.variation.itemId] ?? null
         } %}
     </div>
