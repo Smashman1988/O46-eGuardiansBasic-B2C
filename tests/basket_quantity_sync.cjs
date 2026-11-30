@@ -137,7 +137,7 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial, op
     await page.setContent('<html lang="' + lang + '"><body '+(checkout ? '' : 'data-o46-basket-sync')+'><main id="page-body"><div id="vue-app"></div></main></body></html>');
     await page.addScriptTag({ content: modules });
     await page.addScriptTag({ content: chunks });
-    await page.evaluate(({data,initiallyLoaded,testTranslations}) => {
+    await page.evaluate(({data,initiallyLoaded,testTranslations,allowBasketPost}) => {
         if (testTranslations) window.translations = {Ceres:{Template:testTranslations}};
         window.App = { templateType: document.body.hasAttribute('data-o46-basket-sync') ? 'basket' : 'checkout', language: document.documentElement.lang, config: { log: { data: [] } } };
         window.Vue = ceresRequire('./node_modules/vue/dist/vue.js');
@@ -165,7 +165,7 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial, op
         window.trace = { writes: [], reads: [], mutations: [], published: [], saved: [], open: 0, peak: 0 };
         document.addEventListener('afterBasketItemQuantityUpdated', e => trace.saved.push([e.detail.id, e.detail.quantity]));
         const putReplies = [], getReplies = [];
-        jQuery.ajaxTransport('+json', options => ({
+        jQuery.ajaxTransport('+json', options => allowBasketPost && options.type === 'POST' ? undefined : ({
             send(_headers, complete) {
                 if (options.type !== 'PUT') throw Error('Unexpected Ceres request ' + options.type + ' ' + options.url);
                 const params = new URLSearchParams(options.data);
@@ -197,7 +197,7 @@ async function fixture(browser, views, lang, initiallyLoaded, data = initial, op
             if (data?.basket) trace.published.push(data.basket.itemSumNet);
         });
         ceresStore.subscribe((m, s) => trace.mutations.push({ type: m.type, net: s.basket.data.itemSumNet }));
-    }, {data, initiallyLoaded, testTranslations:options.translations});
+    }, {data, initiallyLoaded, testTranslations:options.translations,allowBasketPost:options.allowBasketPost});
     const includes = name => !options.widget || options.widget === name;
     const meter = includes('meter') ? views[lang].meter : '';
     const savings = includes('savings') ? '<div class="o46-save" role="status" aria-live="polite"><span class="o46-save__badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="2.25"/><circle cx="17" cy="17" r="2.25"/><path d="M7 17L17 7"/></svg></span><span class="o46-save__label">Du sparst bei deinem Einkauf:</span><span class="o46-save__amount">'+views[lang].savings+'</span></div>' : '';
@@ -435,12 +435,16 @@ async function main() {
     const views = renderTemplates();
     const browser = await chromium.launch({ executablePath: process.env.O46_BROWSER_EXECUTABLE });
     try {
-        const cases = [['de','coupon'],['de','widgets'],['de','extras'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
+        const cases = [['de','coupon'],['de','widgets'],['de','extras'],['de','live-shopping'],['de','rapid-components'],['de','rapid-inputs'], ...Object.keys(views).map(lang => [lang, 'normal']),
             ...['queued','missingEvent','failedWrite','bothFailed','newIntent','newSnapshot','newSnapshotReadError',
                 'tab:beforeInit','tab:coalesced','tab:afterWrite','tab:oldReadError'].map(mode => ['de',mode])];
         const selected = process.env.O46_BASKET_CASE ? cases.filter(([,mode]) => mode === process.env.O46_BASKET_CASE) : cases;
         assert.ok(selected.length, 'Requested basket case exists');
         for (const [lang, mode] of selected) {
+            if (mode === 'live-shopping') {
+                await require('./basket_live_shopping.cjs')({browser,views,fixture,snapshot,php,twig});
+                continue;
+            }
             if (mode === 'coupon') {
                 await require('./coupon_disclosure.cjs')({browser, views, fixture, snapshot, pageDesign, ceres, intent});
                 continue;

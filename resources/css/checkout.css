@@ -16256,9 +16256,36 @@ h3 {
     text-align: center;
 }
 /* Keep the basket summary aligned with the 600px visible Amazon Express button. */
-[data-o46-basket-sync] .widget-grid > .widget-inner > div:has(> .amazon-pay-button-wrapper > .amazon-pay-button) {
+[data-o46-basket-sync] .widget-grid:not(.o46-basket-layout) > .widget-inner > div:has(> .amazon-pay-button-wrapper > .amazon-pay-button) {
     max-width: min(100%, 600px);
     margin-inline: auto;
+}
+/* ShopBuilder supplies the 50/50 columns and their mobile stacking. */
+.o46-basket-layout.widget-grid {
+    margin-inline: 0;
+}
+.o46-basket-layout > .widget-inner,
+.o46-basket-layout > .widget-inner > div {
+    min-width: 0;
+}
+@media (min-width: 768px) {
+    .o46-basket-layout.widget-grid { padding-inline: 15px; }
+    .o46-basket-layout > .widget-inner { padding-inline: 0; }
+    .o46-basket-layout > .widget-inner:first-child { padding-inline-end: 8px; }
+    .o46-basket-layout > .widget-inner:last-child { padding-inline-start: 8px; }
+}
+.category-product-list.o46-live-grid-four {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-inline: 0;
+}
+.o46-live-grid-four > div {
+    flex: 0 0 clamp(25%, 170px, 50%);
+    min-width: 0;
+}
+@media (max-width: 767.98px) {
+    .o46-live-grid-four > div { flex-basis: 50%; }
 }
 .amazon-pay-button {
     width: 100% !important;

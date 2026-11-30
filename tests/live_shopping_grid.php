@@ -88,19 +88,20 @@ class LiveDataFixture {
     function getLiveShoppingData($id) {
         $this->calls[]=$id;
         if ($this->scenario==='throw'&&$id===3) throw new \RuntimeException('Live data failure');
-        if ($this->scenario==='no-offer'||($this->scenario==='mixed'&&$id===2)) return null;
+        if ($this->scenario==='no-offer'||($this->scenario==='mixed'&&in_array($id,[2,8],true))) return null;
         $itemId=10000+($this->scenario==='duplicates'&&$id===2?1:$id);
         $item=['variation'=>['id'=>20000+$id,'itemId'=>$itemId,'stockLimitation'=>1],
             'item'=>['id'=>$itemId,'flagTwo'=>0,'feedbackCount'=>2,'feedbackDecimal'=>4.5,'manufacturer'=>['name'=>'Fixture manufacturer','logo'=>'https://cdn02.outlet46.de/frontend/vendor/test.png']],
             'images'=>['all'=>[['urlPreview'=>'https://images.example.test/'.$itemId.'.jpg']]],
             'texts'=>['name1'=>$this->lang.' Product '.$itemId], 'tags'=>[['id'=>284]], 'stock'=>['net'=>$id+4],
             'prices'=>['default'=>['unitPrice'=>['value'=>10+$id,'formatted'=>($id+10).'.00 '.$this->currency]],'rrp'=>['unitPrice'=>['value'=>30+$id,'formatted'=>($id+30).'.00 '.$this->currency]]]];
-        $empty=$this->scenario==='no-item'||($this->scenario==='mixed'&&$id===4);
-        $expired=$this->scenario==='expired'||($this->scenario==='expired-first'&&$id===1)||($this->scenario==='mixed'&&$id===5);
+        $empty=$this->scenario==='no-item'||($this->scenario==='mixed'&&in_array($id,[4,9],true));
+        $expired=$this->scenario==='expired'||($this->scenario==='expired-first'&&$id===1)||($this->scenario==='mixed'&&in_array($id,[5,10],true));
         if ($this->scenario==='no-first-image'&&$id===1) $item['images']['all']=[];
         if ($this->scenario==='no-images') $item['images']['all']=[];
         if (!$empty&&!$expired) $this->visibleIds[]=$itemId;
-        return ['item'=>$empty?[]:$item,'liveShopping'=>['toTime'=>$expired?1:4102444800]];
+        if ($this->scenario==='invalid-item') unset($item['variation']['itemId']);
+        return ['item'=>$empty?[]:$item,'liveShopping'=>['toTime'=>$this->scenario==='invalid-end'?'invalid':($expired?1:4102444800)]];
     }
 }
 function cardFragments($html) {
@@ -142,14 +143,15 @@ foreach (['LiveShoppingItem','LiveShoppingGrid','CategoryGridOnly','TagListCards
 $templates['GuardiansBasic::Category.Macros.render-rating']=file_get_contents(__DIR__.'/../resources/views/Category/Macros/render-rating.twig');
 foreach (['Ceres::PageDesign.Macros.LayoutContainer','Ceres::PageDesign.Macros.ItemName'] as $name) $templates[$name]='';
 $templates['old']= <<<'TWIG'
-{% for liveshoppingid in 1..6 %}
+{% for liveshoppingid in liveShoppingIds ?? (1..6) %}
 {% set translations = {tSustainability: trans("GuardiansBasic::Template.sustainability"),tAvailSizes: trans("GuardiansBasic::Template.availsizes"),tStatt: trans("GuardiansBasic::Template.statt"),tInBasket: trans("GuardiansBasic::Template.inbasket")} %}
 {% set transLabels = {availsizedeal: trans("GuardiansBasic::Template.availsizedeal"),availsizeonesize: trans("GuardiansBasic::Template.availsizeonesize"),morethen18: trans("GuardiansBasic::Template.morethen18")} %}
 {% set currencycheck = services.checkout.getCurrencyData.name %}
 {% include "GuardiansBasic::Category.Item.Partials.LiveShoppingItem" with {'liveshoppingid':liveshoppingid,'currencycheck':currencycheck,'isShoeCategory':false,'translations':translations,'transLabels':transLabels} %}
 {% endfor %}
 TWIG;
-function runRender($templates,$name,$lang,$currency,$scenario,$omit=false,$listLimit=6) {
+$templates['basket']="{% include 'GuardiansBasic::Category.Item.Partials.LiveShoppingGrid' with {liveShoppingIds:[7,8,9,10], prioritizeFirstCardImage:false} %}";
+function runRender($templates,$name,$lang,$currency,$scenario,$omit=false,$listLimit=6,$options=[]) {
     $GLOBALS['attributeService']=$attributes=new AttributeFixture();$attributes->omit=$omit;
     $extension=(new \ReflectionClass(\GuardiansBasic\Extensions\Base_Extension::class))->newInstanceWithoutConstructor();
     $card=new CardFixture($lang);$checkout=new CurrencyFixture($currency);$live=new LiveDataFixture($lang,$currency,$scenario);
@@ -163,7 +165,7 @@ function runRender($templates,$name,$lang,$currency,$scenario,$omit=false,$listL
         if ($name==='browser-list-desc') $context['itemList']=array_reverse($context['itemList']);
         $context['currentPage']=1;
     }
-    $html=$twig->render($name,$context);
+    $html=$twig->render($name,$options+$context);
     return ['html'=>$html,'cards'=>cardFragments($html),'liveCalls'=>$live->calls,'visibleIds'=>$live->visibleIds,'singleFactories'=>$attributes->singles,'batches'=>$attributes->batches,'translations'=>count($card->translationCalls),'currencyGetters'=>$checkout->calls,'currencyPreparations'=>$checkout->underlyingPreparations,'pluginPaths'=>$card->pluginPathCalls];
 }
 if (in_array($argv[2] ?? '', ['--render-strip','--render-list','--render-list-desc'], true)) {
@@ -180,6 +182,12 @@ if (in_array($argv[2] ?? '', ['--render-strip','--render-list','--render-list-de
 }
 if (($argv[2] ?? '') === '--render-browser') {
     echo runRender($templates, $prefix.'LiveShoppingGrid', 'de', 'EUR', 'active')['html'];
+    exit;
+}
+$basketIds=[7,8,9,10];
+if (in_array($argv[2] ?? '', ['--render-basket','--render-basket-before'], true)) {
+    $name=$argv[2]==='--render-basket'?'basket':'old';
+    echo runRender($templates,$name,'de','EUR',$argv[3]??'active',false,6,['liveShoppingIds'=>$basketIds])['html'];
     exit;
 }
 $rows=[];
@@ -212,6 +220,49 @@ foreach (['de','en','fr','it','es'] as $lang) foreach (['EUR','USD','CHF'] as $c
       'after'=>['htmlBytes'=>strlen($new['html']),'translations'=>$new['translations'],'currencyGetters'=>$new['currencyGetters'],'currencyPreparations'=>$new['currencyPreparations'],'liveCalls'=>count($new['liveCalls']),'attributeBatchCalls'=>count($new['batches']),'attributeFactories'=>count($uniqueIds),'pluginPaths'=>$new['pluginPaths']]];
 }
 $errors=[];
+$basketRows=[];
+function basketMetrics($result) {
+    return [
+        'bytes'=>strlen($result['html']),
+        'translations'=>$result['translations'],
+        'currencyGetters'=>$result['currencyGetters'],
+        'currencyPreparations'=>$result['currencyPreparations'],
+        'serviceCalls'=>count($result['liveCalls']),
+        'individualAttributes'=>count($result['singleFactories']),
+        'batches'=>count($result['batches']),
+        'factories'=>count($result['singleFactories'])+count($result['batches'][0]??[]),
+        'logoPaths'=>$result['pluginPaths']
+    ];
+}
+foreach (['de','en','fr','it','es'] as $lang) foreach (['EUR','USD','CHF'] as $currency) {
+    foreach (['active','mixed','expired','no-offer','no-item'] as $scenario) {
+        $old=runRender($templates,'old',$lang,$currency,$scenario,false,6,['liveShoppingIds'=>$basketIds]);
+        $new=runRender($templates,'basket',$lang,$currency,$scenario);
+        $count=count($new['cards']);
+        compareCardImages($old['cards'],$new['cards'],false);
+        check($old['liveCalls']===$basketIds&&$new['liveCalls']===$basketIds,'Expected four ordered calls');
+        check($count===($scenario==='active'?4:($scenario==='mixed'?1:0)),'Unexpected basket offer count');
+        $dom=new \DOMDocument();
+        $dom->loadHTML($new['html'],LIBXML_NOERROR|LIBXML_NOWARNING);
+        $columns=(new \DOMXPath($dom))->query('//div[contains(@class,"o46-live-grid-four")]/div');
+        check($columns->length===$count,'Basket grid has empty or missing offer columns');
+        check(!str_contains($new['html'],'loading="eager"')&&!str_contains($new['html'],'fetchpriority="high"')
+            && substr_count($new['html'],'data-src="https://images.example.test/')===$count,'Basket picture priority changed');
+        check([$old['translations'],$new['translations'],$old['currencyGetters'],$new['currencyGetters']] === [28,5,4,1],'Basket preparation counts');
+        check(count($old['singleFactories'])===$count && !$new['singleFactories']
+            && count($new['batches'])===($count?1:0) && $new['pluginPaths']===($count?1:0),'Unexpected basket batch or logo lookup');
+        $basketRows[]=compact('lang','currency','scenario','count')+['before'=>basketMetrics($old),'after'=>basketMetrics($new)];
+    }
+}
+foreach (['invalid-end','invalid-item'] as $scenario) {
+    check(!runRender($templates,'basket','de','EUR',$scenario)['cards'],'Invalid offer rendered: '.$scenario);
+}
+$custom=runRender($templates,$prefix.'LiveShoppingGrid','de','EUR','active',false,6,['liveShoppingIds'=>[10,0,'bad',8,7]]);
+check($custom['liveCalls']===[10,8,7] && $custom['visibleIds']===[10010,10008,10007],'Custom order or invalid IDs');
+preg_match_all('/data-eg-item="([0-9]+)"/', $custom['html'], $renderedIds);
+check(array_map('intval',$renderedIds[1])===$custom['visibleIds'] && !str_contains($custom['html'],'fetchpriority="high"'),'Custom list card order or default image priority changed');
+$empty=runRender($templates,$prefix.'LiveShoppingGrid','de','EUR','active',false,6,['liveShoppingIds'=>[]]);
+check(!$empty['liveCalls']&&!$empty['cards'],'Empty explicit list must not fetch homepage offers');
 foreach (['missing-batch','live-service'] as $case) {
     $expected=$case==='missing-batch'?'Missing card attribute result':'Live data failure';
     try { runRender($templates,$prefix.'LiveShoppingGrid','de','EUR',$case==='live-service'?'throw':'active',$case==='missing-batch');throw new \LogicException('Failure swallowed'); }
@@ -219,6 +270,7 @@ foreach (['missing-batch','live-service'] as $case) {
 }
 $report=['status'=>'PASS','mode'=>'LOCAL_REAL_TWIG_AND_EXISTING_BATCH_HELPER_WITH_EXPLICIT_SERVICE_FIXTURES','twig'=>\Twig\Environment::VERSION,'php'=>PHP_VERSION,'cases'=>$rows,'errorPropagation'=>$errors,'deprecations'=>array_keys($deprecations),
   'limitations'=>['No native PHP/DB/TTFB measurement; service data and currency memory cache are explicit fixtures.', 'Old six-call configuration uses supplied block1 structure with user-authorized IDs1..6; existing live blocks2-6 were not individually exported.', 'Normalized card fragments are identical except the explicitly checked first-picture priority attributes; new wrapper deliberately uses the existing normal grid.', 'Missing first image keeps the existing fallback and does not prioritize another card.', 'A prepared ShopBuilder replacement is required to activate the new partial. No live configuration changed.']];
+$report['basketCases']=$basketRows;
 file_put_contents($argv[2],json_encode($report,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES));
-echo count($rows).' LiveShopping grid comparisons and '.count($errors).' error-propagation checks PASS; Twig '.$report['twig'].PHP_EOL;
+echo count($rows).' homepage and '.count($basketRows).' basket comparisons, 4 basket input checks and '.count($errors).' error-propagation checks PASS; Twig '.$report['twig'].PHP_EOL;
 }

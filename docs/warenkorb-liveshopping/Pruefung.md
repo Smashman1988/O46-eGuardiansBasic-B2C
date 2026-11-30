@@ -1,0 +1,69 @@
+# B2C-Warenkorb und LiveShopping
+
+Der geöffnete Chrome-Warenkorb auf Testpluginset 428 lieferte die Vorher-Aufnahmen und die ShopBuilder-Struktur. Der Nachher-Vergleich lief in lokalem Chrome mit Checkout-CSS v9 und dem neuen Include. Tablet und Mobil sind emulierte Ansichten. Auf 428 waren drei der vier Angebote sichtbar.
+
+## Warenkorb
+
+ShopBuilder teilte den Desktop-Warenkorb bereits in zwei gleiche Spalten. Die bisherige Express-Regel begrenzte aber den gesamten Inhalt der rechten Spalte auf 600 px. Zusätzlich erzeugte die Spaltenpolsterung einen Mittelabstand. Im ausdrücklich gekennzeichneten Raster trennt jetzt ein 16 px breiter Abstand beide gleich breiten Inhaltsflächen. Außen bleiben je 15 px und mobil je 5 px. Die gespeicherten Widgets bleiben an ihrem Platz. Die dokumentierte Breitenbegrenzung der sichtbaren Amazon-Fläche gilt weiterhin.
+
+| Ansicht | Inhaltsbreite links / rechts auf 428 | Inhaltsbreite links / rechts lokal mit v9 | Mitte lokal |
+| --- | ---: | ---: | --- |
+| Desktop, 1440 px | 682,3 / 600 px | 689,5 / 689,5 px | 16 px |
+| Tablet, 820 px | 372,3 / 372,3 px | 379,5 / 379,5 px | 16 px |
+| Mobil, 390 px | 364,7 / 364,7 px | 365 / 365 px | gestapelt |
+
+Die lokalen Bildschirmaufnahmen verwenden die auf ganze CSS-Pixel gerundeten Inhaltsbreiten der Vorschau von 1425, 805 und 375 px. Alle drei lokalen Größen blieben ohne horizontalen Seitenüberlauf. Im Kontrollraster ohne `o46-basket-layout` blieb die Breitenbegrenzung auf 600 px wirksam.
+
+| Ansicht | 428 vorher | Lokal vorher, gleicher Ausschnitt | Lokal nachher |
+| --- | --- | --- | --- |
+| Desktop | [Aufnahme](428-vorher-desktop.jpg) | [Aufnahme](lokal-vorher-desktop.png) | [Aufnahme](lokal-nachher-desktop.png) |
+| Tablet | [Aufnahme](428-vorher-tablet.jpg) | [Aufnahme](lokal-vorher-tablet.png) | [Aufnahme](lokal-nachher-tablet.png) |
+| Mobil | [Aufnahme](428-vorher-mobil.jpg) | [Aufnahme](lokal-vorher-mobil.png) | [Aufnahme](lokal-nachher-mobil.png) |
+
+## LiveShopping
+
+Die Ansicht mit vier einzelnen Code-Widgets auf 428 reservierte auch für das fehlende Angebot eine Spalte. Der neue Include gibt je eine bestehende Produktkarte pro aktivem Angebot aus, in der Reihenfolge der übergebenen IDs. Auf Desktop und ausreichend breitem Tablet passen vier Karten in eine Reihe. Mobil passen zwei Karten nebeneinander. Bei ein, zwei oder drei Angeboten zentriert das Raster jede belegte Reihe und hält die Kartenbreite konstant.
+
+Der Vergleich zeigt die drei auf 428 verfügbaren Angebote. Die lokalen Aufnahmen kombinieren die gerenderte Struktur des neuen Twig-Grids mit den auf 428 erfassten Karteninhalten und Produktbildern. [428 vorher](428-angebote-vorher.jpg) · [Desktop lokal nachher](lokal-angebote-desktop.png) · [Mobil lokal nachher](lokal-angebote-mobil.png)
+
+### Bedienung auf 428 vor der Umstellung
+
+Im Quickview wurde der Pouf für 3,99 € in den bereits geöffneten Warenkorb gelegt. Die zweite Position erschien sofort. Der Warenwert stieg von 19,98 € auf 23,97 €, die Gesamtsumme von 26,97 € auf 30,96 € und die Ersparnis von 40,00 € auf 51,00 €. Die Versandkosten blieben 6,99 €. Bis zur Versandfreiheit fehlten 30,03 € und der Header zeigte drei Stück. Nach dem Entfernen der Testposition stimmten Warenkorb und Header wieder mit dem Ausgangszustand überein. Merken und Entfernen des Poufs sowie die Variantenwahl „Blau/Rot/Weiß“ beim Football-Helm wurden in der Vorschau geprüft.
+
+### Lokale Tests mit dem neuen Include
+
+- Unter Twig 2.16.1 und 3.30.0 bestanden jeweils 135 Startseiten- und 75 Warenkorbvergleiche, vier Prüfungen für ungültige Angebote, ID-Reihenfolge und leere Listen sowie zwei Prüfungen zur Fehlerweitergabe. Abgedeckt waren DE, EN, FR, IT und ES mit EUR, USD und CHF. Die normalisierten Karteninhalte der Warenkorbangebote entsprachen den bisherigen Einzelkarten einschließlich Produktlinks, Quickview, Merken-Aktion, Preisen, UVP, Größen, Bildern und Herstellerlogos.
+- Der Browser prüfte bei 390, 820 und 1440 px jeweils ein, zwei, drei und vier Angebote. Alle zwölf Kombinationen hatten gleiche Kartenbreiten und zentrierte Reihen. Mobil belegte beispielsweise bei drei Angeboten die dritte Karte die Mitte der zweiten Reihe.
+- Der Kauf aus dem neuen Grid durchlief die Theme-Klickhandler und die Ceres-Warenkorbkomponenten mit lokalen IO-Testantworten. Ein Quickview-Abruf und ein Hinzufügen der Variante 110007 mit Menge eins genügten. Die beiden Positionen standen bei 48 € und 17 €, die Gesamtsumme bei 65 €, die Versandkosten bei 0 €, die Ersparnis bei 20 € und der Header bei zwei Stück. Die Seite blieb im Warenkorb, ohne erneutes Auslesen der Sitzung.
+
+### Aufwand bei vier aktiven Angeboten
+
+Die Werte stammen aus der instrumentierten Twig-Ausführung mit vier aktiven Angeboten für DE und EUR. Die Referenz verwendet vier Aufrufe des bestehenden Einzeltemplates mit der bisherigen Vorbereitung pro Widget. Die HTML-Größe mit Widget-Hüllen bildet die sichtbare ShopBuilder-Verschachtelung nach.
+
+| Messwert | Vier Einzelwidgets | Gemeinsames Grid |
+| --- | ---: | ---: |
+| Übersetzungsaufrufe | 28 | 5 |
+| Währungsgetter | 4 | 1 |
+| Zugrunde liegende Währungsaufbereitung im Test | 1 | 1 |
+| LiveShopping-Serviceaufrufe | 4 | 4 |
+| Attributabfragen über den bestehenden Service | 4 einzeln | 1 Sammelaufruf für 4 Artikel |
+| Auflösungen des Herstellerlogo-Pfads | 4 | 1 |
+| Twig-Ausgabe ohne ShopBuilder-Hüllen | 12.360 Byte | 12.383 Byte |
+| HTML mit nachgebildeten ShopBuilder-Hüllen | 12.970 Byte | 12.479 Byte |
+| Kartenbedingte Browserrequests vor dem Scrollen | 0 | 0 |
+| Kartenbedingte Browserrequests beim Einblenden | 5 | 5 |
+
+Die fünf Ressourcen waren vier verschiedene Produktbilder und ein gemeinsames Herstellerlogo. Beide Varianten liefen in frischen lokalen Browserkontexten mit denselben Daten und dem Lazy Loader des Themes. Die vier Angebote verursachten keine zusätzlichen Datenabrufe. Datenbanklaufzeiten und native Serverantwortzeiten wurden nicht erhoben.
+
+Der Asset-Abgleich und `git diff --check` bestanden. Beim Erstellen der Screenshots waren temporäre Chrome-Bildkopien abgelaufen. Die Aufnahmen wurden mit den bereits identifizierten Shopbildern erneut erzeugt und kontrolliert.
+
+## Einbau im ShopBuilder
+
+Der neue Include gehört in **ein Code-Widget über die volle Angebotsbreite**. Die vier bisherigen Einzelwidgets und deren Vier-Spalten-Hülle werden damit ersetzt. Der Startseiten-Include bleibt wie bisher. Codex hat keine ShopBuilder-Inhalte geändert und kein Deployment ausgelöst. Die native Abnahme des neuen Stands auf 428 steht aus.
+
+```twig
+{% include "GuardiansBasic::Category.Item.Partials.LiveShoppingGrid" with {
+    'liveShoppingIds': [7, 8, 9, 10],
+    'prioritizeFirstCardImage': false
+} %}
+```

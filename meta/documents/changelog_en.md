@@ -2,11 +2,14 @@
 
 ## Unreleased · B2C develop
 
+- Both columns of the ShopBuilder basket grid marked with `o46-basket-layout` now have equal content widths, with a 16 px gap between items and the order summary. They continue to stack on mobile.
+- A single code widget can display one to four active LiveShopping offers in the basket. Incomplete rows are centred and keep the normal card width. Product images load on scroll. The existing homepage include still uses IDs 1 through 6.
+
 - Adding an item from the wishlist now shows the same basket confirmation as the category and product pages once the basket accepts the item.
 
 - The wishlist now shows compact, centred cards with variant details, unit prices and purchase controls. “Add to basket” adds the saved variant’s minimum order quantity and keeps the customer on the wishlist. The wishlist quantity selector has been removed. A higher comparable RRP and percentage saving appear alongside the price. The empty list links back to the shop.
 
-- In baskets with Amazon Express, the order summary uses up to 600 px. The checkout, Amazon and PayPal buttons share both edges.
+- In basket grids without `o46-basket-layout`, the order summary with Amazon Express uses up to 600 px. The checkout, Amazon and PayPal buttons share both edges in those grids.
 
 - The header wishlist link now shows a solid red heart on desktop and mobile. Checkout caps payment logos at 40 px high and preserves their aspect ratios.
 

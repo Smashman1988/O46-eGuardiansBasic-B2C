@@ -80,3 +80,5 @@ Im lokalen Chrome-Test bei 365, 600 und 683 px Spaltenbreite waren alle drei Kan
 Die Vorschau verwendet das gebaute v7-Stylesheet mit den gemessenen Spaltenbreiten und statischen Ausschnitten der tatsächlich gerenderten Express-Buttons von 428. [Desktop](Express-v7-Desktop.png) · [Mobil](Express-v7-Mobil.png)
 
 Die native Prüfung der ausgelieferten v7 steht aus. Während der Messung lieferte 428 v6 aus.
+
+Die spätere Geometrieprüfung des eigens markierten Warenkorbrasters mit 16 px Mittelabstand ist zusammen mit dem LiveShopping-Vergleich dokumentiert. [Warenkorbraster und LiveShopping](../warenkorb-liveshopping/Pruefung.md)

@@ -2,11 +2,14 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Im ShopBuilder-Warenkorbraster mit der Klasse `o46-basket-layout` sind beide Spalten gleich breit. Ein Abstand von 16 px trennt Artikel und Bestellübersicht. Mobil stehen sie weiterhin untereinander.
+- Ein gemeinsames Code-Widget zeigt ein bis vier aktive LiveShopping-Angebote im Warenkorb. Unvollständige Reihen sind zentriert und behalten die reguläre Kartenbreite. Die Produktbilder laden beim Scrollen. Der bestehende Startseiten-Include verwendet weiterhin die IDs 1 bis 6.
+
 - Die Merkliste zeigt nach dem erfolgreichen Hinzufügen zum Warenkorb dieselbe Bestätigung wie Kategorie und Artikelseite.
 
 - Die Merkliste zeigt kompakte, zentrierte Karten mit Variantenmerkmalen, Stückpreis und Kaufaktionen. „In den Warenkorb“ fügt die Mindestbestellmenge der gemerkten Variante direkt hinzu. Die Merkliste bleibt geöffnet. Die Mengenwahl auf der Merkliste entfällt. Eine höhere vergleichbare UVP und die prozentuale Ersparnis erscheinen direkt beim Preis. Die leere Liste führt zurück zum Shop.
 
-- Im Warenkorb mit Amazon Express nutzt die Bestellübersicht bis zu 600 px Breite. „Zur Kasse“, Amazon und PayPal schließen links und rechts bündig ab.
+- In Warenkorbrastern ohne `o46-basket-layout` nutzt die Bestellübersicht mit Amazon Express bis zu 600 px Breite. „Zur Kasse“, Amazon und PayPal schließen dort links und rechts bündig ab.
 
 - Der Merklistenlink im Header verwendet auf Desktop und Mobil ein dauerhaft gefülltes rotes Herz. In der Kasse sind Zahlungsartenlogos auf 40 px Höhe begrenzt und behalten ihr Seitenverhältnis.
 
