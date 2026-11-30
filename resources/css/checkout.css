@@ -16268,11 +16268,17 @@ h3 {
 .o46-basket-layout > .widget-inner > div {
     min-width: 0;
 }
+.o46-basket-layout > .widget-inner > div {
+    max-width: 600px;
+    margin-inline: auto;
+}
 @media (min-width: 768px) {
     .o46-basket-layout.widget-grid { padding-inline: 15px; }
     .o46-basket-layout > .widget-inner { padding-inline: 0; }
     .o46-basket-layout > .widget-inner:first-child { padding-inline-end: 8px; }
     .o46-basket-layout > .widget-inner:last-child { padding-inline-start: 8px; }
+    .o46-basket-layout > .widget-inner:first-child > div { margin-inline-end: 0; }
+    .o46-basket-layout > .widget-inner:last-child > div { margin-inline-start: 0; }
 }
 .category-product-list.o46-live-grid-four {
     display: flex;

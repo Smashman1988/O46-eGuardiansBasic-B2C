@@ -1,6 +1,20 @@
 # B2C-Warenkorb und LiveShopping
 
-Der geöffnete Chrome-Warenkorb auf Testpluginset 428 lieferte die Vorher-Aufnahmen und die ShopBuilder-Struktur. Der Nachher-Vergleich lief in lokalem Chrome mit Checkout-CSS v9 und dem neuen Include. Tablet und Mobil sind emulierte Ansichten. Auf 428 waren drei der vier Angebote sichtbar.
+## Korrektur der Spaltenbreite mit Checkout-CSS v10
+
+Auf breiten Bildschirmen nutzte v9 die gesamte verfügbare Breite. Der sichtbare Amazon-Express-Button endete bei 600 CSS-Pixeln. v10 begrenzt die beiden Widget-Inhalte auf jeweils 600 px. Links endet der Inhalt 8 px vor der Seitenmitte, rechts beginnt er 8 px dahinter. In der gestapelten Ansicht stehen beide Inhalte zentriert.
+
+| Breite im lokalen Chrome | Linker Inhalt | Rechter Inhalt | Sichtbare Kanten von „zur Kasse“, Amazon und PayPal |
+| --- | --- | --- | --- |
+| 2560 px | x 672–1272 | x 1288–1888 | x 1288–1888 |
+| 1440 px | x 112–712 | x 728–1328 | x 728–1328 |
+| 390 px | x 5–385 | x 5–385, darunter | x 5–385 |
+
+Bei 2560 px waren mit v9 beide Inhalte 1257 px breit. Die Vergleichsbilder verwenden das auf 428 erfasste Widget-Markup und statische Ausschnitte der sichtbaren Express-Buttons. Der Browsertest prüfte die Breiten 390, 700, 768, 820, 1246, 1440 und 2560 px. Die native Sichtprüfung des ausgelieferten v10 steht aus. [Breit vorher](Breit-v9.png) · [Breit nachher](Breit-v10.png) · [Desktop](Desktop-v10.png) · [Mobil](Mobil-v10.png)
+
+## Ausgangsstand für LiveShopping und Raster mit v9
+
+Der geöffnete Chrome-Warenkorb auf Testpluginset 428 lieferte die Vorher-Aufnahmen und die ShopBuilder-Struktur. Der damalige Nachher-Vergleich lief in lokalem Chrome mit Checkout-CSS v9 und dem neuen Include. Tablet und Mobil sind emulierte Ansichten. Auf 428 waren drei der vier Angebote sichtbar.
 
 ## Warenkorb
 

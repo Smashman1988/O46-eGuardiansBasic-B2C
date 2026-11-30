@@ -12,16 +12,25 @@ async function checkLayout(page, offers) {
     for (const asset of ['checkout', 'main']) await page.addStyleTag({path:'resources/css/'+asset+'.min.css'});
     const grid = page.locator('.o46-basket-layout');
     const offersGrid = page.locator('.o46-live-grid-four');
-    for (const width of [390,820,1440]) {
+    await page.locator('.amazon-pay-button').evaluate(el => {
+        el.attachShadow({mode:'open'}).innerHTML='<div id="gold" style="max-width:600px;height:32px"></div>';
+    });
+    for (const width of [390,700,768,820,1246,1440,2560]) {
         await page.setViewportSize({width,height:850});
         const [left,right] = await grid.locator(':scope > .widget-inner > div').evaluateAll(
             elements=>elements.map(e=>e.getBoundingClientRect().toJSON()));
         assert.equal(left.width,right.width);
         assert.equal(left.left,width-right.right);
-        assert.equal(left.left,width===390?5:15);
-        if (width===390) assert.ok(right.top>=left.bottom);
-        else assert.equal(right.left-left.right,16);
-        const capacity = width===390 ? 2 : 4;
+        assert.equal(left.width,width<768 ? Math.min(width-10,600) : Math.min((width-46)/2,600));
+        if (width<768) assert.ok(right.top>=left.bottom);
+        else {
+            assert.equal(right.left,width/2+8);
+            assert.equal(left.right,width/2-8);
+        }
+        const gold = await page.locator('#gold').boundingBox();
+        assert.equal(gold.x,right.left);
+        assert.equal(gold.width,right.width);
+        const capacity = width<768 ? 2 : 4;
         const layouts = await offersGrid.evaluate(element => {
             const all = [...element.children], layouts = [];
             for (let n=1; n<=all.length; n++) {
@@ -108,6 +117,6 @@ module.exports = async function ({browser,views,fixture,snapshot,php,twig}) {
         assert.deepEqual(calls,[['GET','/product-10007/'],['POST','/rest/io/basket/items/']]);
         assert.equal(page.url(),'https://storefront.test/warenkorb/');
         assert.deepEqual(errors,[]);
-        console.log('PASS basket grid at 390/820/1440 px, 1/2/3/4 offers and unmarked grid. PASS LiveShopping Quickview GET, one add POST, two rows, totals, shipping, savings and header without reload or readback.');
+        console.log('PASS basket column and Express edges at 390/700/768/820/1246/1440/2560 px, 1/2/3/4 offers and unmarked grid. PASS LiveShopping Quickview GET, one add POST, two rows, totals, shipping, savings and header without reload or readback.');
     } finally { await page.close(); }
 };
