@@ -2,6 +2,25 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V05 · Kategoriepaginierung aus der regulären Artikelliste
+
+Verbindliche Performance-Entscheidung vom 1. Dezember 2026 für B2C `develop`. Je gerenderter ShopBuilder-Kategorieliste ist genau ein regulärer Suchservice-Aufruf vorgesehen. Die gewöhnliche Seite bündelt Artikel und Facetten, das Infinite-Scroll-Fragment fordert nur Artikel an. Für die letzte Seite sind zusätzliche ID-, COUNT-, REST- oder Hintergrundabfragen und separat gespeicherte oder gecachte Grenzen ausgeschlossen.
+
+Die nummerierte Navigation verwendet die gruppierte Trefferschätzung und die zwölf regulären Karten. Eine volle Seite erlaubt das Weiterblättern auch jenseits der Schätzung. Eine kürzere, befüllte Seite belegt das Ende. Eine leere Folgeseite beendet den Abruf und erhält Basis-Canonical und NOINDEX unter Beibehaltung strengerer Robots-Vorgaben. Ein überzähliger letzter Link ist akzeptiert. Maßgeblich sind die im jeweiligen Sprach-, Kunden-, Preis-, Sortier- und Bestandskontext tatsächlich gelieferten Treffer.
+
+Lokaler Vorher-/Nachher-Vergleich am Listen-Einstiegspunkt mit kontrolliertem Suchservice, 2.580 geschätzten und 2.563 verfügbaren Treffern. Die Zahlen gelten je einzeln gerenderter Liste.
+
+| Seite | Artikel | Reguläre Aufrufe vorher → nachher | Grenzabfragen vorher → nachher |
+|---|---:|---:|---:|
+| 1, 2, 10, 50, 100, jeweils | 12 | 1 → 1 | 1 → 0 |
+| 213 | 12 | 1 → 1 | 1 → 0 |
+| 214 | 7 | 1 → 1 | 0 → 0 |
+| 215 | 0 | 1 → 1 | 1 → 0 |
+
+Bei einer Schätzung von 300 für 1.200 Treffer sank die Zahl der Zusatzabfragen auf Seite 1 von elf auf null. Auf einer vollen letzten Seite mit exakt zwölf Artikeln kann „Weiter“ einmal auf eine leere Seite führen. In den lokalen Filter-, Sortier- und Fragmentfällen blieb ebenfalls jeweils nur der reguläre Aufruf. Produktive Laufzeiten und ShopBooster-Trefferquoten wurden nicht gemessen.
+
+Gezielte lokale Nachprüfung auf B2C `develop` bei `f38aa70`. Twig 2.16.1 und 3.30.0 bestanden jeweils 749 SEO- und Paginierungsfälle sowie 133 Facettenfälle. Chrome bestand 21 Browserverläufe mit 182 Vergleichen der Head-Daten. Darunter war eine volle letzte Seite mit leerem Folgefragment, 24 lückenlosen Artikel-IDs über zwei Seiten und funktionierender Zurück-/Vorwärtsnavigation. Der PlentyONE-stable7-Prüfer bestand mit 17 produktiven PHP-Dateien und neun Kontrollfällen. Der Asset-Abgleich im Prüfmodus meldete null abweichende Dateien.
+
 ## T39 · Herstellerlogo-Pfade der Produktkarten · 30. November 2026
 
 **B2C-Stand** `develop` bei `2d998ed1`. Referenz für die Vorbereitung der Tagliste ist der B2B-Transfer `8a847a0`. In B2C hatte `CategoryGridOnly.twig` bereits eine Pfadbasis für die ganze Liste. `TagListCards.twig` und weitere Aufrufer überließen die Auflösung jeder Karte. Der Eager-Zweig in `CategoryListItem.twig` rief `plugin_path('GuardiansBasic')` auch bei vorbereiteter Basis erneut auf.
@@ -54,7 +73,7 @@ Pfade gelten jeweils innerhalb des genannten Themes. `Views` steht für `resourc
 | V02 | Vorlauf, Homepage/Homepage.twig, StaticPages/{Abverkauf,Neuheiten,Topseller}.twig und Partials/TagListCards.twig. Währung für den ganzen Teaser vorbereiten. | 15 Karten 45 → 1, 50 Karten 150 → 1 Getter bei fehlendem geerbtem Wert. Preis-/Linkvergleich. | ShopBuilder kann statische Tag-Templates umgehen. Exakter nativer Widget-Aufrufer offen. | B2B hat eigene Taglisten und Kartenlinks. Erst die tatsächliche Widget-/Kartenkette im B2B-Set prüfen. | B2B-Prüfung ausstehend |
 | V03 | Vorlauf, TagListCards und CategoryListItem. Fehlende Kaufbutton-Beschriftung aus den fünf B2C-Sprachkatalogen je Liste einmal laden. | 15 Icon-Buttons → 15 lokalisierte Buttons, Einheitsgrößenübersetzung 15 → 1. Twig-Vergleich mit geerbten Labels. | Gezielter positiver Nachweis für alle gespeicherten Tag-Widgets offen. | B2B-Kaufaktion hängt vom Einstieg in die Matrix ab. B2B-Labels und tatsächlichen Buttonkontext separat prüfen. | B2B-spezifische Anpassung erforderlich |
 | V04 | Vorlauf, Views/PageDesign/Partials/Footer.twig. Bereits vorhandenen Theme-Pfad für acht weitere Bilder verwenden. | 9 → 1 Lookup; fünf Sprachausgaben bytegleich. | Sichtbare Footer-/Logoausgabe geprüft; Zähler lokal. | B2B-Footer verwendet footerAssetPath für die eigene Bildausgabe (Paket 9 geprüft). | B2B bereits optimiert |
-| V05 | Vorlauf, Extension::getItemsFromCat und Kategorie-SEO. Ungenaue gruppierte Gesamtzahl mit Grenzproben verifizieren; für Proben nur variation.id laden und die reguläre 12er-Seite voll rendern. | Grenzprobe mit einem Projektionsfeld, sichtbare Karten behalten ihren Feldsatz. 741 aktuelle SEO-/Paginierungsfälle je Engine. Ein isolierter nativer Query-Zeitgewinn ist offen. | Frühere Kategorieabnahme im Release-Bericht, Paket 6 wiederholte lokale Pagination/History. | B2B-Extension verwendet zwölf Artikel, hat eine eigene Such-/Facettenabfrage. Tatsächliche Grenze nach Sprache, Kundenklasse und Bestand vor Übernahme messen. | B2B-spezifische Anpassung erforderlich |
+| V05 | ShopBuilder-Kategorien verwenden die reguläre 12er-Liste und ihre Trefferschätzung. | Eine Suche je gerenderter Liste, null Grenzabfragen. | Siehe lokalen Seitenvergleich vom 1. Dezember oben. | B2B berücksichtigt die Dokumente aus dem Händlerkontext. | In beiden develop-Arbeitsständen umgesetzt |
 
 Der frühere [Performancebericht](../.cache/b2c-parity/B2C-Performance-Nachbesserungen.html) und der [Releasebericht](../.cache/b2c-parity/Release-Abnahme.html) enthalten die Vorlaufbelege.
 
@@ -197,7 +216,7 @@ Stand 26. November 2026. B2C develop basiert auf 4dab006, B2B develop auf 1f154b
 | V02 | Vorlauf | ShopBuilder kann statische Tag-Templates umgehen. Exakter nativer Widget-Aufrufer offen. | B2B hat eigene Taglisten und Kartenlinks. Erst die tatsächliche Widget-/Kartenkette im B2B-Set prüfen. | B2B-Prüfung ausstehend |
 | V03 | Vorlauf | Gezielter positiver Nachweis für alle gespeicherten Tag-Widgets offen. | B2B-Kaufaktion hängt vom Einstieg in die Matrix ab. B2B-Labels und tatsächlichen Buttonkontext separat prüfen. | B2B-spezifische Anpassung erforderlich |
 | V04 | Vorlauf | Sichtbare Footer-/Logoausgabe geprüft; Zähler lokal. | B2B-Footer verwendet footerAssetPath für die eigene Bildausgabe (Paket 9 geprüft). | B2B bereits optimiert |
-| V05 | Vorlauf | Frühere Kategorieabnahme im Release-Bericht, Paket 6 wiederholte lokale Pagination/History. | B2B-Extension verwendet zwölf Artikel, hat eine eigene Such-/Facettenabfrage. Tatsächliche Grenze nach Sprache, Kundenklasse und Bestand vor Übernahme messen. | B2B-spezifische Anpassung erforderlich |
+| V05 | Vorlauf | Lokaler Vorher-/Nachher-Vergleich vom 1. Dezember. | Eigener Suchkontext in beiden Themes. | Performance-Entscheidung verbindlich |
 | T01 | Paket 1 | 428, Geometrie stabil. Desktop-CLS 0,178, mobil 0,223 mit eingebettetem Bewertungswidget. | B2B-Head hat eigene Startseiten-/Rasterregeln. Erst tatsächlich aktive B2B-Widgets, Spalten und erste Darstellung vermessen. | B2B-spezifische Anpassung erforderlich |
 | T02 | Paket 1 | 428, Spalten 840/390 px stabil. Leerer Korb CLS 0,112/0,407. Ceres baut Positions- und Summenflächen später auf. | B2B-Warenkorb hat eigene Mengen-, Netto- und Mindestwertlogik. Nur gemessene Layoutregeln übernehmen. | B2B-spezifische Anpassung erforderlich |
 | T03 | Paket 1 | 428, acht Gastziele mit Canonical/Robots. Geschützte Zielinhalte und Bestätigung offen. | PageDesign übergibt die Einschränkung an die eigene PageMetadata und SeoPage. 144 Fälle je Twig für sieben Systemrouten, Inhaltskategorie, Bodyklasse, konfigurierte Kategorie, öffentliche Kontrollen und strengere Robots. Die realen Händler-Routenzuordnungen bleiben nativ zu prüfen. | B2B lokal getestet |

@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- ShopBuilder categories use only the regular item search with twelve results per page. A full page links to the next page, and a shorter page ends the list. The estimated total may produce one extra final link.
+
 - Product lists resolve the manufacturer logo base once for all cards. A tag list with 50 matching logos now needs one path lookup instead of 50. Image URLs, preload links and loading behaviour are preserved.
 
 - The price filter accepts minimum prices, maximum prices and ranges, including in combination with other filters. It now recognises the price interval returned by IO.
@@ -90,12 +92,11 @@
 - Structured product data uses measured variation dimensions with units and a verified price expiry date when available.
 - The cookie information describes the seven-day newsletter popup dismissal. The basket dataLayer output reads the basket items once.
 
-- ShopBuilder categories verify the last page using variation IDs. The twelve displayed products still receive their full card data. The newsletter popup uses the checkout context and page configuration for its exclusions.
+- The newsletter popup uses the checkout context and page configuration for its exclusions.
 - Direct variation links, including language switches, show the linked size and colour. The basket button also uses the current language for its accessible name.
 - Canonical URLs, robots and page titles now use the displayed page even when ShopBuilder supplies a previously rendered item list. Empty pages remain NOINDEX.
 
 - The language picker uses the translated category, variation or configured IO system route on NOINDEX pages as well. Missing translations are shown as unavailable.
-- Paginated ShopBuilder category lists verify the reported hit count against the documents the search actually returns. The displayed total, page links, infinite scroll and SEO use the same boundary.
 
 - The account button also uses its translated label for screen readers in all five languages.
 - Saving a single-variation product now uses its active variation ID when no size selector is rendered.

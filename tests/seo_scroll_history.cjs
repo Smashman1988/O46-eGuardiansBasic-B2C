@@ -20,7 +20,7 @@ function pageValues(html) {
         neighbors: tags('link[rel="prev"],link[rel="next"]').map(el => [el.rel, el.getAttribute('href')])
     };
 }
-async function scenario(browser, lang, mode, width = 1000) {
+async function scenario(browser, lang, mode, width = 1000, emptyTail = false) {
     const context = await browser.newContext({viewport: {width, height: 700}});
     const page = await context.newPage();
     let cases = fixtures[lang][mode];
@@ -40,8 +40,9 @@ async function scenario(browser, lang, mode, width = 1000) {
         const number = Number(u.searchParams.get('page') || 1), fragment = u.searchParams.has('quickViewItem');
         const value = cases[number][fragment ? 'fragment' : 'direct'];
         const head = legacyFragment && fragment ? value.head.replace(/ data-o46-history-robots="[^"]*"/,'') : value.head;
-        const next = number < last ? '<a class="pagination__next" href="'+url(number+1,'fragment').replaceAll('&','&amp;')+'">Next</a>' : '';
-        const items = search ? Array.from({length:24},(_,i)=>
+        const tail = emptyTail && cases[number].tail;
+        const next = (tail ? tail.next : number < last) ? '<a class="pagination__next" href="'+url(number+1,'fragment').replaceAll('&','&amp;')+'">Next</a>' : '';
+        const items = tail ? tail.ids.map(id=>'<article class="post" style="height:600px" data-item="'+id+'"></article>').join('') : search ? Array.from({length:24},(_,i)=>
             '<article class="post" style="height:200px" data-item="'+((number-1)*24+i+1)+'"></article>').join('')
             : '<article class="post" style="height:4800px">Page '+number+'</article>';
         return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head>'+head+
@@ -74,6 +75,26 @@ async function scenario(browser, lang, mode, width = 1000) {
         // Give back/forward a genuine same-document entry; the theme retains its
         // replace-on-scroll policy and does not itself create an entry per scroll.
         await page.evaluate(()=>history.pushState(null,'',location.href));
+        if (emptyTail) {
+            const loadNext = () => page.evaluate(async () => {
+                await InfiniteScroll.data(document.querySelector('.category-product-list')).loadNextPage();
+            });
+            await loadNext();
+            await page.locator('.post').nth(12).evaluate(el=>scrollTo(0,scrollY+el.getBoundingClientRect().top+30));
+            await page.waitForFunction(()=>new URL(location.href).searchParams.get('page')==='19');
+            await compare(19,'last-full-page');
+            await loadNext();
+            assert.equal(await page.evaluate(()=>InfiniteScroll.data(document.querySelector('.category-product-list')).canLoad),false);
+            await loadNext();
+            await compare(19,'empty-fragment-keeps-history');
+            assert.deepEqual(await page.locator('.post').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.item))),
+                Array.from({length:24},(_,i)=>205+i));
+            assert.equal(requests.filter(r=>r.includes('quickViewItem')).length,2);
+            await page.goBack(); await compare(18,'back-from-full-end');
+            await page.goForward(); await compare(19,'forward-to-full-end');
+            assert.deepEqual(errors,[]);
+            return {lang,mode:'full-then-empty',width,checks,states,fragmentRequests:2,status:'PASS'};
+        }
         for (const n of [first+1,last]) {
             if (search) {
                 await page.locator('.post').last().scrollIntoViewIfNeeded();
@@ -126,6 +147,7 @@ async function scenario(browser, lang, mode, width = 1000) {
 (async()=>{
     const browser=await chromium.launch({executablePath:process.env.O46_BROWSER_EXECUTABLE});
     try {
+        rows.push(await scenario(browser,'de','plain',1000,true));
         for(const lang of Object.keys(fixtures)) {
             const modes = Object.keys(fixtures[lang]).filter(mode=>lang==='de' || ['plain','sorted','search'].includes(mode));
             for(const mode of modes) {

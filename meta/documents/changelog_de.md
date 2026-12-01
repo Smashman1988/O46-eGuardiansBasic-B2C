@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- ShopBuilder-Kategorien verwenden ausschließlich die reguläre Artikelsuche mit zwölf Treffern pro Seite. Eine volle Seite bietet die nächste Seite an, eine kürzere beendet die Liste. Die geschätzte Gesamtzahl kann einen überzähligen letzten Link ergeben.
+
 - Produktlisten bereiten den Herstellerlogo-Pfad einmal für alle Karten vor. Eine Tagliste mit 50 passenden Logos benötigt dadurch eine statt 50 Pfadauflösungen. Bild-URLs, Preload-Links und Ladeverhalten bleiben gleich.
 
 - Der Preisfilter übernimmt wieder Mindestpreis, Höchstpreis und Preisbereiche, auch zusammen mit weiteren Filtern. Die Oberfläche erkennt das von IO gelieferte Preisintervall.
@@ -90,12 +92,11 @@
 - Produktdaten für Suchmaschinen verwenden vorhandene Variantenmaße mit Einheit und ein belegtes Preisablaufdatum, sofern verfügbar.
 - Die Cookie-Informationen beschreiben die siebentägige Ausblendung des Newsletter-Popups. Die Warenkorbausgabe für den dataLayer liest die Positionen einmal.
 
-- ShopBuilder-Kategorien prüfen die tatsächliche Seitengrenze mit Varianten-IDs. Die zwölf sichtbaren Produkte erhalten weiterhin alle Kartenfelder. Das Newsletter-Popup verwendet den Checkout-Kontext und die Seitenkonfiguration für seine Ausschlüsse.
+- Das Newsletter-Popup verwendet den Checkout-Kontext und die Seitenkonfiguration für seine Ausschlüsse.
 - Direkte Variantenlinks, etwa nach einem Sprachwechsel, zeigen Größe und Farbe der verlinkten Variante an. Der Kaufbutton verwendet die aktuelle Sprache auch für Screenreader.
 - Auch bei bereits gerenderten ShopBuilder-Artikellisten verwenden Canonical, Robots und Seitentitel die tatsächlich angezeigte Seite. Leere Folgeseiten bleiben auf NOINDEX.
 
 - Der Sprachdialog nutzt die übersetzte Kategorie, Variante oder konfigurierte IO-Systemroute auch auf NOINDEX-Seiten. Fehlende Sprachziele werden im Dialog als nicht verfügbar angezeigt.
-- Paginierte ShopBuilder-Kategorielisten prüfen die gemeldete Trefferzahl anhand der tatsächlich abrufbaren Artikeldokumente. Artikelzähler, Seitenlinks, Infinite Scroll und SEO verwenden dieselbe Seitengrenze.
 
 - Der Kontoschalter verwendet in allen fünf Sprachen die übersetzte Beschriftung auch für Screenreader.
 - Das Merken eines Artikels mit nur einer Variante verwendet auch ohne Größenauswahl dessen aktive Varianten-ID.

@@ -91,36 +91,28 @@ namespace Plenty\Modules\Webshop\ItemSearch\SearchPresets {
 namespace Plenty\Modules\Webshop\ItemSearch\Services {
     class ItemSearchService {
         public $calls = [];
-        public $boundaryCalls = [];
         public $total = 1654;
         public $documentTotal = null;
-        public $boundaryDocumentTotal = null;
         public $omitDocuments = false;
         public $totalResolver = null;
         public function getResults($factories) {
-            $key = isset($factories['boundary']) ? 'boundary' : 'itemList';
-            $factory = $factories[$key];
-            if ($key === 'boundary' && $factory->fields !== ['variation.id']) {
-                throw new \RuntimeException('Boundary must request only variation.id');
+            if (!in_array(array_keys($factories), [['itemList'], ['facets','itemList']], true)) {
+                throw new \RuntimeException('Expected only the regular list search and its optional facets');
             }
-            $factories[$key] = $factory->options;
-            if ($key === 'boundary') {
-                $this->boundaryCalls[] = $factories;
-            } else {
-                $this->calls[] = $factories;
-            }
-            $options = $factories[$key];
-            $total = $this->totalResolver ? ($this->totalResolver)($options, $key) : $this->total;
+            $options = $factories['itemList']->options;
+            $factories['itemList'] = $options;
+            $this->calls[] = $factories;
+            $total = $this->totalResolver ? ($this->totalResolver)($options) : $this->total;
             $result = isset($factories['facets']) ? ['facets'=>[]] : [];
-            if ($this->omitDocuments) { return $result + [$key=>['total'=>$total]]; }
+            if ($this->omitDocuments) { return $result + ['itemList'=>['total'=>$total]]; }
             $first = ((int)$options['page'] - 1) * (int)$options['itemsPerPage'];
             $items = [];
-            $available = $key === 'boundary' ? ($this->boundaryDocumentTotal ?? $this->documentTotal) : $this->documentTotal;
+            $available = $this->documentTotal;
             for ($id = $first + 1; $id <= min($available ?? $total, $first + (int)$options['itemsPerPage']); $id++) {
                 $items[] = ['data' => ['variation' => ['id' => $id], 'images' => ['all' => []],
                     'item' => ['manufacturer' => ['logo' => '']]]];
             }
-            return $result + [$key => ['total' => $total, 'documents' => $items]];
+            return $result + ['itemList' => ['total' => $total, 'documents' => $items]];
         }
     }
 }
@@ -234,7 +226,7 @@ namespace {
     function checkPluginSource($source): array {
         $allowed = ['array_chunk','array_diff','array_filter','array_key_exists','array_keys','array_merge','array_unique','array_values',
             'ceil','count','explode','filter_var','floor','implode','in_array','intval','is_array','is_float','is_int',
-            'is_string','preg_match','preg_split','strpos','strtolower','strtoupper','trim','pluginapp'];
+            'is_string','max','min','preg_match','preg_split','strpos','strtolower','strtoupper','trim','pluginapp'];
         $tokens = array_values(array_filter(token_get_all($source), function ($token) {
             return !is_array($token) || !in_array($token[0],[T_OPEN_TAG,T_WHITESPACE,T_COMMENT,T_DOC_COMMENT],true);
         }));
@@ -623,11 +615,11 @@ namespace {
                 $request->params = ['page'=>(string)$page];
                 // The widget result exists before the outer layout requests its HTML.
                 $builderSpecs['html'] = $extension->getItemsFromCat(60,12,[]);
-                $search->calls = $search->boundaryCalls = [];
+                $search->calls = [];
                 $html = $twig->render('content',$base);
                 check(canonical($html) === 'https://example.test/damen/' . ($indexable ? '?page='.$page : ''), 'Rendered widget lost its canonical on page '.$page);
                 check(meta($html,'robots') === ($indexable?'INDEX,FOLLOW':'NOINDEX,FOLLOW'), 'Wrong robots on page '.$page);
-                check(!$search->calls && !$search->boundaryCalls, 'Rendering cached widget triggered a search');
+                check(!$search->calls, 'Rendering cached widget triggered a search');
             }
         } finally {
             $builderMode = $oldMode;
@@ -690,16 +682,21 @@ namespace {
     }
     // The search total and the documents available by offset can disagree in Plenty.
     // Check the actual ShopBuilder/Twig path including the link consumed by Infinite Scroll.
+    // Each row specifies estimate, available hits, page, visible hits, displayed total, navigation limit and validity.
     foreach ([
-        [1315,1323,110,12,110,111,true], [1315,1323,111,3,111,111,true], [1315,1323,112,0,110,110,false],
-        [1314,1322,111,2,111,111,true],
-        [1271,1277,107,5,107,107,true], [1271,1277,999,0,106,106,false], [1654,1658,139,2,139,139,true],
-        [36,13,3,0,3,3,false], [24,24,2,12,2,2,true], [24,25,2,12,2,3,true], [3240,3276,270,12,270,273,true], [3241,3276,273,12,273,273,true], [3241,3276,274,0,273,273,false], [23,23,2,11,2,2,true],
-        [2468,2460,205,12,206,206,true], [2468,2460,206,0,206,206,false],
-        [0,13,1,12,1,2,true], [0,13,2,1,2,2,true], [0,0,2,0,0,0,false],
-        [12,49,4,12,4,5,true], [12,49,5,1,5,5,true],
-    ] as [$total,$available,$number,$docs,$seoMax,$navMax,$valid]) {
-        test("documents/$total/$available/$number",function () use ($total,$available,$number,$docs,$seoMax,$navMax,$valid,$search,$renderer,$request,$twig,$base,&$builderCalls,&$builderMode) {
+        [1315,1323,110,12,1320,111,true], [1315,1323,111,3,1323,111,true], [1315,1323,112,0,1315,110,false],
+        [1314,1322,111,2,1322,111,true], [1271,1277,107,5,1277,107,true], [1271,1277,999,0,1271,106,false],
+        [1654,1658,139,2,1658,139,true], [36,13,3,0,24,2,false],
+        [24,24,2,12,24,3,true], [24,24,3,0,24,2,false], [24,25,2,12,24,3,true], [23,23,2,11,23,2,true],
+        [3240,3276,270,12,3240,271,true], [3241,3276,273,12,3276,274,true], [3241,3276,274,0,3241,271,false],
+        [2468,2460,205,12,2468,206,true], [2468,2460,206,0,2460,205,false],
+        [0,13,1,12,12,2,true], [0,13,2,1,13,2,true], [0,0,2,0,0,0,false],
+        [12,49,4,12,48,5,true], [12,49,5,1,49,5,true],
+        [2580,2563,1,12,2580,215,true], [2580,2563,2,12,2580,215,true], [2580,2563,10,12,2580,215,true],
+        [2580,2563,50,12,2580,215,true], [2580,2563,100,12,2580,215,true], [2580,2563,213,12,2580,215,true],
+        [2580,2563,214,7,2563,214,true], [2580,2563,215,0,2568,214,false],
+    ] as [$total,$available,$number,$docs,$displayTotal,$navMax,$valid]) {
+        test("documents/$total/$available/$number",function () use ($total,$available,$number,$docs,$displayTotal,$navMax,$valid,$search,$renderer,$request,$twig,$base,&$builderCalls,&$builderMode) {
             $search->total = $total; $search->documentTotal = $available;
             $request->params = ['page'=>(string)$number]; $builderMode = 'single'; $search->calls = []; $builderCalls = 0;
             $ctx = $base; $ctx['category']['details'][0]['metaRobots'] = 'INDEX,FOLLOW';
@@ -708,12 +705,12 @@ namespace {
                 $state = json_decode(meta($html,'o46-pagination'),true);
                 $suffix = $valid && $number > 1 ? ' – Seite ' . $number : '';
                 check(count($renderer->params['itemList']) === $docs && substr_count($html,'<article ') === $docs,'Wrong number of rendered documents');
-                check($renderer->params['itemCountTotal'] === $available && (int)$renderer->params['pageMax'] === (int)ceil($available / 12),'Total or navigation bound changed unexpectedly');
-                check($state['valid'] === $valid && $state['pageMax'] === (int)ceil($available / 12),'SEO bound conflicts with the page evidence');
+                check($renderer->params['itemCountTotal'] === $displayTotal && (int)$renderer->params['pageMax'] === $navMax,'Total or navigation bound changed unexpectedly');
+                check($state['valid'] === $valid && $state['pageMax'] === $navMax,'SEO bound conflicts with the page evidence');
                 check(meta($html,'robots') === ($valid ? 'INDEX,FOLLOW' : 'NOINDEX,FOLLOW'),'Incorrect indexing decision');
                 check(canonical($html) === 'https://example.test/damen/' . ($suffix ? '?page=' . $number : ''),'Incorrect canonical');
                 check(strpos($html,'<title>Route title' . $suffix . '</title>') !== false && meta($html,'description') === 'Route description' . $suffix,'Incorrect page suffix');
-                check((strpos($html,'class="pagination__next"') !== false) === ($number < ceil($available / 12)),'Incorrect Infinite Scroll next link');
+                check((strpos($html,'class="pagination__next"') !== false) === ($number < $navMax),'Incorrect Infinite Scroll next link');
                 check($builderCalls === 1 && count($search->calls) === 1,'Extra render or query to discover a page');
                 return $state;
             } finally { $search->total = 1654; $search->documentTotal = null; }
@@ -959,9 +956,9 @@ namespace {
             test('shopbuilder-arguments/' . json_encode($arguments) . '/page-' . $number,function () use ($arguments,$filteredTotal,$number,$last,$request,$twig,$base,$search,$renderer,&$builderMode,&$builderSpecs,&$builderCalls) {
                 $builderMode = 'configured'; $builderSpecs = [$arguments]; $builderCalls = 0; $search->calls = [];
                 $request->params = ['page'=>(string)$number];
-                $search->totalResolver = function ($options, $key) use ($arguments,$filteredTotal) {
+                $search->totalResolver = function ($options) use ($arguments,$filteredTotal) {
                     check($options['categoryId'] === $arguments[0], 'ShopBuilder source category changed');
-                    check($key === 'boundary' ? ($options['itemsPerPage'] >= 12 && $options['itemsPerPage'] <= 49) : $options['itemsPerPage'] === 12, 'Unexpected document or boundary window');
+                    check($options['itemsPerPage'] === 12, 'Unexpected list page size');
                     check($options['facets'] === $arguments[2], 'ShopBuilder facets lost before filtered total');
                     check([$options['priceMin'],$options['priceMax']] === array_map('floatval',$arguments[3] ?? [0,0]), 'Widget price range changed');
                     return $filteredTotal;
@@ -1351,7 +1348,7 @@ namespace {
     test('compatibility/production-source',function () use ($root) {
         $fragments = ['SeoPage'=>file_get_contents($root . '/src/Helper/SeoPage.php')];
         $lines = file($root . '/src/Extensions/Base_Extension.php');
-        foreach (['getStorefrontLanguageRoutes','categoryHasLanguage','categoryDocumentTotal','requestedFacetIds','getFacetView','createSeoPage','prepareSeoContent','getItemsFromCat','cardAttributeFactory','getCardAttributeMaps','restGetContent'] as $name) {
+        foreach (['getStorefrontLanguageRoutes','categoryHasLanguage','requestedFacetIds','getFacetView','createSeoPage','prepareSeoContent','getItemsFromCat','cardAttributeFactory','getCardAttributeMaps','restGetContent'] as $name) {
             $method = new ReflectionMethod(Base_Extension::class,$name);
             $fragments[$name] = "<?php\n" . implode('',array_slice($lines,$method->getStartLine()-1,$method->getEndLine()-$method->getStartLine()+1));
         }
@@ -1420,24 +1417,7 @@ namespace {
         $templateService->template = 'tpl.category.content';
         $request->params = [];
     });
-    test('documents/catalog-change-between-primary-and-probe', function () use ($extension,$renderer,$search,$request) {
-        try {
-            $search->total = 3241;
-            $search->documentTotal = 3276;
-            foreach ([[273,3264],[274,3299],[274,3312]] as [$page,$availableAtProbe]) {
-                $search->boundaryDocumentTotal = $availableAtProbe;
-                $request->params = ['page'=>$page];
-                $extension->getItemsFromCat(60,12,[]);
-                check((int)$renderer->params['pageMax'] === 273, 'Pager contradicted the primary documents');
-                check($renderer->params['itemCountTotal'] === 3276, 'Primary lower or upper bound was lost');
-            }
-        } finally {
-            $search->total = 1654;
-            $search->documentTotal = $search->boundaryDocumentTotal = null;
-            $request->params = [];
-        }
-    });
-    test('documents/contiguous-pages-and-probe-scope',function () use ($extension,$renderer,$search,$request) {
+    test('documents/contiguous-filtered-pages',function () use ($extension,$renderer,$search,$request) {
         $runs = [];
         try {
             foreach (['de'=>48,'en'=>49,'fr'=>37,'it'=>24,'es'=>25] as $language=>$available) {
@@ -1447,63 +1427,28 @@ namespace {
                 $ids = [];
                 $last = (int)ceil($available / 12);
                 for ($page=1;$page<=$last+1;$page++) {
-                    $search->calls = $search->boundaryCalls = [];
+                    $search->calls = [];
                     $request->params = ['page'=>$page,'sorting'=>'texts.name1_asc','facets'=>'12,27','priceMin'=>3,'priceMax'=>80];
                     $extension->getItemsFromCat(60,48,[27]);
                     $list = $renderer->params;
                     check(count($search->calls) === 1,'Expected one primary search');
                     $primary = $search->calls[0]['itemList'];
                     check($primary['itemsPerPage'] === 12,'Primary page size changed');
-                    foreach ($search->boundaryCalls as $probe) {
-                        check(array_keys($probe) === ['boundary'],'Facet or other search in boundary query');
-                        $options = $probe['boundary'];
-                        check($options['itemsPerPage'] <= 49,'Unbounded document probe');
-                        foreach (['sorting','facets','categoryId','priceMin','priceMax'] as $key) {
-                            check($options[$key] === $primary[$key],'Boundary query changed '.$key);
-                        }
-                    }
-                    check($list['itemCountTotal'] === $available && (int)$list['pageMax'] === $last,'Inconsistent count');
+                    check($primary['sorting'] === 'texts.name1_asc' && $primary['facets'] === [27,12]
+                        && $primary['categoryId'] === 60 && $primary['priceMin'] === 3.0 && $primary['priceMax'] === 80.0,
+                        'Filtered list lost its search context');
                     $documents = $list['itemList'];
                     check(count($documents) === max(0,min(12,$available-($page-1)*12)),'Wrong page slice');
-                    if ($documents && count($documents)<12) { check(!$search->boundaryCalls,'Short page triggered a probe'); }
+                    check(($list['pageMax'] > $page) === (count($documents) === 12), 'Unexpected next link');
                     foreach ($documents as $doc) { $ids[]=$doc['data']['variation']['id']; }
-                    $runs[$language][] = ['page'=>$page,'documents'=>count($documents),'probes'=>count($search->boundaryCalls)];
+                    $runs[$language][] = ['page'=>$page,'documents'=>count($documents),'searches'=>count($search->calls)];
                 }
                 check($ids === range(1,$available),'Missing or duplicate IDs on '.$language.' traversal');
             }
             return $runs;
         } finally {
             $search->total=1654; $search->documentTotal=null; $request->params=[];
-            $search->calls=$search->boundaryCalls=[];
-        }
-    });
-    test('b2c/boundary-probe-cost-and-cardinality',function () use ($search,$extension,$renderer,$request) {
-        try {
-            // Estimated and exact grouped totals, including estimates on either side of a block.
-            foreach ([[3240,3276,1,1,42], [3241,3272,2,1,38], [3272,3272,1,1,8],
-                [3272,3272,273,0,0], [3300,3271,2,null,null], [2400,25,3,0,0],
-                [0,61,1,null,null], [3272,3271,274,null,null]] as [$estimate,$available,$page,$limitCalls,$limitIds]) {
-                $search->total = $estimate;
-                $search->documentTotal = $available;
-                $search->calls = $search->boundaryCalls = [];
-                $request->params = ['page'=>$page,'facets'=>'27','sorting'=>'texts.name1_asc'];
-                $extension->getItemsFromCat(60,48,[]);
-                check($renderer->params['itemCountTotal'] === $available,'Wrong total for '.$estimate.'/'.$available);
-                $ids = 0;
-                foreach ($search->boundaryCalls as $probe) {
-                    $options = $probe['boundary'];
-                    $width = $options['itemsPerPage'];
-                    $offset = ($options['page'] - 1) * $width;
-                    $ids += max(0,min($width,$available - $offset));
-                }
-                if ($limitCalls !== null) {
-                    check(count($search->boundaryCalls) <= $limitCalls && $ids <= $limitIds,'Excess boundary work for '.$estimate.'/'.$available);
-                }
-                check(count($search->calls) === 1 && $search->calls[0]['itemList']['itemsPerPage'] === 12,'Unexpected primary query');
-            }
-        } finally {
-            $search->total=1654; $search->documentTotal=null; $request->params=[];
-            $search->calls=$search->boundaryCalls=[];
+            $search->calls=[];
         }
     });
     test('b2c/storefront-route-matrix', function () use ($twig,$extension,$request,$base,$categoryService,$templateService,$urls,&$services) {
@@ -1631,6 +1576,18 @@ namespace {
                         'head'=>implode("\n", $tags[0])];
                 }
             }
+        }
+        // Full final page followed by an empty fragment despite a high service estimate.
+        $search->total = 300; $search->documentTotal = 228;
+        foreach ([18,19,20] as $number) {
+            $request->params = ['page'=>$number,'quickViewItem'=>'true'];
+            $search->calls = [];
+            $listHtml = $extension->getItemsFromCat(60,12,[]);
+            check(count($search->calls) === 1 && array_keys($search->calls[0]) === ['itemList'], 'Extra search on history fragment');
+            $historyPages['de']['plain'][$number]['tail'] = [
+                'ids'=>array_column(array_column(array_column($renderer->params['itemList'],'data'),'variation'),'id'),
+                'next'=>strpos($listHtml,'class="pagination__next"') !== false
+            ];
         }
         file_put_contents($historyFile, json_encode($historyPages, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }

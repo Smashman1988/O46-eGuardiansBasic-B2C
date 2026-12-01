@@ -819,78 +819,6 @@ class Base_Extension extends Twig_Extension
         return '';
     }
 
-    private function categoryDocumentTotal($search, array $options, int $estimate, int $count): int
-    {
-        $size = $options['itemsPerPage'];
-        $start = ($options['page'] - 1) * $size;
-        if ($count < $size && ($count > 0 || $start === 0)) {
-            return $start + $count;
-        }
-
-        $known = $count > 0 ? $start + $count : 0;
-        $window = $size;
-        if ($estimate > $size * 4 && $estimate > $known) {
-            // setPage has no independent offset. Of two nearly equal windows, use the
-            // one with fewer rows before the estimated last hit. The hit count below
-            // still proves the boundary when the estimate is wrong in either direction.
-            $window = $size * 4;
-            if (($estimate - 1) % ($window + 1) < ($estimate - 1) % $window) {
-                $window++;
-            }
-        }
-        $low = (int)floor($known / $window); // blocks known to be full
-        $high = $count === 0 ? (int)ceil($start / $window) : null; // first known empty block (zero-based)
-        $block = (int)floor($estimate / $window);
-        if ($block < $low) {
-            $block = $low;
-        }
-        $step = 1;
-        $end = null;
-        while ($high === null || $low < $high) {
-            if ($high !== null && $block >= $high) {
-                $block = $high - 1;
-            }
-            $options['page'] = $block + 1;
-            $options['itemsPerPage'] = $window;
-            // Only count hits. Keep the platform preset's grouping and visibility filters.
-            $factory = CategoryItems::getSearchFactory($options);
-            $factory->withResultFields(['variation.id']);
-            $probe = $search->getResults(['boundary' => $factory]);
-            $documents = $probe['boundary']['documents'] ?? null;
-            if (!is_array($documents)) {
-                throw pluginApp(\UnexpectedValueException::class, ['message' => 'Missing category boundary documents']);
-            }
-            $found = count($documents);
-            if ($found > 0 && $found < $window) {
-                $end = $block * $window + $found;
-                break;
-            }
-            if ($found === 0 && $high === null) {
-                // Exact multiples and small overestimates often end in the preceding block.
-                $high = $block;
-                $block--;
-                continue;
-            }
-            if ($found === 0) {
-                $high = $block;
-            } else {
-                $low = $block + 1;
-            }
-            if ($high !== null) {
-                $block = $low + (int)floor(($high - $low) / 2);
-            } else {
-                $block += $step;
-                $step *= 2;
-            }
-        }
-        $end = $end ?? ($low * $window);
-        // Concurrent updates can make the probe disagree with the already rendered page.
-        if ($count === 0 && $end > $start) {
-            return $start;
-        }
-        return $end < $known ? $known : $end;
-    }
-
     /** The second argument is retained for compatibility with saved ShopBuilder widgets. */
     public function getItemsFromCat($categoryId, $maxItemsPerPage, $ownFacets, $priceFilter = [0,0])
     {
@@ -942,12 +870,22 @@ class Base_Extension extends Twig_Extension
         $total = $resultItems['itemList']['total'];
         $resultItems['itemList'] = $resultItems['itemList']['documents'] ?? null;
         $documentCount = is_array($resultItems['itemList']) ? count($resultItems['itemList']) : null;
-        // The grouped search reports an estimated cardinality. A short document
-        // page proves the end. On a full page, verify the estimate against the same list.
-        if ($documentCount !== null) {
-            $total = $this->categoryDocumentTotal($itemSearchService, $itemListOptions, (int)$total, $documentCount);
+        // The grouped total is an estimate. Use only this page's regular search result.
+        if ($documentCount !== null && $documentCount <= $effectiveSize) {
+            $offset = ($effectivePage - 1) * $effectiveSize;
+            if ($documentCount === 0) {
+                $total = min($total, $offset);
+            } elseif ($documentCount < $effectiveSize) {
+                $total = $offset + $documentCount;
+            } else {
+                $total = max($total, $offset + $documentCount);
+            }
         }
         $pageMax = ceil($total / $effectiveSize);
+        if ($documentCount === $effectiveSize) {
+            // A full page can have a successor even when the estimate ends here.
+            $pageMax = max($pageMax, $effectivePage + 1);
+        }
         $resultItems['currentPage'] = $effectivePage;
         $resultItems['itemCountTotal'] = $total;
         $resultItems['itemCountPage'] = $effectiveSize;

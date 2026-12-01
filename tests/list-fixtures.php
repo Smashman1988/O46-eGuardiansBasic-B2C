@@ -73,20 +73,13 @@ namespace Plenty\Modules\Webshop\ItemSearch\Services {
     class ItemSearchService {
         public $total;
         public $requests = [];
-        public $boundaryRequests = [];
         public function getResults($params) {
-            $key = isset($params['boundary']) ? 'boundary' : 'itemList';
-            $factory = $params[$key];
-            if ($key === 'boundary' && $factory->fields !== ['variation.id']) {
-                throw new \RuntimeException('Boundary must request only variation.id');
-            }
-            $params[$key] = $factory->options;
-            if ($key === 'boundary') { $this->boundaryRequests[] = $params; }
-            else { $this->requests[] = $params; }
-            $o = $params[$key];
+            $o = $params['itemList']->options;
+            $params['itemList'] = $o;
+            $this->requests[] = $params;
             $ids = array_slice($this->total ? range(1, $this->total) : [], ($o['page'] - 1) * $o['itemsPerPage'], $o['itemsPerPage']);
             $docs = array_map(fn($id) => ['data' => ['item'=>['id'=>$id], 'variation'=>['id'=>$id,'itemId'=>$id], 'texts'=>['name1'=>'Artikel '.$id], 'images'=>['all'=>[['urlPreview'=>'/fixture-image']]], 'prices'=>['default'=>['unitPrice'=>['value'=>19.95,'formatted'=>'19,95 €']]]]], $ids);
-            return [$key=>['total'=>$this->total,'documents'=>$docs], 'facets'=>[]];
+            return ['itemList'=>['total'=>$this->total,'documents'=>$docs], 'facets'=>[]];
         }
     }
 }
