@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- Product names such as “Amazon Fire TV” and search parameters now retain the regular page layout and JavaScript bundle. Product pages load the gallery arrows and zoom controls. Checkout-specific handling is scoped to the intended routes.
+
 - Category and search lists remember the visible product and its distance from the top of the viewport. Returning to a cached document retains loaded cards. A rebuilt list fetches only the adjacent pages needed for the previous viewport. From list page 2 onward, history navigation briefly scrolls one pixel after restoration and returns to the same position. This is a precaution for the known white screen on iPhones. Its cause remains open.
 
 - Product pages pass the loaded main image directly to MagicZoomPlus. WebKit uses AVIF when its decoder supports it and otherwise displays the original JPEG or PNG. Opening zoom reuses the main image. A failed Core script no longer causes a second transfer of the original.

@@ -379,6 +379,27 @@ namespace {
     // Plenty globals are supplied to nested renders too, as in the shop.
     foreach ($base as $key=>$value) { $twig->addGlobal($key,$value); }
 
+    foreach (require __DIR__ . '/fixtures/checkout_routes.php' as [$uri, $type, $categoryId, $bundle, $vue, $ceresJquery]) {
+        test('layout-route/' . $type . $uri, function () use ($uri, $type, $categoryId, $bundle, $vue, $ceresJquery, $twig, $base, $templateService, $request) {
+            $templateService->template = $type;
+            $request->rawUri = $uri;
+            try {
+                $html = $twig->render('regular', array_replace($base, [
+                    'category' => $categoryId ? ['id' => $categoryId] : null, 'isSearch' => $type === 'tpl.search',
+                    'bodyClasses' => $categoryId === 5484 ? ['category-checkout'] : []
+                ]));
+                checkThemeAssetOrder($html, $bundle, $type === 'tpl.item');
+                check((strpos($html, 'id="isVueView"') !== false) === $vue, 'Vue layout');
+                check((strpos($html, ' data-eg-vue-logout ') !== false) === $ceresJquery, 'Wrong jQuery owner');
+                preg_match_all('~<script src="/plugins/GuardiansBasic/([^"]+)"~', $html, $scripts);
+                return ['scripts' => $scripts[1], 'vue' => $vue];
+            } finally {
+                $request->rawUri = null;
+                $templateService->template = 'tpl.category.content';
+            }
+        });
+    }
+
     test('head/rendered-basket-style-and-canonical', function () use ($twig, $base) {
         $html = $twig->render('head', ['isQuickView'=>true, 'currentTemplate'=>'tpl.category.item'] + $base);
         $document = new \DOMDocument();

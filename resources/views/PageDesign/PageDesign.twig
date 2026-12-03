@@ -78,6 +78,19 @@
     'es': 'es/inscribase-al-boletin'
 } %}
 {% set currentPath = currentRequestUri|split('?')|first|split('#')|first|trim('/')|lower %}
+{# Only storefront checkout routes own this layout. A product slug or return URL may also contain "amazon". #}
+{% set pathParts = currentPath|split('/') %}
+{% set checkoutPath = pathParts|first in langCodeMap|keys ? pathParts|slice(1)|join('/') : currentPath %}
+{% set isCheckoutPage = hasCheckoutWidgets and not isBasketPage %}
+{% set isPaymentCheckoutRoute = (isCheckoutPage and pathParts|last == 'expresscheckoutreview') or (
+    not isItem and currentTemplate not in ['tpl.search', 'tpl.page-not-found', 'tpl.item-not-found']
+    and (isCheckoutPage or not (currentTemplate starts with 'tpl.category.'))
+    and checkoutPath in [
+        'amazon/expresscheckoutreview', 'payment/amazon-pay-return', 'payment/amazon-pay-checkout-start',
+        'payment/amazon-pay-place-order', 'payment/amazon-pay-existing-order', 'payment/amazon-pay-existing-order-process',
+        'amazon-checkout', 'amazon-checkout-wallet', 'amazon-checkout-proceed'
+    ]
+) %}
 {% set showNewsletter = lang in newsletterPaths|keys
     and currentPath not in newsletterPaths|map(path => path|lower)
     and not isShopBuilder
@@ -85,7 +98,7 @@
     and not isBasketPage and currentTemplate != 'tpl.confirmation'
     and category.id|default(0) not in wkbkasse
     and not (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')) %}
-{% if currentTemplate in vuePages|keys or isBasketCategory or isWishListPage or "amazon" in currentRequestUri or "expressCheckoutReview" in currentRequestUri or isShopBuilder or category.id in contentVuePages %}
+{% if currentTemplate in vuePages|keys or isBasketCategory or isWishListPage or isPaymentCheckoutRoute or isShopBuilder or category.id in contentVuePages %}
     {% set isVueView = true %}
 {% endif %} 
 {% if isVueView %}
@@ -779,7 +792,7 @@
             {% set themePageScript = 'main.min.js?v=4' %}
             {% set themeNeedsJquery = true %}
 
-            {% if "amazon" in currentRequestUri or "expressCheckoutReview" in currentRequestUri or (not isBasketCategory and category.id in mainjs) %}
+            {% if isPaymentCheckoutRoute or (not isBasketCategory and category.id in mainjs) %}
             {% elseif isBasketCategory or category.id in vuejs %}
                 {% set themeNeedsJquery = false %}
             {% elseif currentTemplate in vuePages|keys or category.id in nojs %}

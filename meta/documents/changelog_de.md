@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Artikelbezeichnungen wie „Amazon Fire TV“ und Suchparameter wählen wieder das reguläre Seitenlayout und JavaScript-Bundle. Auf der Produktseite stehen dadurch beide Galeriepfeile und die Vergrößerung zur Verfügung. Die Sonderbehandlung gilt für die vorgesehenen Checkout-Routen.
+
 - Kategorie und Suche merken sich beim Verlassen den sichtbaren Artikel und seinen Abstand zum oberen Bildschirmrand. Bei der Rückkehr bleiben nachgeladene Karten im Browser-Cache erhalten. Muss der Browser die Liste neu aufbauen, ergänzt sie nur die für den Ausschnitt benötigten Seiten. Ab Listenseite 2 löst die Verlaufsnavigation nach der Wiederherstellung einmalig einen reversiblen 1-Pixel-Scroll aus. Er dient als Schutzmaßnahme gegen das bekannte Weißbild auf iPhones. Dessen Ursache ist weiterhin offen.
 
 - Die Produktseite übergibt das geladene Hauptbild direkt an MagicZoomPlus. WebKit mit AVIF-Decoder verwendet AVIF, andernfalls das JPG oder PNG. Beim Öffnen des Zooms lässt sich das Hauptbild wiederverwenden. Bei ausgefallenem Core bleibt der zusätzliche Originalabruf aus.

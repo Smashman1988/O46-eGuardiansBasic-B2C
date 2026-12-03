@@ -2,6 +2,20 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V13 · Checkout-Routen und Produktgalerie · 3. Dezember 2026
+
+Das Theme prüfte `amazon` und `expressCheckoutReview` im gesamten Request-URI. Beim DUAL-Fernseher 2351973 führte der Treffer im Artikelnamen zu Vue und `main.min.js`. Die Pfeil- und Zoom-Handler der Produktgalerie liegen in `item.min.js`. Auch ein Suchbegriff oder eine Rücksprungadresse im Querystring konnte die Auswahl überschreiben.
+
+`PageDesign.twig` verwendet dieselbe Routenentscheidung für Vue und das Seitenbundle. Die Prüfung verwendet den normalisierten Pfad mit optionalem Shop-Sprachpräfix. Eine Inhaltskategorie benötigt zusätzlich eine Checkout-Zuordnung durch IO. Die vorgesehenen Amazon-Pfade berücksichtigen auch die frühere Integration. Ein auf einen IO-Checkout geroutetes `expressCheckoutReview` bleibt unterstützt. Die heute verwendeten Rückleitungen führen auf den von IO konfigurierten Checkout. [Routen des Amazon-Pay-Checkout-v2-Plugins](https://github.com/AlkimMedia/AmazonPay_Plenty_CV2/blob/main/src/Providers/RouteServiceProvider.php) · [Checkout-Ziel des Plugins](https://github.com/AlkimMedia/AmazonPay_Plenty_CV2/blob/main/src/Helpers/ConfigHelper.php)
+
+Regression in `tests/fixtures/checkout_routes.php` mit 30 Kombinationen aus URI und IO-Kontext, darunter beide Original-Artikelpfade, Suchbegriffe, verschachtelte Kategorien, Queryparameter, lokalisierte Checkouts und Kollisionen mit reservierten Pfaden. Für diese Twig-Änderung werden die vorhandenen JS- und CSS-Assets weiterverwendet.
+
+**B2C-Warenkorb.** Die drei Stackpositionen in `/warenkorb/` auf Zeile 734, Spalten 8818, 9410 und 10009, gehören zum eingebetteten Trackingblock von „Google Tag Manager by felixries.de“. Die Handler für `onUpdateBasketItemQuantity`, `onUpdateBasketItem` und `onRemoveBasketItem` lesen `oldState.basket.items`. Bei `performanceEventPropagation=false` veröffentlicht Ceres leere Zustandssnapshots. Alle drei Fehler traten bei lokaler Wiedergabe des archivierten Inline-Skripts vor dem Versand des jeweiligen Tracking-Ereignisses auf. Die Korrektur gehört in das externe Plugin.
+
+**B2C-Verlaufsnavigation.** Im lokalen mobilen Chrome-Test ergaben elf Rückkehrvorgänge elf native BFCache-Treffer mit identischem Dokument und sichtbarer Karte, 0 px Positionsabweichung und null Fragmentabrufen. WebKit baute das Dokument in 22 von 22 Fällen neu auf, je elf im Headless-Modus und im Fenstermodus mit aktiviertem Page Cache. Die Karte lag höchstens 1 px vom Ausgangspunkt entfernt. Ein erster Chrome-Durchlauf brach beim erneuten Zurückgehen ohne BFCache mit 1,25 px Abweichung an der 1-px-Testgrenze ab. Der abschließende Durchlauf bestand. Der native BFCache im produktiven B2C bleibt unbestätigt.
+
+**Lokale Abnahme.** Unter Twig 2.16.1 und 3.30.0 bestanden jeweils 779 Seitenfälle, darunter 30 gezielte Routenfälle. Die 16 Browserprüfungen für die Pfade von DUAL und Kappa bestanden mit dem vom Twig-Layout gewählten Bundle auf Desktop und Mobil in Chromium und WebKit. Geprüft wurden beide Pfeile, sichtbare Miniaturen, Vergrößerung und B2C-Variantenwahl mit lokalen Katalogdaten. Die Prüfung umfasst die Theme-Ausgabe der Checkout-Routen, keine Zahlung.
+
 ## V12 · Mobiler Kartenanker und Repaint bei Rückkehr · 3. Dezember 2026
 
 Lokaler Stand B2C auf `develop` ab `7db9cf8`. `cat.min.js` v6 → v7, SHA-256 `e0c936a8bb49beb2c77fd680b5c37c83eeaa283025fae59d7f9ba7fe8c4105f1`.
