@@ -2,6 +2,14 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Artikelkarten verwenden die Preview- und Middle-URLs aus der Listensuche. Bei einem Lade- oder Dekodierfehler des AVIF zeigt die Karte das JPG oder PNG derselben Bildstufe.
+
+- Das B2C-Newsletter-Popup zeigt in allen fünf Sprachen die Anmeldung mit 7 % Rabatt und einen zweiten Button zum festen B2C-WhatsApp-Kanal. Der Kanal öffnet sich in einem neuen Tab.
+
+- Produktkarten wählen Preview oder Middle anhand der eingepassten Bildfläche und der Pixeldichte. Die Produktseite verwendet auf großen Bildflächen die vorhandene Full-Quelle bereits für das Hauptbild. MagicZoomPlus nutzt sie beim Öffnen erneut aus dem Browsercache.
+
+- Artikelgalerie und Livesuche bevorzugen AVIF. Die Produktseite lädt die gewählte Quelle mit passendem Preload, die Galerievorschau und die Livesuche verwenden SecondPreview. Beim Zoomen wird nur das gewählte Großbild benötigt. Bei fehlendem AVIF zeigt der Shop das bisherige Bildformat.
+
 - ShopBuilder-Kategorien verwenden ausschließlich die reguläre Artikelsuche mit zwölf Treffern pro Seite. Eine volle Seite bietet die nächste Seite an, eine kürzere beendet die Liste. Die geschätzte Gesamtzahl kann einen überzähligen letzten Link ergeben.
 
 - Produktlisten bereiten den Herstellerlogo-Pfad einmal für alle Karten vor. Eine Tagliste mit 50 passenden Logos benötigt dadurch eine statt 50 Pfadauflösungen. Bild-URLs, Preload-Links und Ladeverhalten bleiben gleich.

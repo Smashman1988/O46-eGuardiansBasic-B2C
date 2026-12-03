@@ -2,6 +2,14 @@
 
 ## Unreleased · B2C develop
 
+- Product cards use the Preview and Middle URLs from the list result. When an AVIF fails to load or decode, the card displays the JPEG or PNG at the selected size.
+
+- The B2C newsletter popup shows the 7% discount signup and a second button for the B2C WhatsApp channel in all five languages. The channel link is set in the theme and opens in a new tab.
+
+- Product cards select Preview or Middle for their rendered size and pixel density. Large product views use the existing Full image for the main photo and reuse it when opening MagicZoomPlus.
+
+- The product gallery and live search prefer AVIF. The product page preloads its selected main image. Gallery thumbnails and live search use SecondPreview. Zoom uses the selected full-size image, with the original format available if an AVIF is missing.
+
 - ShopBuilder categories use only the regular item search with twelve results per page. A full page links to the next page, and a shorter page ends the list. The estimated total may produce one extra final link.
 
 - Product lists resolve the manufacturer logo base once for all cards. A tag list with 50 matching logos now needs one path lookup instead of 50. Image URLs, preload links and loading behaviour are preserved.

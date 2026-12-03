@@ -12605,7 +12605,7 @@ body:has(.top-menu > .eg-ddown.isOpen) .o46-newsletter {
 
 .o46-newsletter .o46-newsletter-link {
     display: inline-flex;
-    width: 100%;
+    flex: 1 1 7.75rem;
     align-items: center;
     justify-content: center;
     min-width: 0;
@@ -12629,6 +12629,16 @@ body:has(.top-menu > .eg-ddown.isOpen) .o46-newsletter {
     background: #466a00;
     color: #fff;
     text-decoration: none;
+}
+
+.o46-newsletter .o46-newsletter-whatsapp {
+    background: #fff;
+    color: #547d00;
+}
+
+.o46-newsletter .o46-newsletter-whatsapp:hover {
+    background: #f0f6e8;
+    color: #355900;
 }
 
 .o46-newsletter .o46-newsletter-close {

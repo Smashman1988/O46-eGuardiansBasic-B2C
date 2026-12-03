@@ -29,13 +29,13 @@ $twig->addFunction(new Twig\TwigFunction('plugin_path', fn($name) => '/plugin/'.
 require_once $root.'/src/Helper/SeoPage.php';
 $twig->addFunction(new Twig\TwigFunction('createSeoPage', fn($template) => new GuardiansBasic\Helper\SeoPage([], $template)));
 $twig->addFunction(new Twig\TwigFunction('getStorefrontLanguageRoutes', fn() => []));
-$settings=[];
+$fixtureConfig=[];
 foreach ([1,2] as $i) {
-    foreach (['ImageDesktop','ImageMobile'] as $size) $settings['GuardiansBasic.homeSlider'.$size.'_'.$i]='/image/slide-'.$i.'.svg';
-    $settings['GuardiansBasic.homeSliderLink_'.$i]='/category-'.$i.'/';
-    $settings['GuardiansBasic.homeSliderLinkTxt_'.$i]='Kategorie '.$i;
+    foreach (['ImageDesktop','ImageMobile'] as $size) $fixtureConfig['GuardiansBasic.homeSlider'.$size.'_'.$i]='/image/slide-'.$i.'.svg';
+    $fixtureConfig['GuardiansBasic.homeSliderLink_'.$i]='/category-'.$i.'/';
+    $fixtureConfig['GuardiansBasic.homeSliderLinkTxt_'.$i]='Kategorie '.$i;
 }
-$twig->addFunction(new Twig\TwigFunction('config', fn($key) => $settings[$key] ?? ''));
+$twig->addFunction(new Twig\TwigFunction('config', function ($key) use ($fixtureConfig) { return $fixtureConfig[$key] ?? ''; }));
 $twig->addFunction(new Twig\TwigFunction('queryString',fn($params) => ($query=http_build_query($params)) !== '' ? '?'.$query : ''));
 $twig->addFilter(new Twig\TwigFilter('itemName', fn($item) => 'Laufschuh'));
 $twig->addFilter(new Twig\TwigFilter('int', 'intval'));
@@ -136,6 +136,15 @@ foreach (['de','en','fr','it','es'] as $lang) {
         'newsletter'=>$newsletter->render($context+['wkbkasse'=>[5482,5484],'currentRequestUri'=>'/']),
         'controls'=>$twig->createTemplate(fragment($category,'<div class="row d-lg-none">','{% include'))->render($context)
     ];
+    $dom = new DOMDocument();
+    $dom->loadHTML('<?xml encoding="UTF-8">'.$result['languages'][$lang]['newsletter'], LIBXML_NOERROR | LIBXML_NOWARNING);
+    $links = $dom->getElementsByTagName('a');
+    foreach (['h2'=>'newsletterPopupChannelTitle','p'=>'newsletterPopupChannelText'] as $tag => $label) {
+        if ($dom->getElementsByTagName($tag)->item(0)->textContent !== $labels[$label]) throw new RuntimeException($lang.' '.$label);
+    }
+    if ($links->length !== 2 || $links->item(1)->getAttribute('href') !== 'https://www.whatsapp.com/channel/0029VbF2CBY5PO117QNhAy2E' ||
+        $links->item(0)->textContent !== $labels['newsletterPopupChannelSubscribe'] ||
+        $links->item(1)->textContent !== $labels['newsletterPopupChannelFollow']) throw new RuntimeException($lang.' newsletter links');
 }
 $excluded = [
     ['isBasketPage'=>true], ['currentTemplate'=>'tpl.confirmation'], ['isShopBuilder'=>true],

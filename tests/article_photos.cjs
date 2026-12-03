@@ -1,0 +1,255 @@
+// Focused, offline regression for the shipped image selector and native livesearch fallback.
+// The real PDP/zoom transfer measurements use the separately recorded before/after photo samples.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const http = require('node:http');
+const { chromium } = require(process.env.O46_PLAYWRIGHT_MODULE || 'playwright');
+const avif = Buffer.from('AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAHIAAAAMwACAAAAAQAAAa4AAAAaAAAAQmlpbmYAAAAAAAIAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAABppbmZlAgAAAAACAABhdjAxQWxwaGEAAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAADDaXBycAAAAJ1pcGNvAAAAFGlzcGUAAAAAAAAACAAAAAYAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAAA5waXhpAAAAAAEIAAAADGF2MUOBABwAAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAeaXBtYQAAAAAAAAACAAEEAQKDBAACBAEFhgcAAABVbWRhdBIACgUYCL1hUDIPE4AMMUBiCm7dw7U3khvgEgAKCBgIvWiAhoNCMiUUR4eGZQGGGH5VQAAISFoGPDdizET7/78D3/7E8CeHG1vbGk2g', 'base64');
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAIUlEQVR4nGP8//8/Q7Rm81IGHIAxSqMJpyQIMOGTpJMCAJtsBl05oUC0AAAAAElFTkSuQmCC', 'base64');
+const assets = path.resolve(__dirname, '../resources/js');
+
+async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle') {
+    const views = path.join(assets, '../views');
+    const template = fs.readFileSync(path.join(views, 'Item/SingleItem.twig'), 'utf8');
+    const layout = fs.readFileSync(path.join(views, 'PageDesign/PageDesign.twig'), 'utf8');
+    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const preload = template.match(/<link as="image" data-eg-photo-preload[^>]+>/)[0];
+    const reads = [];
+    const server = http.createServer((request, response) => {
+        const base = 'http://' + request.headers.host;
+        const original = base + '/middle.png';
+        if (request.url === '/') {
+            const head = preload.replace('{{ mainImg.urlMiddle }}', original)
+                .replace(/{{ mainImg.url matches articlePhotoPattern [^}]*}}/, base + '/full.png');
+            const mount = template.match(/<template data-eg-pdp-template[\s\S]*?<\/script>/)[0]
+                .replace(/{{[^}]*}}/g, '');
+            response.writeHead(200, {'Content-Type': 'text/html'});
+            return response.end('<!doctype html><head>' + head + script + '</head><body>' +
+                '<div class="eg-gallery-frame" style="width:' + width + 'px;height:' + width + 'px">' + mount + '</div>');
+        }
+        if (!/^\/(?:middle|full)\.png(?:\.avif)?$/.test(request.url)) {
+            response.writeHead(204);
+            return response.end();
+        }
+        reads.push(request.url);
+        const useModern = request.url.endsWith('.avif');
+        response.writeHead(mode === 'missing' && useModern ? 404 : 200, {
+            'Content-Type': useModern ? 'image/avif' : 'image/png',
+            'Cache-Control': 'public,max-age=3600'
+        });
+        if (useModern && mode === 'corrupt') return response.end('invalid AVIF');
+        if (useModern && mode === 'missing') return response.end();
+        response.end(useModern ? avif : png);
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage({deviceScaleFactor: dpr});
+    try {
+        if (mode === 'disabled') {
+            const session = await page.context().newCDPSession(page);
+            await session.send('Emulation.setDisabledImageTypes', {imageTypes: ['avif']});
+        }
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => {
+            const img = document.querySelector('img');
+            return img.naturalWidth === 8 && document.querySelector('link[rel=preload]')?.href === img.currentSrc;
+        }, null, {timeout: 5000});
+        const chosen = '/' + tier + '.png';
+        const expected = mode === 'supported' ? [chosen + '.avif'] :
+            mode === 'disabled' ? [chosen] : [chosen + '.avif', chosen];
+        assert.deepEqual(reads, expected, mode);
+    } finally {
+        await page.close();
+        await new Promise(resolve => server.close(resolve));
+    }
+}
+
+async function checkCardSlots(browser) {
+    const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
+    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const page = await browser.newPage({viewport: {width: 2560, height: 900}, deviceScaleFactor: 1});
+    try {
+        const reads = [];
+        await page.route('https://photo.test/**', route => {
+            const url = new URL(route.request().url());
+            reads.push(url.pathname);
+            return route.fulfill({contentType: 'image/avif', body: avif});
+        });
+        await page.setContent(script + '<div style="width:160px"><picture data-eg-card-photo style="display:block">' +
+            '<source type="image/avif" data-srcset="https://photo.test/preview.avif 300w, https://photo.test/middle.avif 560w">' +
+            '<img style="display:block;width:100%;height:230px;object-fit:contain" ' +
+            'data-srcset="https://photo.test/preview.png 300w, https://photo.test/middle.png 560w" data-src="https://photo.test/preview.png"></picture></div>');
+        await page.evaluate(() => window.o46ActivateCard(document.querySelector('picture')));
+        await page.waitForFunction(() => document.querySelector('img')?.currentSrc.endsWith('/preview.avif'));
+        await page.evaluate(() => { document.querySelector('div').style.width = '410px'; });
+        await page.waitForFunction(() => document.querySelector('img')?.currentSrc.endsWith('/middle.avif') && document.querySelector('img').complete);
+        assert.deepEqual(reads, ['/preview.avif', '/middle.avif']);
+    } finally { await page.close(); }
+}
+
+// O46_TWIG_AUTOLOAD points to the same Twig 2/3 autoloader as card_image_loading.php.
+async function checkProjectedCards(browser) {
+    const root = path.join(__dirname, '..');
+    const autoload = process.env.O46_TWIG_AUTOLOAD || path.join(root, 'vendor/autoload.php');
+    const fixture = require('node:child_process').execFileSync(process.env.O46_PHP || 'php',
+        ['tests/card_image_loading.php', autoload, '--responsive-photos'], {cwd: root, encoding: 'utf8'});
+    const markup = JSON.parse(fixture);
+    const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
+    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const core = fs.readFileSync(path.join(assets, 'core.min.js'), 'utf8');
+    const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJsAaGP/2Q==', 'base64');
+    let checked = 0;
+    async function check(entry, product, width, dpr, mode, tier) {
+        const description = [entry, product, width, dpr, mode, tier].join(' / ');
+        const page = await browser.newPage({viewport: {width, height: 900}, deviceScaleFactor: dpr, javaScriptEnabled: mode !== 'noscript'});
+        const reads = [];
+        const previewImage = {kappa:'Kappa-Sport-Slip-5er-Mix-Deal.jpg', alias:'Kappa-Sport-Slip-5er-Mix-Deal.jpg',
+            png:'LA-GEAR-Damen-Hose-Beige-Mahagoni-Rosa.png', previous:'-B--SOLAR-GARTENKERZE-Modell-1-Pink.jpg'}[product];
+        const expected = '/' + tier + '/' + (product === 'alias' && tier === 'middle' ? 'projected-' : '') + previewImage;
+        try {
+            if (mode === 'disabled') {
+                const session = await page.context().newCDPSession(page);
+                await session.send('Emulation.setDisabledImageTypes', {imageTypes:['avif']});
+            }
+            const lazy = ['home','infinite','recommendation'].includes(entry);
+            // The v427 raw picture lacked the responsive marker. Keep it as a regression for the delegated error handler.
+            const archived = 'https://cdn02.plentyone.com/gesikq7l45vs/item/images/2352009/preview/' + previewImage;
+            const html = entry === 'v427' ? '<div class="cat-item"><a class="product-list"><picture><source type="image/avif" srcset="' +
+                archived + '.avif"><img decoding="async" src="' + archived + '" width="225px" height="300px"></picture></a></div>' : markup[product][entry];
+            await page.route('**/*', route => {
+                const url = new URL(route.request().url());
+                if (url.hostname === 'fixture.test' && url.pathname === '/') {
+                    // The single slot uses the measured B2B grid geometry; other site elements are unnecessary.
+                    const css = 'body{margin:0}.slot{width:calc(100vw / 6 - 21px)}@media(max-width:767px){.slot{width:calc(50vw - 10px)}}' +
+                        '.slot picture,.slot img{display:block;width:100%}.slot img{height:calc(100vw / 6 - 61px);object-fit:contain}' +
+                        '@media(max-width:767px){.slot img{height:205px}}';
+                    return route.fulfill({contentType:'text/html', body:'<!doctype html><style>'+css+'</style>'+script+
+                        '<body><div style="height:'+(lazy ? '2000px' : '0')+'"></div><div class="slot">'+
+                        (entry === 'infinite' ? '' : html)+'</div></body>'});
+                }
+                reads.push([route.request().method(), url.pathname]);
+                if (!url.pathname.includes('/item/images/')) return route.abort();
+                const modern = url.pathname.endsWith('.avif');
+                const status = mode === 'both-missing' ? 404 : modern && ['404','500'].includes(mode) ? Number(mode) : 200;
+                let body = modern ? avif : url.pathname.endsWith('.png') ? png : jpeg;
+                if (status !== 200 || modern && mode === 'corrupt') body = Buffer.from('not an image');
+                if (modern && mode === 'decode') body = avif.subarray(0, 40);
+                return route.fulfill({status, contentType: modern ? 'image/avif' : url.pathname.endsWith('.png') ? 'image/png' : 'image/jpeg',
+                    headers:{'Cache-Control':'no-store'}, body});
+            });
+            await page.goto('https://fixture.test/');
+            if (entry === 'infinite') await page.locator('.slot').evaluate((e, source) => e.insertAdjacentHTML('beforeend', source), html);
+            if (mode !== 'noscript') {
+                await page.addScriptTag({content: core});
+                await page.evaluate(() => { window.O46Core.lazyImages.call(window); window.lozad().observe(); });
+            }
+            if (lazy) {
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                assert.deepEqual(reads, [], description + ' before intersection');
+                await page.locator('.slot').scrollIntoViewIfNeeded();
+            }
+            const visible = mode === 'noscript' ? '.slot noscript img' : '.slot img';
+            await page.waitForFunction(({visible,mode}) => {
+                const img = document.querySelector(visible);
+                return img && img.complete && (mode === 'both-missing'
+                    ? img.currentSrc && !img.currentSrc.endsWith('.avif') && !img.naturalWidth : img.naturalWidth > 0);
+            }, {visible,mode}, {timeout: 4000});
+            if (mode === 'both-missing') {
+                // Re-observing the failed card must not restart either transfer.
+                await page.evaluate(() => { window.lozad().observe(); });
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            }
+            const current = await page.locator(visible).evaluate(img => img.currentSrc);
+            const suffix = mode === 'supported' ? expected + '.avif' : expected;
+            assert.ok(new URL(current).pathname.endsWith(suffix), description + ' ' + current);
+            const expectedReads = ['supported','disabled','noscript'].includes(mode) ? [suffix] : [expected + '.avif', expected];
+            assert.deepEqual(reads.map(([method,p]) => [method, p.split('/').slice(-2).join('/')]),
+                expectedReads.map(p => ['GET',p.slice(1)]), description);
+            checked++;
+        } catch (error) {
+            throw new Error(description + ': ' + error.message + ' requests=' + JSON.stringify(reads));
+        } finally { await page.close(); }
+    }
+    for (const entry of Object.keys(markup.kappa)) {
+        for (const [width,dpr,tier] of [[390,1,'preview'],[390,3,'middle'],[1440,1,'preview'],[1920,1,'preview'],
+            [1920,2,'middle'],[2560,1,'middle'],[3840,1,'middle']]) {
+            await check(entry, 'kappa', width, dpr, 'supported', tier);
+        }
+    }
+    for (const entry of ['category','infinite']) {
+        for (const [width,tier] of [[1440,'preview'],[3840,'middle']]) {
+            for (const product of ['kappa','png']) {
+                for (const mode of ['disabled','404','500','corrupt','decode']) await check(entry, product, width, 1, mode, tier);
+            }
+        }
+    }
+    await check('search','alias',2560,1,'supported','middle');
+    await check('home','previous',3840,1,'supported','middle');
+    await check('v427','kappa',1440,1,'404','preview');
+    await check('category','kappa',3840,1,'both-missing','middle');
+    await check('infinite','png',1440,1,'both-missing','preview');
+    await check('category','png',3840,1,'noscript','middle');
+    return checked;
+}
+
+
+(async () => {
+    const browser = await chromium.launch({executablePath: process.env.O46_BROWSER_EXECUTABLE});
+    try {
+        for (const host of ['cdn02.outlet46.de', 'cdn02.plentyone.com/gesikq7l45vs']) {
+            for (const missing of [false, true]) {
+                const page = await browser.newPage();
+                const original = 'https://' + host + '/item/images/123/preview/Artikel.png';
+                const modern = original.replace('/preview/', '/secondPreview/') + '.avif';
+                const reads = [];
+                await page.route('**/*', route => {
+                    const url = route.request().url();
+                    assert.equal(route.request().method(), 'GET');
+                    if (![modern, original].includes(url)) return route.abort();
+                    reads.push(url);
+                    const useAvif = url === modern;
+                    return route.fulfill({
+                        status: missing && useAvif ? 404 : 200,
+                        contentType: useAvif ? 'image/avif' : 'image/png',
+                        body: missing && useAvif ? Buffer.alloc(0) : useAvif ? avif : png
+                    });
+                });
+                await page.setContent('<div data-eg-search><form class="search-wrap"><input data-eg-livesearch></form></div>');
+                await page.addScriptTag({path: path.join(assets, 'jquery-3.7.1.min.js')});
+                await page.addScriptTag({path: path.join(assets, 'core.min.js')});
+                const passthrough = await page.evaluate(original => {
+                    window.activeLang = 'de';
+                    window.messageServiceTranslations = {};
+                    window.lookups = 0;
+                    window.eGuardians = {
+                        events: {}, helper: {autoCompleteReg: (_input, label) => label},
+                        apiservice: {get: (_url, _params, done) => {
+                            window.lookups++;
+                            done({data: {suggestion: [], item: [{label: 'Artikel', url: '/artikel', image: original}]}}, 200);
+                        }}
+                    };
+                    O46Core.initLiveSearch(document.querySelector('input'));
+                    return [original + '?token=123', original.replace('cdn02.', 'extern.'), '/icons/heart.svg']
+                        .every(url => O46Core.articlePhoto.preferred(url) === url);
+                }, original);
+                assert.ok(passthrough);
+                await page.locator('input').fill('artikel');
+                await page.waitForFunction(() => document.querySelector('.row-search-wrap img')?.naturalWidth === 8);
+                assert.equal(await page.locator('.row-search-wrap img').evaluate(img => img.currentSrc), missing ? original : modern);
+                assert.equal(await page.evaluate(() => window.lookups), 1);
+                assert.deepEqual(reads, missing ? [modern, original] : [modern]);
+                await page.close();
+            }
+        }
+        for (const mode of ['supported', 'disabled', 'missing', 'corrupt']) await checkPreload(browser, mode);
+        await checkPreload(browser, 'supported', 715, 1, 'full');
+        await checkPreload(browser, 'supported', 545, 1, 'middle');
+        await checkPreload(browser, 'supported', 545, 2, 'full');
+        await checkPreload(browser, 'supported', 370, 3, 'middle');
+        await checkPreload(browser, 'missing', 1012, 1, 'full');
+        await checkCardSlots(browser);
+        const projected = await checkProjectedCards(browser);
+        console.log(projected + ' projected storefront card cases PASS');
+        console.log('14 article-image cases PASS (4 livesearch, 9 PDP and 1 container resize on a wide viewport)');
+    } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

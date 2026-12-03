@@ -134,8 +134,27 @@ O46Core.initLiveSearch = O46Core.initLiveSearch || function(_this){
             if (!label) return;
 
             const $link = $('<a>').attr({ href: item.url, title: label });
-            const $image = $('<img>').attr({ src: item.image || '', alt: '' });
-            $link.append($('<span>').append($image), eGuardians.helper.autoCompleteReg($input, label, highlighting));
+            const $photo = $('<span>');
+            const original = typeof item.image === 'string' ? item.image : '';
+            const modern = O46Core.articlePhoto.avif(O46Core.articlePhoto.atSize(original, 'secondPreview'));
+            const img = document.createElement('img');
+            img.alt = '';
+            if (modern) {
+                const picture = document.createElement('picture');
+                const source = document.createElement('source');
+                source.type = 'image/avif';
+                source.srcset = modern;
+                picture.append(source, img);
+                img.addEventListener('error', () => {
+                    O46Core.articlePhoto.searchImageFailed(modern);
+                    source.remove();
+                }, {once: true});
+                $photo.append(picture);
+            } else {
+                $photo.append(img);
+            }
+            if (original) img.src = original;
+            $link.append($photo, eGuardians.helper.autoCompleteReg($input, label, highlighting));
             $ulItem.append($('<li>').attr({
                 id: listId + '-' + $ulItem[0].childElementCount,
                 role: 'option', 'aria-selected': 'false'

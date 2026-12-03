@@ -238,7 +238,10 @@ O46Core.apiservice.call(window);
                     var imgUrlNewBig = $(this).find("img").attr('src').replace('/preview/','/full/')
                     //$('.single-prev-images img[src="'+imgUrlNew+'"]');
                     if($('.single-prev-images img[src="'+imgUrlNewPrev+'"]').length>0){
-                        MagicZoom.update('ItemImgZoom', imgUrlNewBig, imgUrlNewMiddle);
+                        var gallery = document.getElementById('ItemImgZoom');
+                        var photo = O46Core.articlePhoto;
+                        MagicZoom.update('ItemImgZoom', photo.preferred(imgUrlNewBig),
+                            photo.preferred(photo.displaySource(gallery, imgUrlNewMiddle, imgUrlNewBig)));
                     }
                 }
                 $(this).closest('.attribute-box').removeClass('errorVariationSelect');
@@ -513,6 +516,7 @@ $(document).on('click', '.eg-gallery-expand, .zoomnavleft, .zoomnavright', funct
                 });
                 galleryFocusBound = true;
             }
+            if (O46Core.galleryDialog.open(anchor, zoom)) return;
             var figure = anchor.querySelector('.mz-figure');
             if (figure && figure.classList.contains('mz-ready')) {
                 zoom.expand(anchor);

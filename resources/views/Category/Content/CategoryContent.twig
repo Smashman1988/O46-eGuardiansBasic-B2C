@@ -24,7 +24,6 @@
     
     {% set cardVendorLogoBase = cardVendorLogoBase ?? (itemList is not empty ? (plugin_path('GuardiansBasic') ~ '/images/vendors/') : null) -%}
     {% for item in itemList[:2] %}
-        <link rel="preload" href="{{ item.data.images.all[0].urlPreview }}.avif" as="image">
         {% set vendorlogo = item.data.item.manufacturer.logo | replace({'https://cdn02.outlet46.de/frontend/vendor/': cardVendorLogoBase}) %}
         {% if vendorlogo is not empty %}
             <link rel="preload" href="{{ vendorlogo }}" as="image">

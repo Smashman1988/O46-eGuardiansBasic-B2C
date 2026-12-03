@@ -9,10 +9,11 @@
         <path d="m4 7 8 6 8-6"/>
     </svg>
     <div>
-        <h2 id="o46-newsletter-title">{{ trans('GuardiansBasic::Template.newsletterPopupTitle') }}</h2>
-        <p>{{ trans('GuardiansBasic::Template.newsletterPopupText') }}</p>
+        <h2 id="o46-newsletter-title">{{ trans('GuardiansBasic::Template.newsletterPopupChannelTitle') }}</h2>
+        <p>{{ trans('GuardiansBasic::Template.newsletterPopupChannelText') }}</p>
         <div class="o46-newsletter-actions">
-            <a class="o46-newsletter-link" href="{{ newsletterUrl }}">{{ trans('GuardiansBasic::Template.newsletterPopupLink') }}</a>
+            <a class="o46-newsletter-link" href="{{ newsletterUrl }}">{{ trans('GuardiansBasic::Template.newsletterPopupChannelSubscribe') }}</a>
+            <a class="o46-newsletter-link o46-newsletter-whatsapp" href="https://www.whatsapp.com/channel/0029VbF2CBY5PO117QNhAy2E" target="_blank" rel="noopener noreferrer">{{ trans('GuardiansBasic::Template.newsletterPopupChannelFollow') }}</a>
         </div>
     </div>
 </aside>

@@ -133,6 +133,39 @@ test('Sprachdialog schließen, fehlende Übersetzung, fremder Host und ausgewäh
     await expect(page).toHaveURL(preview+'/it/42_102?currency=CHF');
     await expect(page.locator('html')).toHaveAttribute('lang','it');
 });
+test('Newsletter mit festem B2C-Kanal in fünf Sprachen', async ({page, context, store}) => {
+    const channelUrl = 'https://www.whatsapp.com/channel/0029VbF2CBY5PO117QNhAy2E';
+    await context.route(channelUrl, route => route.fulfill({ contentType: 'text/html', body: '<title>WhatsApp</title>' }));
+    const popup = page.locator('#o46-newsletter');
+    for (const [index, lang] of languages.entries()) {
+        await store.open(routes.home[index]);
+        await page.evaluate(() => window.scrollTo(0, 2000));
+        await expect(popup).toBeVisible();
+        const links = popup.getByRole('link');
+        await expect(links).toHaveCount(2);
+        await expect(links.first()).toHaveAttribute('href', routes.content[index]);
+        await expect(links.first()).toContainText(/7\s*%/);
+        await expect(links.last()).toHaveAttribute('href', channelUrl);
+        await expect(links.last()).toHaveAttribute('target', '_blank');
+        await expect(links.last()).toHaveAttribute('rel', 'noopener noreferrer');
+        await expect(links.last()).toHaveCSS('color', 'rgb(84, 125, 0)');
+        await expect(links.last()).toHaveCSS('border-top-color', 'rgb(84, 125, 0)');
+        await expect(links.last()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+        for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        if (lang === 'de') {
+            await expect(popup.getByRole('heading')).toHaveText('Keine Outlet-Deals verpassen!');
+            await expect(popup.locator('p')).toHaveText('Sichere dir 7 % Rabatt mit unserem Newsletter und entdecke exklusive Angebote über unseren WhatsApp-Kanal.');
+            await expect(links.first()).toHaveText('Newsletter abonnieren – 7 % sichern');
+            await expect(links.last()).toHaveText('WhatsApp-Kanal folgen');
+            const [tab] = await Promise.all([page.waitForEvent('popup'), links.last().click()]);
+            await expect(tab).toHaveURL(channelUrl);
+            expect(await tab.evaluate(() => window.opener === null)).toBe(true);
+            await tab.close();
+            await expect(page).toHaveURL(preview + routes.home[index]);
+        }
+    }
+});
+
 test('Newsletter in fünf Sprachen, Scrollschwelle, Consent, Überlagerung und erneuter Besuch', async({page,context,store},info)=>{
     const popup=page.locator('#o46-newsletter');
     for(const [index,lang] of languages.entries()){
@@ -143,14 +176,18 @@ test('Newsletter in fünf Sprachen, Scrollschwelle, Consent, Überlagerung und e
         await expect(popup).toBeHidden();
         await page.evaluate(()=>{window.ConsentManager.hasResponse=()=>true;document.dispatchEvent(new Event('consent-change'));});
         await expect(popup).toBeVisible();
-        await expect(popup.getByRole('heading')).toContainText(/7\s*%/);
-        await expect(popup.getByRole('link')).toHaveCount(1);
-        await expect(popup.getByRole('link')).toHaveAttribute('href',routes.content[index]);
-        const boxes=await popup.evaluate(el=>{
-            const rect=el.getBoundingClientRect(),actions=el.querySelector('.o46-newsletter-actions').getBoundingClientRect(),link=el.querySelector('a').getBoundingClientRect();
-            return {visible:rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight, full:Math.abs(actions.width-link.width)<1};
+        const links = popup.getByRole('link');
+        await expect(links).toHaveCount(2);
+        await expect(links.first()).toHaveAttribute('href',routes.content[index]);
+        const inside = await popup.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight
+                && [...el.querySelectorAll('a')].every(link => {
+                    const rect = link.getBoundingClientRect();
+                    return rect.left >= box.left && rect.right <= box.right && rect.top >= box.top && rect.bottom <= box.bottom;
+                });
         });
-        expect(boxes).toEqual({visible:true,full:true});
+        expect(inside).toBe(true);
         if(lang==='de'){
             await page.screenshot({path:info.outputPath('newsletter.png'),animations:'disabled'});
             for(const overlay of ['menu-open','search-open','filter-open','basket-preview-open']){
@@ -159,7 +196,7 @@ test('Newsletter in fünf Sprachen, Scrollschwelle, Consent, Überlagerung und e
                 await page.evaluate(c=>document.documentElement.classList.remove(c),overlay);
             }
         }
-        await popup.getByRole('link').click();
+        await links.first().click();
         await expect(page).toHaveURL(preview+routes.content[index]);
         await expect(page.locator('html')).toHaveAttribute('lang',lang);
     }

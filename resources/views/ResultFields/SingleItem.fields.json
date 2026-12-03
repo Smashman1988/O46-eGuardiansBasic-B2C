@@ -39,6 +39,8 @@
 	"texts.shortDescription",
    	"images.all.url",
     	"images.all.urlMiddle",
+    "images.all.width",
+    "images.all.height",
 	"images.all.urlPreview",
     	"images.all.urlSecondPreview",
     	"images.all.position",

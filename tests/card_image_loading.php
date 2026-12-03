@@ -37,6 +37,8 @@ class ImageCardServices {
 }
 function imageEnvironment($baseline, $fixture) {
     $names=['Category.Item.CategoryItem','Category.Item.CategoryItemContent','Category.Item.Partials.CategoryListItem','Category.Item.Partials.CategoryListItem2','Category.Item.Partials.CategoryGridOnly','Category.Item.Partials.CategoryAttributes','Category.Item.Partials.AllItemsLink','Category.Macros.render-rating'];
+    $names = array_merge($names, ['Category.Item.Partials.ResponsiveCardPhoto', 'Category.Item.Partials.TagListCards',
+        'Category.Item.Partials.LiveShoppingGrid', 'Item.Partials.CrossSelling']);
     $templates=['layout'=>'{% block PageBody %}{% endblock %}','meta'=>''];
     foreach($names as $name){$relative=str_replace('.','/',$name).'.twig';$file=$baseline.'/'.$relative;if(!is_file($file))$file=__DIR__.'/../resources/views/'.$relative;$templates['GuardiansBasic::'.$name]=file_get_contents($file);}
     foreach(['Category.Item.Partials.Pagination','Category.Item.Partials.FacetFilter2','Category.Item.Partials.FacetFilter3'] as $name)$templates['GuardiansBasic::'.$name]='';
@@ -58,6 +60,10 @@ function imageContractWithoutResponsiveSources($html) {
     // intended opening tags before parsing, so removing a source cannot also
     // remove its following image or fallback from the invariant comparison.
     return cardMarkupContract(withoutCardResponsiveSources($html));
+}
+if (($argv[2] ?? '') === '--responsive-photos') {
+    require __DIR__.'/fixtures/ResponsiveCardCases.php';
+    return;
 }
 $rows=[]; $views=__DIR__.'/../resources/views';
 foreach (['de','en','fr','it','es'] as $lang) {

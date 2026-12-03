@@ -2,6 +2,40 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V08 · Produktkarten und AVIF-Fehler · 2. Dezember 2026
+
+### Befund aus Pluginset 427
+
+Die öffentliche Liste und die private Suche lieferten für alle zwölf geprüften Karten das Preview-Markup der gemeinsamen Teilvorlage `CategoryListItem.twig`. Bei der Kappa-Karte 2352009 fehlten Middle-Kandidat, `sizes` und `data-eg-card-photo`. Der bisherige Fehlerhandler verlangte genau dieses Attribut. Der Browser blieb beim defekten AVIF, obwohl das Original im IMG-Element stand.
+
+Die Listenprojektion enthielt `images.all.urlPreview`, Pfad, Position und Abmessungen. Ein archiviertes natives Listenergebnis (2351456) bestätigt diese Datenform ohne `urlMiddle`. Die frühere Twig-Weiche schaltete die responsive Teilvorlage nur für einen exakt passenden absoluten CDN-URL-Text frei. Der alte Code konnte bei passender URL Middle aus Preview ableiten. Die im Kappa-HTML bereits ausgegebene HTTPS-URL passt lokal auf den alten Ausdruck. Der damalige Twig-Eingangswert und der serverseitig kompilierte Stand sind nicht archiviert. Das fehlende Feld allein erklärt den produktiven Zweig daher nicht.
+
+### Übertragung
+
+- `resources/views/ResultFields/ListItem.fields.json` ergänzt ausschließlich `images.all.urlMiddle` im bestehenden Listenergebnis.
+- `resources/views/Category/Item/Partials/CategoryListItem.twig` und `resources/views/Item/Partials/CrossSelling.twig` erkennen Artikelbilder an der gelieferten Bildstufe, dem Plenty-Speicherpfad oder dem Artikelbildpfad. `ResponsiveCardPhoto.twig` bevorzugt die gelieferte Middle-URL. Fehlt sie in älteren Ergebnissen, kann die Teilvorlage die benachbarte Stufe bei einem erkennbaren Plenty-Bildpfad ableiten. Signierte URLs werden nicht umgeschrieben.
+- `resources/views/Category/Item/CategoryItem.twig` und `resources/views/Category/Content/CategoryContent.twig` überlassen die Auswahl des Kartenbilds dem Browser. Ein vorgezogener Preview-Abruf würde diese Auswahl umgehen.
+- `resources/views/PageDesign/PageDesign.twig` behandelt Bildfehler auch im aufgezeichneten Preview-Markup. Das Entfernen der AVIF-Quelle erhält die Größenwahl des Originalbilds. Ohne JavaScript verwendet die Karte direkt die responsiven Originale.
+- `tests/article_photos.cjs`, `tests/card_image_loading.php` und `tests/fixtures/ResponsiveCardCases.php` gehören zusammen. Der Test verwendet PHP mit Twig sowie Playwright/Chrome. Über `O46_PHP` und `O46_TWIG_AUTOLOAD` können der lokale PHP-Interpreter und der Twig-Autoloader angegeben werden.
+
+### Lokale Abnahme
+
+88 gezielte Kartenfälle und 14 bestehende Bildfälle pro Theme. Die Kartenfälle rendern Kategorie, Suche, Startseitenkarten, LiveShopping, Empfehlungen und Infinite-Scroll-Fragment mit den Theme-Templates. Sie prüfen fünf Fensterbreiten und DPR 1, 2 und 3, die unveränderte explizite Middle-URL sowie ältere Daten ohne diese Stufe. Bei regulärer Auslieferung ergab sich genau ein GET pro Karte. Fehlversuche umfassten HTTP 404/500, unlesbare Daten und einen abgeschnittenen AVIF-Container. Bei einem ebenfalls defekten Original endete der Ablauf nach zwei Versuchen. Die Prüfläufe kamen ohne weitere REST- oder Suchanfrage aus.
+
+## V07 · Responsive Produktbilder · 2. Dezember 2026
+
+Auf beiden develop-Arbeitsständen wird die eingepasste Bildbreite der Artikelkarte gemessen. Der Browser wählt Preview oder Middle anhand der Pixeldichte. Weiter unten liegende Karten behalten den vorhandenen Lazy-Observer. Die ersten Karten werden beim Layout aktiviert. Ein fester Preview-Preload entfällt für diese Bilder. Ohne JavaScript stehen native Bildquellen zur Verfügung.
+
+Die PDP verwendet Middle auf Flächen unter 480 CSS-px Breite. Darüber entscheidet die benötigte Langkante aus Fläche, Motivproportion und DPR. Bis 616 benötigte Bildpixel bleibt es bei Middle, danach kann das vorhandene Full die Hauptquelle übernehmen. Ursprungsbilder bis 560 px bleiben bei Middle. Preload, Galerie und Varianten verwenden dieselbe Auswahl. Der Zoomdialog behält SecondPreview als Miniaturquelle. Die vier PlentyONE-Stufen werden weiterverwendet.
+
+## V06 · Artikelgalerie und Livesuche · 2. Dezember 2026
+
+Lokal in beiden Develop-Arbeitsständen umgesetzt, ausgehend von B2C `685c008` und B2B `c2e3029`. Die Bildstufen bleiben bei 300, 200 und 560 px sowie 1800 × 1600 px für Full. PDP und Preload verwenden Middle, beide Vorschaureihen und die Livesuche SecondPreview. MagicZoomPlus lädt Full bei Interaktion. Der geschlossene und der geöffnete Zustand verwenden dieselbe native Instanz. Beim Schließen übernimmt die PDP das im Dialog gewählte Foto.
+
+Die Bildlogik erkennt die beiden geprüften CDN-Pfade. Bei einem fehlenden Derivat können noch ungeprüfte Fotos derselben Galeriestufe auf ihr Original wechseln. Bereits erfolgreich dekodierte AVIFs bleiben verwendbar. Die Livesuche behält die genaue ursprüngliche Antwort-URL als Fallback. PDP und Quickview nutzen die native Formatauswahl des Browsers mit einem lokalen Datenbild. Der Preload folgt auch bei einem Lade- oder Dekodierfehler des Hauptbilds dem gewählten Original. Für die Formatwahl entstehen keine zusätzlichen HTTP-Prüfabrufe, REST-, Such- oder Datenbankabfragen.
+
+B2B verwendet den vorhandenen Matrix-Cache für den Farbzoom. In der Quickview fordert die verborgene Vorschauleiste beim Farbwechsel keine eigenen Bilder an. Die Suche, die Core- und Artikel-Bundles, die PDP-Twig-Ausgabe und der kritische Galeriestil gehören in beiden Themes zusammen. B2B enthält zusätzlich das Matrix-Bundle. Karten, Merkliste und Warenkorb behalten ihre Bildlogik.
+
 ## V05 · Kategoriepaginierung aus der regulären Artikelliste
 
 Verbindliche Performance-Entscheidung vom 1. Dezember 2026 für B2C `develop`. Je gerenderter ShopBuilder-Kategorieliste ist genau ein regulärer Suchservice-Aufruf vorgesehen. Die gewöhnliche Seite bündelt Artikel und Facetten, das Infinite-Scroll-Fragment fordert nur Artikel an. Für die letzte Seite sind zusätzliche ID-, COUNT-, REST- oder Hintergrundabfragen und separat gespeicherte oder gecachte Grenzen ausgeschlossen.

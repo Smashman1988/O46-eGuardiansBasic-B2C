@@ -174,6 +174,113 @@
         {% include getPartial('head') %}
         {% if isWishListPage %}{% include "GuardiansBasic::WishList.Components.Style" %}{% endif %}
         {{ renderedPartialHead|raw }}
+        <noscript><style>picture[data-eg-card-photo]{display:none!important}.eg-pdp-photo>noscript,.cat-item-image a>noscript{display:contents}</style></noscript>
+        <script data-eg-article-image-format>
+        (function () {
+            let result;
+            const select = window.o46SelectArticleAvif = function () {
+                if (result) return result;
+                result = new Promise(function (resolve) {
+                    const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                    const picture = document.createElement('picture');
+                    const source = document.createElement('source');
+                    const image = document.createElement('img');
+                    // Two local candidates exercise the same type selection as the actual PDP picture.
+                    source.type = 'image/avif';
+                    source.srcset = pixel + '#avif';
+                    image.onload = image.onerror = function () {
+                        if (image.currentSrc) select.supported = image.currentSrc.endsWith('#avif');
+                        resolve(select.supported);
+                    };
+                    picture.append(source, image);
+                    image.src = pixel;
+                });
+                return result;
+            };
+            // Measure the actual gallery, including a constrained product column. Phones
+            // keep Middle even at high DPR to avoid a Full transfer for a small slot.
+            window.o46LargePdpPhoto = function (frame, width, height) {
+                if (!frame) return false;
+                const box = frame.getBoundingClientRect();
+                if (box.width < 480 || !box.height || (width > 0 && height > 0 && Math.max(width, height) <= 560)) return false;
+                const edge = width > 0 && height > 0
+                    ? Math.min(box.width / width, box.height / height) * Math.max(width, height)
+                    : box.width;
+                // A few percent of upscaling do not warrant the jump from Middle to Full.
+                return edge * (window.devicePixelRatio || 1) > 560 * 1.1;
+            };
+            // Eager cards and cards revealed by the existing lazy observer use
+            // the same measured object-fit slot, including in embedded shop widgets.
+            function sizeCard(picture) {
+                const img = picture.querySelector('img');
+                if (!img) return;
+                const box = img.getBoundingClientRect();
+                if (box.width <= 0) return;
+                const w = Number(picture.dataset.photoWidth), h = Number(picture.dataset.photoHeight);
+                const width = w > 0 && h > 0 && box.height > 0 && getComputedStyle(img).objectFit === 'contain'
+                    ? Math.min(box.width, box.height * w / h) : box.width;
+                const size = Math.ceil(width) + 'px';
+                if (img.sizes === size) return;
+                const source = picture.querySelector('source');
+                if (source) {
+                    source.sizes = size;
+                    if (!source.srcset) source.srcset = source.dataset.srcset;
+                }
+                img.sizes = size;
+                if (!img.srcset && img.dataset.srcset) img.srcset = img.dataset.srcset;
+                if (!img.hasAttribute('src')) img.src = img.dataset.src;
+            }
+            const cards = window.ResizeObserver && new ResizeObserver(function (entries) {
+                entries.forEach(({target}) => {
+                    if (target.isConnected) sizeCard(target.parentElement);
+                    else cards.unobserve(target);
+                });
+            });
+            window.o46ActivateCard = function (picture, minViewport) {
+                if (!picture?.hasAttribute('data-eg-card-photo') ||
+                    (minViewport && !matchMedia('(min-width: ' + minViewport + 'px)').matches)) return;
+                if (cards) cards.observe(picture.querySelector('img'));
+                else sizeCard(picture);
+            };
+            document.addEventListener('error', function (event) {
+                const img = event.target;
+                if (img.tagName !== 'IMG' || !img.currentSrc.toLowerCase().endsWith('.avif')) return;
+                const picture = img.parentElement;
+                if (!picture?.matches('picture[data-eg-card-photo], .cat-item a.product-list > picture, .crossselling-item a > picture')) return;
+                // Keep the original srcset and sizes: the browser retries the same tier.
+                // Removing the failed source once also handles decode errors without retry loops.
+                picture.querySelectorAll('source[type="image/avif"]').forEach(source => source.remove());
+                if (!img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
+            }, true);
+            const preload = document.querySelector('link[data-eg-photo-preload]');
+            if (!preload) return;
+            const format = select();
+            window.o46MountPdpPhoto = function (template) {
+                const picture = template.content.firstElementChild;
+                const img = picture.querySelector('img');
+                const frame = template.closest('.eg-gallery-frame');
+                const large = window.o46LargePdpPhoto(frame, template.dataset.width, template.dataset.height);
+                const original = large && preload.dataset.full || preload.dataset.original;
+                const modern = original + '.avif';
+                function load(url) {
+                    if (preload.href === url) return;
+                    preload.href = url;
+                    preload.rel = 'preload';
+                }
+                document.addEventListener('error', function (event) {
+                    if (event.target !== img || img.currentSrc !== modern) return;
+                    load(original);
+                    picture.querySelector('source')?.remove();
+                }, true);
+                format.then(function (supported) {
+                    if (typeof supported === 'boolean' && !preload.href) load(supported ? modern : original);
+                });
+                picture.querySelector('source').srcset = modern;
+                img.src = original;
+                template.replaceWith(picture);
+            };
+        })();
+        </script>
          {% if isQuickView %}
         {% set filteredStyles = get_additional_styles() %}
         {% for styleTemplate in filteredStyles %}
@@ -592,13 +699,13 @@
             {% elseif category.id or isSearch %}
                 {% set themePageScript = 'cat.min.js?v=5' %}
             {% elseif isItem %}
-                {% set themePageScript = 'item.min.js?v=6' %}
+                {% set themePageScript = 'item.min.js?v=8' %}
 
             {% endif %}
             {% if themeNeedsJquery %}
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/jquery-3.7.1.min.js?v=1"></script>
             {% endif %}
-            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=43" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
+            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=45" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
             <script src="{{ plugin_path('GuardiansBasic') }}/js/{{ themePageScript }}"{% if not themeNeedsJquery %} data-eg-vue-logout{% endif %} defer></script>
             {% if isItem %}
                 {# After item.js defines mzOptions, before DOMContentLoaded initializes the gallery. #}
