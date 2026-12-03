@@ -238,7 +238,7 @@ function projectedMarkup() {
     return JSON.parse(fixture);
 }
 
-async function checkProjectedCards(browser) {
+async function checkProjectedCards(browser, pendingOnly = false) {
     const markup = projectedMarkup();
     const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
     const script = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
@@ -249,6 +249,8 @@ async function checkProjectedCards(browser) {
         const description = [entry, product, width, dpr, mode, tier, connection].join(' / ');
         const page = await browser.newPage({viewport: {width, height: 900}, deviceScaleFactor: dpr, javaScriptEnabled: mode !== 'noscript'});
         const reads = [];
+        const imageBox = img => [img.offsetWidth, img.offsetHeight, getComputedStyle(img).visibility];
+        let pendingBox, selectedBox;
         const previewImage = {kappa:'Kappa-Sport-Slip-5er-Mix-Deal.jpg', alias:'Kappa-Sport-Slip-5er-Mix-Deal.jpg',
             png:'LA-GEAR-Damen-Hose-Beige-Mahagoni-Rosa.png', previous:'-B--SOLAR-GARTENKERZE-Modell-1-Pink.jpg'}[product];
         const expected = '/' + tier + '/' + (product === 'alias' && tier === 'middle' ? 'projected-' : '') + previewImage;
@@ -267,7 +269,7 @@ async function checkProjectedCards(browser) {
             const archived = 'https://cdn02.plentyone.com/gesikq7l45vs/item/images/2352009/preview/' + previewImage;
             const html = entry === 'v427' ? '<div class="cat-item"><a class="product-list"><picture><source type="image/avif" srcset="' +
                 archived + '.avif"><img decoding="async" src="' + archived + '" width="225px" height="300px"></picture></a></div>' : markup[product][entry];
-            await page.route('**/*', route => {
+            await page.route('**/*', async route => {
                 const url = new URL(route.request().url());
                 if (url.hostname === 'fixture.test' && url.pathname === '/') {
                     // The single slot uses the measured B2B grid geometry; other site elements are unnecessary.
@@ -281,6 +283,9 @@ async function checkProjectedCards(browser) {
                 if (url.pathname === '/core.js') return route.fulfill({contentType:'text/javascript',body:core});
                 reads.push([route.request().method(), url.pathname]);
                 if (!url.pathname.includes('/item/images/')) return route.abort();
+                if (pendingBox && !selectedBox) {
+                    selectedBox = await page.locator('.slot [data-eg-card-photo] img').evaluate(imageBox);
+                }
                 const modern = url.pathname.endsWith('.avif');
                 const status = mode === 'both-missing' || mode === 'broken-tier' && !url.pathname.includes('/preview/') ? 404 : modern && ['404','500'].includes(mode) ? Number(mode) : 200;
                 let body = modern ? avif : url.pathname.endsWith('.png') ? png : jpeg;
@@ -297,6 +302,12 @@ async function checkProjectedCards(browser) {
             if (lazy) {
                 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                 assert.deepEqual(reads, [], description + ' before intersection');
+                if (mode !== 'noscript') {
+                    const pending = page.locator('.slot [data-eg-card-photo] img');
+                    pendingBox = await pending.evaluate(imageBox);
+                    assert.ok(pendingBox[0] > 0 && pendingBox[1] > 0, description + ' reserves the photo slot');
+                    assert.equal(pendingBox[2], 'hidden', description + ' hides the pending alt text before intersection');
+                }
                 await page.locator('.slot').scrollIntoViewIfNeeded();
             }
             const visible = mode === 'noscript' ? '.slot [data-eg-card-original] img' : '.slot picture:first-of-type img';
@@ -305,6 +316,10 @@ async function checkProjectedCards(browser) {
                 return img && img.complete && (mode === 'both-missing'
                     ? img.currentSrc && !img.currentSrc.endsWith('.avif') && !img.naturalWidth : img.naturalWidth > 0);
             }, {visible,mode}, {timeout: 4000});
+            const rendered = await page.locator(visible).evaluate(imageBox);
+            assert.equal(rendered[2], 'visible', description + ' reveals the selected image or final native error');
+            if (pendingBox) assert.deepEqual(selectedBox, [pendingBox[0], pendingBox[1], 'visible'],
+                description + ' preserves the slot when revealing the selected source before decoding');
             if (mode === 'both-missing') {
                 // Re-observing the failed card must not restart either transfer.
                 await page.evaluate(() => { window.lozad().observe(); });
@@ -322,6 +337,14 @@ async function checkProjectedCards(browser) {
         } catch (error) {
             throw new Error(description + ': ' + error.message + ' requests=' + JSON.stringify(reads));
         } finally { await page.close(); }
+    }
+    if (pendingOnly) {
+        for (const entry of ['home', 'infinite']) {
+            await check(entry, 'kappa', 430, 2, 'supported', 'middle');
+            await check(entry, 'png', 430, 2, '404', 'middle');
+        }
+        await check('category', 'png', 430, 2, 'noscript', 'middle');
+        return checked;
     }
     for (const entry of Object.keys(markup.kappa)) {
         for (const [width,dpr,tier] of [[390,1,'preview'],[390,3,'middle'],[1440,1,'preview'],[1920,1,'preview'],
@@ -369,6 +392,10 @@ async function checkProjectedCards(browser) {
     }
     const browser = await chromium.launch({executablePath: process.env.O46_BROWSER_EXECUTABLE});
     try {
+        if (process.argv.includes('--pending-cards')) {
+            console.log(await checkProjectedCards(browser, true) + ' pending card cases PASS');
+            return;
+        }
         for (const host of ['cdn02.outlet46.de', 'cdn02.plentyone.com/gesikq7l45vs']) {
             for (const missing of [false, true]) {
                 const page = await browser.newPage();

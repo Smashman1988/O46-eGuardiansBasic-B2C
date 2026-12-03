@@ -188,6 +188,7 @@
         {% if isWishListPage %}{% include "GuardiansBasic::WishList.Components.Style" %}{% endif %}
         {{ renderedPartialHead|raw }}
         <style data-eg-photo-baseline>
+            [data-eg-card-photo] > img[data-src]:not([src]):not([srcset]){visibility:hidden}
             .eg-responsive-photos picture[data-eg-card-photo]{display:block!important}
             html:not(.eg-responsive-photos) picture[data-eg-card-photo],
             .eg-responsive-photos [data-eg-card-original],

@@ -4795,7 +4795,8 @@ body:not(.hold-transition) .header-wrap{
     transition: all 800ms ease 0s;
 }
 img[src=""][data-src],
-img[src=""][data-original]
+img[src=""][data-original],
+[data-eg-card-photo] > img[data-src]:not([src]):not([srcset])
 {
     text-indent: -10000px;
     display: block;

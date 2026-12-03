@@ -2,6 +2,16 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V14 · Fehlersymbol vor dem Laden von Produktkarten · 3. Dezember 2026
+
+Beim Scrollen konnte Chromium bereits den Alternativtext des Artikelfotos zeichnen, während die responsive Karte nur `data-src` und `data-srcset` enthielt. Die bisherige CSS-Regel traf ausschließlich auf ein ausdrücklich leeres `src` zu. Die erweiterte Regel in `resources/css/main.css` versteckt das Bild im responsiven Karten-Picture, solange sowohl `src` als auch `srcset` fehlen. Die entsprechende Sichtbarkeitsregel in `PageDesign.twig` wirkt bereits vor dem asynchronen Stylesheet. `visibility: hidden` erhält die messbare Fläche für die responsive Quellenauswahl.
+
+**Auslieferung.** `main.min.css` v10 → v11, SHA-256 `8383fa4443a2393a827b6cb28dd049623d8ccd7bcd60fc7e17dbbe63a5a46604`. Der CSS-Build führt Min-Datei, Manifest sowie reguläre und Noscript-Referenz in `Head.twig` mit.
+
+**Lokaler Nachweis.** B2C auf `develop`, 430 × 932 CSS-Pixel. Originalkarten 2352041 und 2352040, über Infinite Scroll angehängt 2352039 und 2352038. Die Kontrollframes vor der Lazy-Aktivierung zeigen nach der Korrektur den reservierten Platz, danach das Foto. Die Vorher-/Nachher-Läufe mit normaler und gedrosselter Verbindung übertrugen je fünf Fotos. Chromium: 203.428 Byte AVIF. WebKit für Windows: 821.034 Byte an Originalbildern. Beim warmen Durchlauf jeweils null Bildbytes. Ein Listenfragment, identische Bild-URLs und 0 px Änderung der Bildbox. Chromium fiel bei AVIF-404 auf das erforderliche Middle-JPG zurück. Das WebKit-Testsystem wählte die Originale direkt. Ohne JavaScript und bei ausgefallenem Core blieben die nativen Produktfotos sichtbar. Die Browserläufe verwendeten lokal gespeicherte Shop-Karten und Originaldateien auf localhost.
+
+**Regressionstest.** `node tests/article_photos.cjs --pending-cards` prüft mit der vorhandenen Twig-Testumgebung die Sichtbarkeit vor der Aktivierung, die reservierte Fläche, Quellenauswahl und Fallback bei vorhandenen und eingefügten Karten. Fünf von fünf Fällen bestanden.
+
 ## V13 · Checkout-Routen und Produktgalerie · 3. Dezember 2026
 
 Das Theme prüfte `amazon` und `expressCheckoutReview` im gesamten Request-URI. Beim DUAL-Fernseher 2351973 führte der Treffer im Artikelnamen zu Vue und `main.min.js`. Die Pfeil- und Zoom-Handler der Produktgalerie liegen in `item.min.js`. Auch ein Suchbegriff oder eine Rücksprungadresse im Querystring konnte die Auswahl überschreiben.
