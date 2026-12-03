@@ -258,8 +258,8 @@
                             <span class="wishlist-info1" data-wish-product="{{ wishChoices|json_encode }}"></span>
                             <a {% if galleryCount %}href="{{ mainImg.url }}"{% endif %} aria-label="{{ itemData | itemName }}" title="{{ itemData | itemName }}" id="ItemImgZoom" class="eg-pdp-photo {% if galleryCount %}MagicZoomPlus{% endif %}" data-options="zoomMode: off; transitionEffect: false; lazyZoom: true; cssClass: white-bg; textBtnClose: {{ trans('GuardiansBasic::Template.facetClose') }}; textBtnNext: {{ trans('GuardiansBasic::Template.galleryNext') }}; textBtnPrev: {{ trans('GuardiansBasic::Template.galleryPrevious') }}; textHoverZoomHint: ; textClickZoomHint: ; textExpandHint:    " data-mobile-options="zoomMode: off; textTouchZoomHint: ; textClickZoomHint: ; textExpandHint: ">
                                 {% if mainAvif %}
-                                <template data-eg-pdp-template data-width="{{ mainImg.width }}" data-height="{{ mainImg.height }}"><picture data-o46-pdp-picture><source type="image/avif"><img fetchpriority="high" width="560" height="560" alt="{{ itemData | itemName }}" title="{{ itemData | itemName }}"></picture></template>
-                                <script>if (window.o46MountPdpPhoto && document.documentElement.classList.contains('eg-responsive-photos')) window.o46MountPdpPhoto(document.currentScript.previousElementSibling);</script>
+                                <template data-eg-pdp-template data-width="{{ mainImg.width }}" data-height="{{ mainImg.height }}"><img data-o46-pdp-image fetchpriority="high" width="560" height="560" alt="{{ itemData | itemName }}" title="{{ itemData | itemName }}"></template>
+                                <script>if (window.o46MountPdpImage && document.documentElement.classList.contains('eg-responsive-photos')) window.o46MountPdpImage(document.currentScript.previousElementSibling);</script>
                                 <picture data-eg-pdp-original>
                                     {% set width = mainImg.width|default(0) %}
                                     {% set height = mainImg.height|default(0) %}

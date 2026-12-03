@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
-const { chromium } = require(process.env.O46_PLAYWRIGHT_MODULE || 'playwright');
+const { chromium, webkit } = require(process.env.O46_PLAYWRIGHT_MODULE || 'playwright');
 const avif = Buffer.from('AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAHIAAAAMwACAAAAAQAAAa4AAAAaAAAAQmlpbmYAAAAAAAIAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAABppbmZlAgAAAAACAABhdjAxQWxwaGEAAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAADDaXBycAAAAJ1pcGNvAAAAFGlzcGUAAAAAAAAACAAAAAYAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAAA5waXhpAAAAAAEIAAAADGF2MUOBABwAAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAeaXBtYQAAAAAAAAACAAEEAQKDBAACBAEFhgcAAABVbWRhdBIACgUYCL1hUDIPE4AMMUBiCm7dw7U3khvgEgAKCBgIvWiAhoNCMiUUR4eGZQGGGH5VQAAISFoGPDdizET7/78D3/7E8CeHG1vbGk2g', 'base64');
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAIUlEQVR4nGP8//8/Q7Rm81IGHIAxSqMJpyQIMOGTpJMCAJtsBl05oUC0AAAAAElFTkSuQmCC', 'base64');
+const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJsAaGP/2Q==', 'base64');
 const assets = path.resolve(__dirname, '../resources/js');
 
 async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle', photo = [0, 0], frameHeight = width, saveData = false) {
@@ -66,6 +67,94 @@ async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle'
     } finally {
         await page.close();
         await new Promise(resolve => server.close(resolve));
+    }
+}
+
+// Count server responses, including identical URLs. Request interception would change cache behaviour.
+async function checkPdpHandoff(browser, pdp) {
+    const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
+    const head = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
+    const core = fs.readFileSync(path.join(assets, 'core.min.js'));
+    const scripts = {
+        '/jquery.js': fs.readFileSync(path.join(assets, 'jquery-3.7.1.min.js')),
+        '/core.js': core,
+        '/zoom.js': fs.readFileSync(path.join(assets, 'magiczoom.min.js'))
+    };
+    for (const scenario of ['normal', 'blocked-core', 'blocked-core-and-avif']) {
+        const coreAvailable = scenario === 'normal';
+        const transfers = [];
+        let zoomSource;
+        const server = http.createServer((request, response) => {
+            const origin = 'http://' + request.headers.host;
+            const base = origin + '/item/images/2352009/';
+            if (request.url === '/') {
+                const photo = pdp.replace(/https:\/\/[^"]+?\/item\/images\//g, origin + '/item/images/');
+                response.writeHead(200, {'Content-Type':'text/html', 'Cache-Control':'private,no-store'});
+                return response.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<link as="image" data-eg-photo-preload data-original="'+base+'middle/kappa.jpg" data-full="'+base+'full/kappa.jpg">' +
+                    head+'<article><div class="eg-item-gallery"><div class="single-prev-images" hidden>' +
+                    '<a rel="zoom-id:ItemImgZoom" href="'+origin+zoomSource+'" data-image="'+origin+zoomSource+'">' +
+                    '<img data-src="'+base+'secondPreview/kappa.jpg"></a></div><div class="eg-gallery-frame" style="width:95vw;height:105vw">' +
+                    '<a id="ItemImgZoom" class="eg-pdp-photo MagicZoomPlus" data-options="lazyZoom:true;zoomMode:off" href="'+base+'full/kappa.jpg">' +
+                    photo+'</a></div></div></article><script src="/jquery.js"></script><script src="/core.js"></script><script src="/zoom.js"></script>');
+            }
+            if (Object.hasOwn(scripts, request.url)) {
+                const blocked = request.url === '/core.js' && !coreAvailable;
+                response.writeHead(blocked ? 503 : 200, {'Content-Type':'text/javascript'});
+                return response.end(blocked ? '' : scripts[request.url]);
+            }
+            if (request.url.startsWith('/item/images/')) {
+                const modern = request.url.endsWith('.avif');
+                const body = modern ? avif : jpeg;
+                if (modern && scenario === 'blocked-core-and-avif') {
+                    transfers.push({url:request.url, bytes:0});
+                    response.writeHead(404, {'Cache-Control':'no-store'});
+                    return response.end();
+                }
+                transfers.push({url:request.url, bytes:body.length});
+                response.writeHead(200, {'Content-Type':modern?'image/avif':'image/jpeg', 'Cache-Control':coreAvailable?'public,max-age=600':'no-store'});
+                return response.end(body);
+            }
+            response.writeHead(204);
+            response.end();
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const page = await browser.newPage({viewport:{width:430,height:932}, isMobile:true, hasTouch:true, deviceScaleFactor:3});
+        try {
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const canDecode = await page.evaluate(async data => {
+                const img = new Image();
+                img.src = 'data:image/avif;base64,' + data;
+                return img.decode().then(() => img.naturalWidth > 0, () => false);
+            }, avif.toString('base64'));
+            const original = '/item/images/2352009/full/kappa.jpg';
+            const modern = canDecode && scenario !== 'blocked-core-and-avif';
+            const expected = original + (modern ? '.avif' : '');
+            zoomSource = expected;
+            await page.goto('http://127.0.0.1:' + server.address().port);
+            await page.waitForFunction(() => window.MagicZoom?.running?.(document.getElementById('ItemImgZoom')), null, {timeout:6000});
+            for (const viewport of [{width:430,height:932},{width:932,height:430},{width:430,height:932}]) {
+                await page.setViewportSize(viewport);
+                await page.waitForFunction(url => Array.from(document.querySelectorAll('#ItemImgZoom img')).some(img =>
+                    img.complete && img.naturalWidth > 0 && img.getClientRects().length && new URL(img.currentSrc).pathname === url &&
+                    img.currentSrc === document.querySelector('[data-eg-photo-preload]').href), expected, {timeout:4000});
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            }
+            if (coreAvailable) {
+                await page.evaluate(() => O46Core.galleryDialog.open(document.getElementById('ItemImgZoom'), MagicZoom));
+                await page.waitForFunction(url => Array.from(document.querySelectorAll('.mz-expand img')).some(img =>
+                    img.complete && img.naturalWidth && img.currentSrc.endsWith(url)), expected, {timeout:6000});
+            }
+            assert.deepEqual(errors, []);
+            assert.equal(await page.evaluate(() => !!window.O46Core?.articlePhoto), coreAvailable);
+            const expectedTransfers = canDecode && !modern ? [{url:original+'.avif', bytes:0}] : [];
+            expectedTransfers.push({url:expected, bytes:modern?avif.length:jpeg.length});
+            assert.deepEqual(transfers.filter(t => !t.url.includes('/secondPreview/')), expectedTransfers, scenario);
+        } finally {
+            await page.close();
+            await new Promise(resolve => server.close(resolve));
+        }
     }
 }
 
@@ -141,16 +230,20 @@ async function checkNativeImages(browser, markup, script, core) {
 }
 
 // O46_TWIG_AUTOLOAD points to the same Twig 2/3 autoloader as card_image_loading.php.
-async function checkProjectedCards(browser) {
+function projectedMarkup() {
     const root = path.join(__dirname, '..');
     const autoload = process.env.O46_TWIG_AUTOLOAD || path.join(root, 'vendor/autoload.php');
     const fixture = require('node:child_process').execFileSync(process.env.O46_PHP || 'php',
         ['tests/card_image_loading.php', autoload, '--responsive-photos'], {cwd: root, encoding: 'utf8'});
-    const markup = JSON.parse(fixture);
+    return JSON.parse(fixture);
+}
+
+async function checkProjectedCards(browser) {
+    const markup = projectedMarkup();
     const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
     const script = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
     const core = fs.readFileSync(path.join(assets, 'core.min.js'), 'utf8');
-    const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJsAaGP/2Q==', 'base64');
+
     let checked = 0;
     async function check(entry, product, width, dpr, mode, tier, connection = 'fast') {
         const description = [entry, product, width, dpr, mode, tier, connection].join(' / ');
@@ -258,12 +351,22 @@ async function checkProjectedCards(browser) {
     await check('infinite','png',1440,1,'both-missing','preview');
     await check('category','png',3840,1,'noscript','middle');
     await checkNativeImages(browser, markup, script, core);
+    await checkPdpHandoff(browser, markup._pdp);
+    console.log('3 Chromium MagicZoom handoffs PASS (normal, Core blocked, Core and AVIF blocked)');
     console.log('18 native image scenarios PASS (card and PDP in each)');
     return checked;
 }
 
 
 (async () => {
+    if (process.argv.includes('--webkit-handoff')) {
+        const browser = await webkit.launch();
+        try {
+            await checkPdpHandoff(browser, projectedMarkup()._pdp);
+            console.log('3 WebKit MagicZoom handoffs PASS (normal, Core blocked, Core and AVIF blocked)');
+        } finally { await browser.close(); }
+        return;
+    }
     const browser = await chromium.launch({executablePath: process.env.O46_BROWSER_EXECUTABLE});
     try {
         for (const host of ['cdn02.outlet46.de', 'cdn02.plentyone.com/gesikq7l45vs']) {

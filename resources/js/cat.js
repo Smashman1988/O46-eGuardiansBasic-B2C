@@ -544,26 +544,138 @@ $(document).on('click', '.linkabso', function () {
         try {
             const url = new URL(path, window.location.origin);
             url.searchParams.delete('quickViewItem');
-            history.replaceState({ path: url.href }, title || document.title, url.href);
+            history.replaceState({ ...history.state, path: url.href }, title || document.title, url.href);
             categoryPagers.get(this)?.();
         } catch (err) {
             // Fehler wird geschluckt, um die Konsole sauber zu halten
         }
     };
 
-    // Infinite Scroll Initialisierung
+    // A cached document can resume as-is. On eviction, the server only renders
+    // one page. Remember the first visible card and the pages spanning the viewport.
+    const list = document.querySelector('.category-product-list');
+    const feedOptions = {
+        path: '.pagination__next', append: '.post', history: 'push',
+        button: '.view-more-button', scrollThreshold: 1200, status: '.scroller-status'
+    };
     if ($('.pagination__next').length) {
-        $('.category-product-list').infiniteScroll({
-            path: '.pagination__next',
-            append: '.post',
-            history: 'push',
-            button: '.view-more-button',
-            scrollThreshold: 1200,
-            status: '.scroller-status'
-        }).on('append.infiniteScroll', function (event, response, path, items) {
+        $('.category-product-list').infiniteScroll(feedOptions).on('append.infiniteScroll', function (event, response, path, items) {
             eGuardians.events.observeLazyImages(items);
         });
     }
+
+    if (list) {
+        const feed = InfiniteScroll.data(list);
+        const pages = feed?.scrollPages;
+        // Chromium can snapshot the departing entry before pagehide on a
+        // forward traversal. Keep a bounded, tab-local copy of these coordinates.
+        const key = 'o46:list-positions';
+        const entry = history.state?.egListEntry || Math.random().toString(36).slice(2);
+        if (!history.state?.egListEntry) history.replaceState({...history.state, egListEntry: entry}, '');
+        function positions() {
+            try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) { return {}; }
+        }
+        const anchor = positions()[entry] || history.state?.egListAnchor;
+        const card = anchor && /^\d+$/.test(anchor.item) && Number.isFinite(anchor.top)
+            ? list.querySelector('.cat-item[data-eg-item="' + anchor.item + '"]') : null;
+        let restoredY;
+
+        function pageAt(y) {
+            let index = 0;
+            while (index + 1 < pages.length && pages[index + 1].top <= y) index++;
+            return index;
+        }
+        // Keep the address of the page at the top edge. A midpoint-based URL
+        // can omit the first visible row when a browser has to rebuild the list.
+        if (pages) {
+            feed.getClosestScrollPage = () => pages[pageAt(scrollY + 1)];
+            // The bundled pagehide handler scrolls to a page-relative offset on
+            // departure. It can change the card before Chromium records the entry.
+            window.removeEventListener('pagehide', feed.unloadHandler);
+        }
+
+        function savePosition(event) {
+            restoredY = scrollY;
+            if (card) history.scrollRestoration = 'auto';
+            const box = list.getBoundingClientRect();
+            const top = Math.max(0, Math.ceil(box.top));
+            const bottom = Math.min(innerHeight, box.bottom);
+            const state = {...history.state};
+            delete state.egListAnchor;
+            const x = Math.max(0, box.left) + Math.min(box.width, innerWidth) / 2;
+            const post = bottom > top + 1 && document.elementsFromPoint(x, top + 1)
+                .map(el => el.closest('.post')).find(el => el && list.contains(el));
+            const first = post && post.querySelector('.cat-item[data-eg-item]');
+            const start = pages ? pageAt(scrollY + top + 1) : 0;
+            const end = pages ? pageAt(scrollY + bottom - 1) : start;
+            if (first) state.egListAnchor = {item: first.dataset.egItem, top: first.getBoundingClientRect().top, following: end - start};
+            try {
+                const recent = positions();
+                delete recent[entry];
+                if (state.egListAnchor) recent[entry] = state.egListAnchor;
+                sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(Object.entries(recent).slice(-24))));
+            } catch (_) { /* The history entry still works when storage is disabled. */ }
+            // A rebuilt viewport can straddle two pagination URLs. Start with the
+            // page containing its top edge; the existing feed supplies the rest.
+            if (first && pages && pages[start] !== feed.scrollPage) {
+                const url = new URL(pages[start].path, location.href);
+                url.searchParams.delete('quickViewItem');
+                state.path = url.href;
+                history.replaceState(state, '', url.href);
+            } else history.replaceState(state, '');
+            if (!event.persisted && pages) feed.destroyHistory();
+        }
+        window.addEventListener('pagehide', savePosition, true);
+
+        function alignCard() {
+            const delta = card.getBoundingClientRect().top - anchor.top;
+            if (Math.abs(delta) > 1) window.scrollTo({top: scrollY + delta, behavior: 'instant'});
+            restoredY = scrollY;
+        }
+        if (feed) {
+            // A pending threshold event can resume with a cached document too.
+            // Only a new position, or an explicit click on More, should load data.
+            feed.off('scrollThreshold', feed.onScrollThresholdLoad);
+            feed.on('scrollThreshold', function () {
+                if (restoredY === undefined || Math.abs(scrollY - restoredY) > 1) feed.onScrollThresholdLoad();
+            });
+        }
+        if (card && 'scrollRestoration' in history) {
+            // A newly parsed document has different scroll coordinates. Prevent
+            // the browser from applying the old absolute offset after this alignment.
+            history.scrollRestoration = 'manual';
+            const following = feed && Number.isSafeInteger(anchor.following) && anchor.following > 0;
+            const body = document.body;
+            const oldMinHeight = body.style.minHeight;
+            const requiredHeight = scrollY + card.getBoundingClientRect().top - anchor.top + innerHeight;
+            // Reserve only the missing scroll range while the adjoining visible
+            // page is in flight. Its cards can then appear without moving the anchor.
+            const reserve = following && requiredHeight > document.scrollingElement.scrollHeight;
+            if (reserve) body.style.minHeight = Math.ceil(requiredHeight) + 'px';
+            alignCard();
+            if (feed) {
+                // Only reconstruct pages which actually occupied the old viewport.
+                async function completeViewport() {
+                    try {
+                        for (let n = 0; n < anchor.following && feed.canLoad; n++) {
+                            const bottom = list.getBoundingClientRect().bottom;
+                            if (bottom >= innerHeight || Math.abs(scrollY - restoredY) > 1) break;
+                            const result = await feed.loadNextPage();
+                            if (!result?.items?.length || list.getBoundingClientRect().bottom <= bottom) break;
+                        }
+                    } finally {
+                        if (reserve) body.style.minHeight = oldMinHeight;
+                        if (Math.abs(scrollY - restoredY) <= 1) alignCard();
+                    }
+                }
+                if (following) completeViewport();
+            }
+        }
+        if (card) window.addEventListener('pageshow', function (event) {
+            if (!event.persisted && Math.abs(scrollY - restoredY) <= 1) alignCard();
+        }, {once: true});
+    }
+
 
     // Use the server-rendered links associated with the page Infinite Scroll actually displays.
     document.querySelectorAll('[data-category-pager]').forEach(pager => {
@@ -621,7 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = new URL(window.location.href);
     if (url.searchParams.has('quickViewItem')) {
         url.searchParams.delete('quickViewItem');
-        history.replaceState(null, '', url.pathname + '?' + url.searchParams.toString());
+        history.replaceState(history.state, '', url.pathname + '?' + url.searchParams.toString());
         console.log('[Startup] quickViewItem entfernt');
     }
 });
@@ -666,7 +778,8 @@ function schedulePagerClearance() {
         updatePagerClearance();
     });
 }
-function stopPagerTracking() {
+function stopPagerTracking(event) {
+    if (event?.persisted) return;
     trackingPagers = false;
     cancelAnimationFrame(clearanceFrame);
     window.removeEventListener('resize', schedulePagerClearance);
@@ -702,33 +815,6 @@ function topFunction() {
   document.body.scrollTop = 0; // For Safari
   document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
 }
-
-/**
- * BFCACHE-Handling auf Kategorie-Seiten
- *
- * Problem:
- * Wenn ein User von einem Artikel (oder einer anderen Seite) per "Zurück"-Button in die Kategorie zurücknavigiert,
- * kann der Browser (Safari, Chrome, Firefox etc.) die Seite aus dem Back-Forward-Cache (BFCache) laden.
- * In diesem Fall werden keine Skripte neu geladen oder ausgeführt – der DOM ist eingefroren.
- * Dadurch können Artikel fehlen, EventListener nicht mehr funktionieren und die Pagination kaputt sein.
- *
- * Lösung:
- * Wir fangen das `pageshow`-Event ab. Wenn `event.persisted == true` (BFCache), laden wir die Seite sofort neu.
- * Dadurch wird die Seite komplett neu aufgebaut: alle Artikel, Skripte und EventListener sind korrekt aktiv.
- */
-
-function initBFCacheBypass() {
-    window.addEventListener('pageshow', function(event) {
-        if (event.persisted) {
-            window.location.reload();
-        }
-    });
-}
-
-// Direkt ausführen
-initBFCacheBypass();
-
-
 
 // title and metadaten pages update
 (function () {

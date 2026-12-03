@@ -2,6 +2,10 @@
 
 ## Unreleased · B2C develop
 
+- Returning to a category or search list restores the visible product and retains loaded cards when the browser resumes the cached page. A rebuilt list uses the previous card position. The one-pixel scroll on page load has been removed.
+
+- Product pages pass the loaded main image directly to MagicZoomPlus. WebKit uses AVIF when its decoder supports it and otherwise displays the original JPEG or PNG. Opening zoom reuses the main image. A failed Core script no longer causes a second transfer of the original.
+
 - The product gallery accounts for fitted image size and pixel density in portrait as well as landscape. It reuses decoded Full images after rotation. Large product cards offer Full when Middle would be enlarged by more than 25% and the original has sufficient resolution. With an explicit data-saving preference, Full selection uses the CSS image size. When the browser reports 3G or slower, or an estimated bandwidth of at most 2.5 Mbit/s, cards use CSS size to decide whether to offer Full. Cards and the main product photo include a native original image for blocked or incompatible JavaScript.
 
 - Product cards use the Preview and Middle URLs from the list result. When an AVIF fails to load or decode, the card displays the JPEG or PNG at the selected size.

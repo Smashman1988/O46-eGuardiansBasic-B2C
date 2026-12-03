@@ -10,12 +10,12 @@
       "sha256": "124857e1ea00e2eaee0c7acf46e885bb0477f23ebeca521a7945614d62fa2156"
     },
     "js/cat.min.js": {
-      "version": 5,
-      "sha256": "10ad69732d63d7611dbdbda4905b7496d1178518efe214dcf50175bdf65d2fa1"
+      "version": 6,
+      "sha256": "f912cfdc253ec0cdb5c4b8d66563fee921cdbca1cc6ffccb0748254830c30630"
     },
     "js/core.min.js": {
-      "version": 47,
-      "sha256": "236dad57bcd122d4f7eb8002ace1e30715d91b556d4950ae1cccfbb25b1880cc"
+      "version": 48,
+      "sha256": "ea147a0ba38b0fe9fb1b1fa90f25e678a3f4cda48947e0a2bae0aa1815fbdda6"
     },
     "js/facets.min.js": {
       "version": 3,

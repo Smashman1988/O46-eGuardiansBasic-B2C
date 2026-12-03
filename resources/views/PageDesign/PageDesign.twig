@@ -191,19 +191,18 @@
             const select = window.o46SelectArticleAvif = function () {
                 if (result) return result;
                 result = new Promise(function (resolve) {
-                    const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-                    const picture = document.createElement('picture');
+                    // Test native source selection and decoding once, without an HTTP request.
+                    const probe = document.createElement('picture');
                     const source = document.createElement('source');
                     const image = document.createElement('img');
-                    // Two local candidates exercise the same type selection as the actual PDP picture.
                     source.type = 'image/avif';
-                    source.srcset = pixel + '#avif';
+                    source.srcset = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxgimo=';
                     image.onload = image.onerror = function () {
-                        if (image.currentSrc) select.supported = image.currentSrc.endsWith('#avif');
+                        select.supported = image.naturalWidth > 0 && image.currentSrc === source.srcset;
                         resolve(select.supported);
                     };
-                    picture.append(source, image);
-                    image.src = pixel;
+                    probe.append(source, image);
+                    image.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
                 });
                 return result;
             };
@@ -314,35 +313,59 @@
             const preload = document.querySelector('link[data-eg-photo-preload]');
             if (!preload) return;
             const format = select();
-            window.o46MountPdpPhoto = function (template) {
-                const picture = template.content.firstElementChild;
-                const img = picture.querySelector('img');
-                const frame = template.closest('.eg-gallery-frame');
-                const large = window.o46LargePdpPhoto(frame, template.dataset.width, template.dataset.height);
+            window.o46MountPdpImage = function (template) {
+                const img = template.content.firstElementChild;
+                const anchor = template.parentElement;
+                const zoomable = anchor.classList.contains('MagicZoomPlus');
+                const large = window.o46LargePdpPhoto(anchor.closest('.eg-gallery-frame'), template.dataset.width, template.dataset.height);
                 const original = large && preload.dataset.full || preload.dataset.original;
                 const modern = original + '.avif';
                 function load(url) {
-                    if (preload.href === url) return;
-                    preload.href = url;
-                    preload.rel = 'preload';
+                    img.src = url;
+                    // Let the high-priority IMG start its own reusable request. A link-initiated
+                    // preload in WebKit can be consumed once and miss again when zoom opens.
+                    requestAnimationFrame(function () {
+                        // A fast 404 can finish before its error event selects the original.
+                        if (img.src !== url || (img.complete && !img.naturalWidth)) return;
+                        preload.href = url;
+                        preload.rel = 'preload';
+                    });
                 }
-                document.addEventListener('error', function (event) {
+                // Handle the initial photo before the vendor's gallery-wide error listener.
+                function retry(event) {
                     if (event.target !== img) return;
                     if (img.currentSrc === modern) {
+                        img.dataset.failedAvif = modern;
                         load(original);
-                        picture.querySelector('source')?.remove();
-                    } else if (large && img.currentSrc === original && original !== preload.dataset.original) {
-                        load(preload.dataset.original);
-                        img.src = preload.dataset.original;
+                    } else if (img.currentSrc === original && original !== preload.dataset.original) load(preload.dataset.original);
+                    else {
+                        document.removeEventListener('error', retry, true);
+                        return;
                     }
-                }, true);
+                    event.stopImmediatePropagation();
+                }
+                document.addEventListener('error', retry, true);
+                img.addEventListener('load', function () {
+                    document.removeEventListener('error', retry, true);
+                    anchor.querySelector('[data-eg-pdp-original]')?.remove();
+                    // Core normally prepares the vendor. If it is unavailable, the standalone
+                    // vendor may start only after the actual source (including a retry) is ready.
+                    if (zoomable && !window.O46Core?.articlePhoto && img.isConnected) {
+                        anchor.dataset.image = img.currentSrc;
+                        anchor.classList.add('MagicZoomPlus');
+                        if (window.MagicZoom && document.jAddEvent) document.jAddEvent('domready', function () {
+                            setTimeout(function () {
+                                if (anchor.isConnected && !window.O46Core?.articlePhoto && !MagicZoom.running(anchor)) MagicZoom.start(anchor);
+                            }, 0);
+                        }, 100);
+                    }
+                }, {once: true});
+                anchor.classList.remove('MagicZoomPlus');
+                anchor.setAttribute('data-eg-photo-mounted', '');
+                template.replaceWith(img);
                 format.then(function (supported) {
-                    if (typeof supported === 'boolean' && !preload.href) load(supported ? modern : original);
+                    if (img.isConnected && !img.hasAttribute('src')) load(supported ? modern : original);
                 });
-                picture.querySelector('source').srcset = modern;
-                img.src = original;
-                template.parentElement.setAttribute('data-eg-photo-mounted', '');
-                template.replaceWith(picture);
             };
         })();
         </script>
@@ -762,7 +785,7 @@
             {% elseif currentTemplate in vuePages|keys or category.id in nojs %}
             {% elseif rendersItemGrid is defined and not rendersItemGrid %}
             {% elseif category.id or isSearch %}
-                {% set themePageScript = 'cat.min.js?v=5' %}
+                {% set themePageScript = 'cat.min.js?v=6' %}
             {% elseif isItem %}
                 {% set themePageScript = 'item.min.js?v=8' %}
 
@@ -770,7 +793,7 @@
             {% if themeNeedsJquery %}
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/jquery-3.7.1.min.js?v=1"></script>
             {% endif %}
-            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=47" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
+            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=48" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
             <script src="{{ plugin_path('GuardiansBasic') }}/js/{{ themePageScript }}"{% if not themeNeedsJquery %} data-eg-vue-logout{% endif %} defer></script>
             {% if isItem %}
                 {# After item.js defines mzOptions, before DOMContentLoaded initializes the gallery. #}

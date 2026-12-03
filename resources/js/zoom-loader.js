@@ -6,11 +6,10 @@ O46Core.articlePhoto = (function () {
     const failed = new Set();
     const originalTier = new Set();
     const decoded = new Set();
-    let supportsAvif = true;
 
     function avif(original) {
         const candidate = typeof original === 'string' && article.test(original) ? original + '.avif' : '';
-        return supportsAvif && window.o46SelectArticleAvif?.supported !== false && !failed.has(candidate) ? candidate : '';
+        return window.o46SelectArticleAvif?.supported !== false && !failed.has(candidate) ? candidate : '';
     }
 
     function preferred(url) {
@@ -91,24 +90,19 @@ O46Core.articlePhoto = (function () {
         });
     }
 
-    const picture = document.querySelector('picture[data-o46-pdp-picture]');
-    if (picture) {
-        const img = picture.querySelector('img');
-        const anchor = picture.parentElement;
+    const img = document.querySelector('img[data-o46-pdp-image]');
+    if (img) {
+        const anchor = img.closest('#ItemImgZoom');
         function useSelectedImage() {
-            if (!picture.isConnected || !img.naturalWidth) return;
+            if (!anchor || !img.isConnected || !img.naturalWidth) return;
             const selected = img.currentSrc;
-            const source = picture.querySelector('source');
-            if (source && selected === img.src) supportsAvif = false;
-            if (!source && selected === img.src) {
-                failed.add(selected + '.avif');
-                fallbackTier(selected + '.avif');
-            } else if (selected.endsWith('.avif')) decoded.add(selected);
-            // Hand the already decoded candidate to the vendor, which otherwise clones the fallback.
-            img.src = selected;
-            img.removeAttribute('onerror');
-            anchor.querySelector('[data-eg-pdp-original]')?.remove();
-            picture.replaceWith(img);
+            if (img.dataset.failedAvif) {
+                failed.add(img.dataset.failedAvif);
+                fallbackTier(img.dataset.failedAvif);
+                delete img.dataset.failedAvif;
+            }
+            decoded.add(selected);
+            // The vendor starts with this exact, already decoded IMG in its final position.
             prepareSelectors();
             anchor.dataset.image = selected;
             anchor.classList.add('MagicZoomPlus');
@@ -274,7 +268,7 @@ O46Core.galleryDialog = (function () {
     const main = document.querySelector('.eg-item-gallery a.eg-pdp-photo');
     if (main && linksFor(main).length) {
         const frame = main.closest('.eg-gallery-frame');
-        if (frame && window.ResizeObserver && frame.querySelector('[data-o46-pdp-picture], noscript')) {
+        if (frame && window.ResizeObserver && frame.querySelector('[data-eg-photo-mounted], noscript')) {
             // ResizeObserver handles constrained layouts. Browser zoom or a display
             // change can also change the device-pixel ratio at the same CSS width.
             function refreshResolution() {
