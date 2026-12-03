@@ -2,6 +2,30 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V12 · Mobiler Kartenanker und Repaint bei Rückkehr · 3. Dezember 2026
+
+Lokaler Stand B2C auf `develop` ab `7db9cf8`. `cat.min.js` v6 → v7, SHA-256 `e0c936a8bb49beb2c77fd680b5c37c83eeaa283025fae59d7f9ba7fe8c4105f1`.
+
+Der alte Prüfpunkt lag bei 430 CSS-px im Spalt zwischen zwei jeweils 207 px breiten Karten. Ohne Kartenanker konnte eine neu aufgebaute Seite weder Artikel noch Abstand wiederherstellen. Der normale Infinite-Scroll-Schwellwert war bei der Rückkehr aktiv und konnte weitere Seiten anfordern. Im lokalen Vorher-Test mit dem bisherigen Bundle verfehlte WebKit die Karte auf Seite 2 um 1.096,125 px.
+
+Das Theme ermittelt die sichtbaren Karten aus ihren Rechtecken unterhalb der fixierten Kopfzeile. Es speichert Artikel-ID, Quellseite, Abstand zur Viewport-Oberkante und die Zahl der angrenzenden Seiten im sichtbaren Ausschnitt. Bei einem Neuaufbau darf die bestehende Paginierung nur die noch benötigten Fragmente dieses Ausschnitts ergänzen. Ein fehlender Artikel startet keine automatische Seitensuche. Bei einem BFCache-Treffer bleibt das vorhandene Dokument erhalten. Nur wenn eine andere Viewportbreite den Artikel ganz aus dem Sichtfeld verschoben hat, richtet das Theme die Karte wieder aus.
+
+Zum Schutz gegen das auf dem physischen iPhone beobachtete Weißbild bewegt sich die Seite kurz. Bei einer Verlaufsrückkehr ab gespeicherter Listenseite 2 bewegt sich das wiederhergestellte Dokument einmal um genau einen CSS-Pixel. Im nächsten Renderframe kehrt es zur selben Koordinate zurück. Der Ladeschwellwert ist dabei gesperrt. Eigene Eingabe beendet die Korrektur. Direktaufruf, Neuladen und Rückkehr zu Seite 1 bleiben ohne Impuls. Bei einem fehlgeschlagenen kalten Aufbau entfällt er ebenfalls. Die Ursache des iPhone-Renderingfehlers und die Schutzwirkung auf dem physischen Gerät sind weiterhin offen.
+
+**Gezielte lokale Abnahme für B2C.** Eigene gerenderte Kartenfixture, Twig-Wrapper für Vollseite und Listenfragment, Kategorie-CSS und ausgelieferte JS-Bundles. Geprüft wurden 320, 360, 375, 390, 414, 430, 440, 768, 1.024 und 1.440 CSS-px, ein- und mehrspaltige Raster, zusätzlicher Kartenabstand, Listenquellseiten 1 bis 6, Kategorie, Suche, Filter, Sortierung, erneutes Vorwärts/Zurück, Drehung, verspätete Bilder, nachträglich um 39 px verschobener Listenanfang und entfallene Artikel. Die mobilen Größen verwenden Geräteprofile.
+
+- Im Rastertest gab es 136 Rückkehrmessungen, je 34 in Chromium mit freigegebenem und gesperrtem BFCache sowie in Windows-WebKit und Linux-WPE ohne gespeichertes Dokument. In Chromium mit freigegebenem Cache meldeten 17 Rückkehrvorgänge tatsächlich `pageshow.persisted`. Der maximale Versatz der geöffneten Karte bei gleicher Geometrie betrug 0,875 CSS-px. Bei 430 px betrug die Abweichung im kalten Test maximal 0,875 px. Bei Drehung blieb die Karte im neuen Sichtfeld.
+- Der Netzwerkvergleich umfasste 16 gepaarte Messungen bei 430 und 1.440 px auf den Listenseiten 2 und 6. Mit und ohne physische Pixelbewegung trafen dieselben Bild-URLs gleich oft und dieselben Listenfragmente beim lokalen Server ein. Null zusätzliche REST-/Suchservice-Abrufe während der Rückkehr im Rastertest. Bei BFCache null Listenfragmente. Beim Neuaufbau maximal 2 benötigte Folgefragmente pro Rückkehr.
+- Der ergänzende Navigationstest umfasste 22 WebKit-Rückkehrvorgänge einschließlich Sortierbedienung und Wechsel in eine neue Kategorie. Die bestehende History-/SEO-Prüfung umfasste 21 Szenarien und 182 Einzelvergleiche.
+
+**WebKitGTK-Langlauf.** Ein echter WebKitGTK-Browser lief im lokalen virtuellen Display mit 430 × 932 px. Vom sechsten Artikel an wurden 100 verschiedene Produkte nacheinander geöffnet. Einschließlich zusätzlicher Vorwärts-/Zurück-Wechsel kamen 111/111 Listen aus dem BFCache. Davon 100 mit einem reversiblen Impuls, übrige ohne. Maximaler Kartenversatz 0 CSS-px. Alle 222 Bildschirmstichproben auf Listen und Produktseiten enthielten sichtbaren Inhalt. Keine erfassten JavaScript-Fehler.
+
+In einer getrennten Kontrollreihe blieben bei den letzten 20 Rückkehrvorgängen 48 Karten im Dokument. Der proportionale Prozessspeicher (PSS) der WebKit-Prozesse betrug dabei 405–423 MiB, nach 0/15/30 Sekunden Ruhe 423/413/399 MiB. Diese Werte betreffen den lokalen Linux-Port. Eine Aussage über einen möglichen Leak im Safari-Grafikprozess auf iOS lässt sich daraus nicht ableiten.
+
+Ein erster WSL-Teststart hing und wurde beendet. Die abschließenden Linux-Läufe wurden vollständig wiederholt. Beim Bildvergleich führten unterschiedliche zuvor besuchte Listenseiten zu unterschiedlich warmen Browser-Caches. Die gepaarten Kontrollläufe verwenden daher denselben direkten Einstieg und warten auf das Ende der laufenden Übertragungen.
+
+**Transfer und Wiederholung.** `resources/js/cat.js`, `resources/js/cat.min.js`, `resources/asset-versions.json`, `resources/asset-manifest.json`, Kategorie-Assetreferenz in `resources/views/PageDesign/PageDesign.twig`, `tests/list_history_navigation.cjs`, `tests/list_history_grid.cjs`, `tests/fixtures/list_history_card.html` sowie beide Release Notes und diese Transferliste. Rasterprüfung im jeweiligen Checkout mit `node tests/list_history_navigation.cjs chromium grid` und `node tests/list_history_navigation.cjs webkit grid`. Für den Kaltlauf `O46_HISTORY_COLD=1` setzen. Die Prüfung verwendet einen lokalen HTTP-Server und installierte Browser. Keine Produktivabnahme dieses Bundles.
+
 ## V11 · Scrollposition und Browser-Verlauf · 3. Dezember 2026
 
 Lokaler Stand auf develop ab 48ef99a, Kategoriebundle v5 → v6. Betroffen sind das Kategoriebundle, die zwei Kategorie-Twigs und die generierte Asset-Referenz in PageDesign. Der Regressionstest liegt in tests/list_history_navigation.cjs.

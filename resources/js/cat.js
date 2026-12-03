@@ -564,7 +564,7 @@ $(document).on('click', '.linkabso', function () {
         });
     }
 
-    if (list) {
+    if (list?.querySelector('.post .cat-item[data-eg-item]')) {
         const feed = InfiniteScroll.data(list);
         const pages = feed?.scrollPages;
         // Chromium can snapshot the departing entry before pagehide on a
@@ -575,40 +575,98 @@ $(document).on('click', '.linkabso', function () {
         function positions() {
             try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) { return {}; }
         }
+        const pageNumber = path => Number(new URL(path, location.href).searchParams.get('page')) || 1;
         const anchor = positions()[entry] || history.state?.egListAnchor;
-        const card = anchor && /^\d+$/.test(anchor.item) && Number.isFinite(anchor.top)
+        const card = anchor && (!anchor.page || anchor.page === pageNumber(location.href)) &&
+            /^\d+$/.test(anchor.item) && Number.isFinite(anchor.top)
             ? list.querySelector('.cat-item[data-eg-item="' + anchor.item + '"]') : null;
-        let restoredY;
+        const navigation = performance.getEntriesByType('navigation')[0];
+        const traversal = navigation ? navigation.type === 'back_forward' : performance.navigation?.type === 2;
+        let holdThreshold = Boolean(anchor || traversal);
+        let rebuilding = Boolean(card && 'scrollRestoration' in history);
+        let restoredY, observer, repaintFrame, pulse;
+        let openedCard = card;
+        let departurePage = pageNumber(location.href), departureAnchor, departureWidth;
+        let shown = false, viewportReady = false;
+        const header = document.querySelector('header.main-header');
+        function visibleTop() {
+            const rect = header?.getBoundingClientRect();
+            return rect && rect.top <= 0 && rect.bottom < innerHeight ? Math.max(0, rect.bottom) : 0;
+        }
 
-        function pageAt(y) {
-            let index = 0;
-            while (index + 1 < pages.length && pages[index + 1].top <= y) index++;
-            return index;
+        function pageOf(post) {
+            let i = pages ? pages.length - 1 : 0;
+            while (i > 0) {
+                const first = pages[i].firstPost;
+                if (first === post || (first.compareDocumentPosition(post) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+                i--;
+            }
+            return i;
         }
         // Keep the address of the page at the top edge. A midpoint-based URL
         // can omit the first visible row when a browser has to rebuild the list.
         if (pages) {
-            feed.getClosestScrollPage = () => pages[pageAt(scrollY + 1)];
+            feed.on('append', (response, path, items) => {
+                if (items.length) pages[pages.length - 1].firstPost = items[0];
+            });
+            feed.getClosestScrollPage = () => {
+                const top = visibleTop() + 1;
+                let i = pages.length - 1;
+                while (i > 0 && pages[i].firstPost.getBoundingClientRect().top > top) i--;
+                return pages[i];
+            };
             // The bundled pagehide handler scrolls to a page-relative offset on
             // departure. It can change the card before Chromium records the entry.
             window.removeEventListener('pagehide', feed.unloadHandler);
         }
 
+        // A tap need not focus a link on iOS. Prefer the opened, visible item
+        // on the anchor page so a differently wrapped row still shows that product.
+        list.addEventListener('click', event => {
+            const link = event.target.closest('a.product-list[href]');
+            if (link) openedCard = link.closest('.cat-item[data-eg-item]');
+        }, true);
+        function visibleAnchor() {
+            const top = visibleTop();
+            let first, last, offset;
+            for (const post of list.children) {
+                const item = post.querySelector('.cat-item[data-eg-item]');
+                if (!item) continue;
+                const rect = item.getBoundingClientRect();
+                if (!rect.height || rect.right <= 0 || rect.left >= innerWidth || rect.bottom <= top) continue;
+                if (rect.top >= innerHeight) break;
+                if (!first) {
+                    first = item;
+                    offset = rect.top;
+                }
+                last = post;
+            }
+            if (!first) return null;
+            const start = pageOf(first.closest('.post'));
+            if (openedCard && list.contains(openedCard) && pageOf(openedCard.closest('.post')) === start) {
+                const rect = openedCard.getBoundingClientRect();
+                if (rect.height && rect.right > 0 && rect.left < innerWidth && rect.bottom > top && rect.top < innerHeight) {
+                    first = openedCard;
+                    offset = rect.top;
+                }
+            }
+            const url = new URL(pages?.[start].path || location.href, location.href);
+            url.searchParams.delete('quickViewItem');
+            return {url, data: {item: first.dataset.egItem, page: pageNumber(url), top: offset, following: pageOf(last) - start}};
+        }
+
         function savePosition(event) {
+            stopAdjustments();
+            shown = false;
             restoredY = scrollY;
-            if (card) history.scrollRestoration = 'auto';
-            const box = list.getBoundingClientRect();
-            const top = Math.max(0, Math.ceil(box.top));
-            const bottom = Math.min(innerHeight, box.bottom);
+            if (card && 'scrollRestoration' in history) history.scrollRestoration = 'auto';
             const state = {...history.state};
             delete state.egListAnchor;
-            const x = Math.max(0, box.left) + Math.min(box.width, innerWidth) / 2;
-            const post = bottom > top + 1 && document.elementsFromPoint(x, top + 1)
-                .map(el => el.closest('.post')).find(el => el && list.contains(el));
-            const first = post && post.querySelector('.cat-item[data-eg-item]');
-            const start = pages ? pageAt(scrollY + top + 1) : 0;
-            const end = pages ? pageAt(scrollY + bottom - 1) : start;
-            if (first) state.egListAnchor = {item: first.dataset.egItem, top: first.getBoundingClientRect().top, following: end - start};
+            const visible = visibleAnchor();
+            departureAnchor = visible?.data;
+            departureWidth = innerWidth;
+            departurePage = visible?.data.page || pageNumber(location.href);
+            if (visible) state.egListAnchor = visible.data;
             try {
                 const recent = positions();
                 delete recent[entry];
@@ -617,19 +675,20 @@ $(document).on('click', '.linkabso', function () {
             } catch (_) { /* The history entry still works when storage is disabled. */ }
             // A rebuilt viewport can straddle two pagination URLs. Start with the
             // page containing its top edge; the existing feed supplies the rest.
-            if (first && pages && pages[start] !== feed.scrollPage) {
-                const url = new URL(pages[start].path, location.href);
-                url.searchParams.delete('quickViewItem');
-                state.path = url.href;
-                history.replaceState(state, '', url.href);
+            if (visible && visible.url.href !== location.href) {
+                state.path = visible.url.href;
+                history.replaceState(state, '', visible.url.href);
             } else history.replaceState(state, '');
             if (!event.persisted && pages) feed.destroyHistory();
         }
         window.addEventListener('pagehide', savePosition, true);
 
-        function alignCard() {
-            const delta = card.getBoundingClientRect().top - anchor.top;
-            if (Math.abs(delta) > 1) window.scrollTo({top: scrollY + delta, behavior: 'instant'});
+        function alignCard(targetCard = card, offset = anchor.top) {
+            const rect = targetCard.getBoundingClientRect();
+            const top = visibleTop();
+            const target = offset >= innerHeight || offset + rect.height <= top ? top : offset;
+            const delta = rect.top - target;
+            if (Math.abs(delta) > 0.5) window.scrollTo({top: scrollY + delta, behavior: 'instant'});
             restoredY = scrollY;
         }
         if (feed) {
@@ -637,10 +696,71 @@ $(document).on('click', '.linkabso', function () {
             // Only a new position, or an explicit click on More, should load data.
             feed.off('scrollThreshold', feed.onScrollThresholdLoad);
             feed.on('scrollThreshold', function () {
-                if (restoredY === undefined || Math.abs(scrollY - restoredY) > 1) feed.onScrollThresholdLoad();
+                if (!holdThreshold && (restoredY === undefined || Math.abs(scrollY - restoredY) > 1)) feed.onScrollThresholdLoad();
             });
         }
-        if (card && 'scrollRestoration' in history) {
+        // A single, reversible one-pixel repaint on history traversal only.
+        // Keep the threshold closed through both frames; never undo a user scroll.
+        function resetPulse() {
+            if (pulse && scrollY === pulse.nudged) window.scrollTo({top: pulse.y, behavior: 'instant'});
+            pulse = null;
+        }
+        const inputEvents = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+        function stopAdjustments() {
+            cancelAnimationFrame(repaintFrame);
+            resetPulse();
+            observer?.disconnect();
+            rebuilding = false;
+            holdThreshold = false;
+            for (const type of inputEvents) window.removeEventListener(type, stopAdjustments, true);
+        }
+        function watchInput() {
+            for (const type of inputEvents) window.addEventListener(type, stopAdjustments, {capture:true, passive:true});
+        }
+        function finishRestore(cached) {
+            if (!shown || (!cached && !viewportReady)) return;
+            if (rebuilding) alignCard();
+            if (!cached && (!traversal || departurePage < 2)) {
+                restoredY = scrollY;
+                holdThreshold = false;
+                return;
+            }
+            holdThreshold = true;
+            watchInput();
+            function nudge() {
+                const y = scrollY;
+                const max = document.scrollingElement.scrollHeight - innerHeight;
+                if (max >= 1) {
+                    window.scrollBy({top: y + 1 <= max ? 1 : -1, behavior: 'instant'});
+                    pulse = {y, nudged: scrollY};
+                }
+                repaintFrame = requestAnimationFrame(() => {
+                    resetPulse();
+                    restoredY = scrollY;
+                    holdThreshold = false;
+                    if (!rebuilding) stopAdjustments();
+                });
+            }
+            // Let the browser paint the restored viewport first, including its
+            // native scroll and any newly visible lazy pictures after rotation.
+            repaintFrame = requestAnimationFrame(() => {
+                // A frozen document can resume in a different column layout.
+                // Keep native positioning unless that reflow hid the saved item.
+                if (cached && departureAnchor && departureWidth !== innerWidth) {
+                    const target = list.querySelector('.cat-item[data-eg-item="' + CSS.escape(departureAnchor.item) + '"]');
+                    const rect = target?.getBoundingClientRect();
+                    if (rect && (rect.top >= innerHeight || rect.bottom <= visibleTop())) alignCard(target, departureAnchor.top);
+                }
+                if (departurePage >= 2) repaintFrame = requestAnimationFrame(nudge);
+                else {
+                    restoredY = scrollY;
+                    holdThreshold = false;
+                    if (!rebuilding) stopAdjustments();
+                }
+            });
+        }
+        if (holdThreshold) watchInput();
+        if (rebuilding) {
             // A newly parsed document has different scroll coordinates. Prevent
             // the browser from applying the old absolute offset after this alignment.
             history.scrollRestoration = 'manual';
@@ -653,27 +773,43 @@ $(document).on('click', '.linkabso', function () {
             const reserve = following && requiredHeight > document.scrollingElement.scrollHeight;
             if (reserve) body.style.minHeight = Math.ceil(requiredHeight) + 'px';
             alignCard();
-            if (feed) {
-                // Only reconstruct pages which actually occupied the old viewport.
-                async function completeViewport() {
-                    try {
-                        for (let n = 0; n < anchor.following && feed.canLoad; n++) {
-                            const bottom = list.getBoundingClientRect().bottom;
-                            if (bottom >= innerHeight || Math.abs(scrollY - restoredY) > 1) break;
-                            const result = await feed.loadNextPage();
-                            if (!result?.items?.length || list.getBoundingClientRect().bottom <= bottom) break;
-                        }
-                    } finally {
-                        if (reserve) body.style.minHeight = oldMinHeight;
-                        if (Math.abs(scrollY - restoredY) <= 1) alignCard();
-                    }
-                }
-                if (following) completeViewport();
+            if (typeof ResizeObserver === 'function') {
+                observer = new ResizeObserver(() => {
+                    if (rebuilding && !pulse && Math.abs(scrollY - restoredY) <= 1) alignCard();
+                });
+                observer.observe(list);
+                observer.observe(body);
             }
+            // Only reconstruct pages which actually occupied the old viewport.
+            async function completeViewport() {
+                try {
+                    for (let n = 0; following && rebuilding && n < anchor.following && feed.canLoad; n++) {
+                        const bottom = list.getBoundingClientRect().bottom;
+                        if (bottom >= innerHeight || Math.abs(scrollY - restoredY) > 1) break;
+                        const result = await feed.loadNextPage();
+                        if (!result?.items?.length || list.getBoundingClientRect().bottom <= bottom) {
+                            // A failed or empty response cannot complete a straddling
+                            // viewport. Leave retries to the existing feed and user.
+                            rebuilding = false;
+                            observer?.disconnect();
+                            break;
+                        }
+                    }
+                } finally {
+                    if (reserve) body.style.minHeight = oldMinHeight;
+                    viewportReady = true;
+                    if (rebuilding) finishRestore(false);
+                }
+            }
+            completeViewport();
         }
-        if (card) window.addEventListener('pageshow', function (event) {
-            if (!event.persisted && Math.abs(scrollY - restoredY) <= 1) alignCard();
-        }, {once: true});
+        window.addEventListener('pageshow', event => {
+            shown = true;
+            if (event.persisted) finishRestore(true);
+            else if (rebuilding) finishRestore(false);
+            // If a former card disappeared, keep automatic pagination paused until
+            // interaction. The explicit More button always uses the existing feed.
+        });
     }
 
 

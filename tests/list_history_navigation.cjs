@@ -12,6 +12,17 @@ const matrix = fs.existsSync('resources/js/matrix.min.js');
 const cold = !!process.env.O46_HISTORY_COLD;
 const requests = [];
 let origin;
+// Rendered CategoryListItem fixture, real list wrappers and the category CSS from
+// this checkout. Only product identities, destinations and image bytes are local.
+const actualCard = fs.readFileSync(path.join(__dirname, 'fixtures/list_history_card.html'), 'utf8');
+const head = fs.readFileSync('resources/views/PageDesign/Partials/Head.twig', 'utf8');
+const categoryCss = head.match(/{% else %}\s*(<style>@font-face[\s\S]*?<\/style>)/)[1].replaceAll('{{ headThemePath }}', '');
+function listTags(fragment) {
+    const name = fragment ? 'CategoryItemContent' : 'CategoryItem';
+    const twig = fs.readFileSync('resources/views/Category/Item/' + name + '.twig', 'utf8');
+    return [twig.match(/<div class="category-product-list row"[^>]*>/)[0], twig.match(/<article class="post [^"]+">/)[0]];
+}
+const fullTags = listTags(false), fragmentTags = listTags(true);
 
 function asset(name) {
     return '<script src="/js/' + name + '.min.js" defer></script>';
@@ -24,15 +35,18 @@ function listPage(url) {
     next.searchParams.set('page', n + 1);
     next.searchParams.set('quickViewItem', 'true');
     const group = url.pathname === '/search/' ? 20000 : url.searchParams.has('facets') ? 10000 : 0;
+    const [listTag, postTag] = url.searchParams.has('quickViewItem') ? fragmentTags : fullTags;
     const cards = Array.from({length: 12}, (_, index) => {
         const order = url.searchParams.has('sorting') ? 11 - index : index;
         const id = group + (n - 1) * 12 + order + 1;
-        const body = archive ? archive.card(id, index) : '<div class="cat-item" data-eg-item="' + id + '"><a href="/pdp/' + id + '"><img loading="lazy" src="/photo.svg" width="160" height="160"> Artikel ' + id + '</a></div>';
-        return '<article class="post">' + body + '</article>';
+        const body = archive ? archive.card(id, index) : actualCard.replaceAll('ITEM', String(id)).replaceAll('/photo.svg', '/photo.svg?item=' + id);
+        return postTag + body + '</article>';
     });
-    return '<header style="height:' + (n === 1 ? 240 : 70) + 'px">Artikelliste' +
-        '<div class="eg-dropdown-sort"><ul><li><span data-eg-href="' + sorted.pathname + sorted.search.replaceAll('&','&amp;') + '">Preis aufsteigend</span></li></ul></div></header>' +
-        '<div class="category-product-list" data-eg-handler="initCatItemEvents" data-eg-event="load">' + cards.join('') + '</div>' +
+    return '<header class="main-header stickyhead" style="position:fixed;inset:0 0 auto;height:62px">Artikelliste</header>' +
+        '<div data-list-controls style="padding-top:64px;height:' + (n === 1 ? 240 : 70) + 'px">' +
+        '<div class="eg-dropdown-sort"><ul><li><span data-eg-href="' + sorted.pathname + sorted.search.replaceAll('&','&amp;') + '">Preis aufsteigend</span></li></ul></div></div>' +
+        '<section class="categoriegrid page-content container"><div class="row"><div class="col-12 category-paging-host">' +
+        listTag + cards.join('') + '</div></div></div></section>' +
         (n < 32 ? '<a class="pagination__next" href="' + next.pathname + next.search.replaceAll('&', '&amp;') + '">Weiter</a><button class="view-more-button">Weitere Artikel</button>' : '') +
         '<footer><a href="/neue-kategorie/">Neue Kategorie</a></footer>';
 }
@@ -53,14 +67,13 @@ function serve(req, res) {
     if (file === '/style.css') return send('text/css', fs.readFileSync('resources/css/main.min.css'));
     if (file.startsWith('/rest/')) return send('application/json', JSON.stringify({data: {basket: {itemQuantity: 0, itemSum: 0, itemWishListIds: []}}}));
     if (archive && file.includes('/item/images/')) return archive.image(file, res);
-    if (file === '/photo.svg') return send('image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#32679b"/><circle cx="320" cy="210" r="130" fill="#dfcebd"/></svg>');
+    if (file === '/photo.svg') return setTimeout(() => send('image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#32679b"/><circle cx="320" cy="210" r="130" fill="#dfcebd"/></svg>', 'no-store'), 180);
     if (!/^\/(?:alle-artikel|kategorie|search|pdp|neue-kategorie)\//.test(file)) { res.writeHead(404); return res.end(); }
     const pdp = file.startsWith('/pdp/');
     const gallery = '<article class="single"><div class="eg-gallery-frame"><a id="ItemImgZoom" class="MagicZoomPlus" href="/photo.svg"><img src="/photo.svg" width="480" height="360"></a></div></article>';
-    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css">' +
+    const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + categoryCss + '<link rel="stylesheet" href="/style.css">' +
         (archive ? archive.head(pdp, file) : '') +
-        '<style>.category-product-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.post{height:320px}.cat-item{height:100%}.post img{max-height:250px}footer{height:' +
-        (cold ? 40 : 500) + 'px}@media(min-width:1000px){.category-product-list{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></head><body>' +
+        '<style>footer{height:' + (cold ? 40 : 500) + 'px}</style></head><body>' +
         (pdp ? (archive ? archive.gallery(file) : gallery) + '<a href="/neue-kategorie/">Neue Kategorie</a>' : listPage(url)) +
         '<button id="totop">Top</button><script>window.activeLang="de";window.messageServiceTranslations={};addEventListener("load",()=>eGuardians.initialize());</script>' +
         '<script src="/js/jquery-3.7.1.min.js"></script><script src="/js/core.min.js" data-eg-magiczoom-src="/js/magiczoom.min.js"' +
@@ -213,10 +226,12 @@ async function run(browser, route, cycles) {
     try {
         browser = await (engine === 'webkit' ? webkit : chromium).launch(engine === 'webkit' ? (process.env.O46_WEBKIT_PAGE_CACHE ? {headless:false,args:['--enable-page-cache=true']} : {}) :
             {channel: 'chrome', ignoreDefaultArgs: cold ? [] : ['--disable-back-forward-cache']});
-        for (const [route, cycles] of [['/alle-artikel/', Number(repetitions)], ['/kategorie/?facets=155&sorting=sorting.price.avg_asc', 4], ['/search/?query=kappa&sorting=sorting.price.avg_desc', 3], ['/kategorie/', 2]]) {
+        if (profile === 'grid') {
+            result.grid = await require('./list_history_grid.cjs')(browser,origin,requests,cold,engine);
+        } else for (const [route, cycles] of [['/alle-artikel/', Number(repetitions)], ['/kategorie/?facets=155&sorting=sorting.price.avg_asc', 4], ['/search/?query=kappa&sorting=sorting.price.avg_desc', 3], ['/kategorie/', 2]]) {
             result.routes.push(await run(browser,route,cycles));
         }
-        console.log('PASS', engine, profile, result.routes.reduce((sum,r) => sum + r.rows.length,0), 'Zyklen');
+        console.log('PASS', engine, profile, result.grid?.length || result.routes.reduce((sum,r) => sum + r.rows.length,0), 'Rückkehrvorgänge');
     } catch(e) {result.error = e.stack; result.partial = e.progress; console.error(e.message.slice(0,2200)); process.exitCode = 1;}
     finally {
         if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(result,null,1));

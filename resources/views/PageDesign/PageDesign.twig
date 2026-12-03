@@ -785,7 +785,7 @@
             {% elseif currentTemplate in vuePages|keys or category.id in nojs %}
             {% elseif rendersItemGrid is defined and not rendersItemGrid %}
             {% elseif category.id or isSearch %}
-                {% set themePageScript = 'cat.min.js?v=6' %}
+                {% set themePageScript = 'cat.min.js?v=7' %}
             {% elseif isItem %}
                 {% set themePageScript = 'item.min.js?v=8' %}
 
