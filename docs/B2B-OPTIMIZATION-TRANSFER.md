@@ -26,6 +26,25 @@ Ein erster WSL-Teststart hing und wurde beendet. Die abschließenden Linux-Läuf
 
 **Transfer und Wiederholung.** `resources/js/cat.js`, `resources/js/cat.min.js`, `resources/asset-versions.json`, `resources/asset-manifest.json`, Kategorie-Assetreferenz in `resources/views/PageDesign/PageDesign.twig`, `tests/list_history_navigation.cjs`, `tests/list_history_grid.cjs`, `tests/fixtures/list_history_card.html` sowie beide Release Notes und diese Transferliste. Rasterprüfung im jeweiligen Checkout mit `node tests/list_history_navigation.cjs chromium grid` und `node tests/list_history_navigation.cjs webkit grid`. Für den Kaltlauf `O46_HISTORY_COLD=1` setzen. Die Prüfung verwendet einen lokalen HTTP-Server und installierte Browser. Keine Produktivabnahme dieses Bundles.
 
+### Erster sichtbarer Frame ohne BFCache · 3. Dezember 2026
+
+Beim kalten Zurückgehen von einer PDP in einen nachgeladenen Listenabschnitt kann der erste sichtbare Frame den Footer zeigen. Im lokalen B2C-Vergleich auf `develop` (7a82013, `cat.min.js` v7) übernahm der Browser zunächst die absolute Position aus der längeren Ursprungsliste. Das neu gelieferte Dokument begann mit Seite 2. Der bestehende Kartenanker stellte anschließend die richtige Karte wieder her.
+
+Im lokalen Prototyp stellte ein Inline-Skript im Kopf nur bei einer Verlaufsnavigation mit gültigem Anker für die aktuelle paginierte Liste auf `history.scrollRestoration = "manual"` um. Direkt nach dem servergerenderten Raster richtete ein zweiter Eingriff die Zielkarte aus. Eine Variante setzte den Modus bereits beim Verlassen des betreffenden Listeneintrags und gab die native Wiederherstellung beim BFCache-Treffer wieder frei. Beide Varianten ließen Direktaufrufe und den bestehenden Repaint-Code unangetastet.
+
+| Browser | Normale Übertragung, Ausgangsstand | Normale Übertragung, früher Eingriff | Gestaffeltes HTML, erster Paint | Gestaffeltes HTML, Karte ausgerichtet |
+|---|---|---|---:|---:|
+| Chromium | Footer | Zielkarte | 500 ms | 730 ms |
+| WebKit | Footer | Zielkarte | 18 ms | 608 ms |
+
+Die Zeiten laufen ab Navigationsbeginn. Bei vollständig angekommenem Raster zeigte die frühe Ausrichtung sofort die Zielkarte. Im gestaffelten Test malten beide Browser bereits den Listenanfang mit Testartikel 13, während die gespeicherte Karte 17 im DOM fehlte. Nach ihrer Ankunft verschob sich der sichtbare Ausschnitt. Auch das Umschalten beim Verlassen des Listeneintrags löste diesen Fall nicht. Ein früherer Listener kann die Abmessungen einer noch nicht gelieferten Karte nicht ermitteln.
+
+Je Theme wurden 18 kalte Rückkehrvorgänge mit dem eigenen Kategoriebundle, den Twig-Listenwrappern, der gerenderten Kartenfixture und Browser-Filmaufnahmen verglichen. Getestet wurden der Ausgangsstand und beide Prototypen bei regulärer Antwort, verzögerter Skriptlieferung und 600 ms Pause im HTML vor der Zielkarte. Chromium lief in den langsamen Profilen mit sechsfacher CPU-Drosselung, 150 ms Latenz und 190 KiB/s Download. WebKit lief mit verzögerter lokaler Lieferung ohne CPU-Emulation. Die Einzelzeiten sind Messwerte der lokalen Geräteprofile, keine Produktiv-Ladezeiten.
+
+In allen 18 Kaltläufen blieb der Endversatz unter einem CSS-Pixel. Der einmalige Repaint kehrte zur selben Position zurück. Auf dem geprüften Weg innerhalb von Seite 2 wurden keine Listenfragmente oder REST-/Suchservice-Aufrufe zur Wiederherstellung benötigt. Im nativen WebKitGTK-BFCache des beibehaltenen Stands ergaben 16/16 Rückkehrvorgänge 0 px Endversatz. Chromium bestätigte einen nativen Cachetreffer mit 0 px für den Ausgangsstand und einen weiteren für den Versuch mit Umstellung beim Verlassen.
+
+**Entscheidung für B2C.** Der bestehende Theme-Code bleibt auf v7. Die untersuchten schlanken Eingriffe erfüllen die Anforderung einer sprungfreien ersten Darstellung bei unvollständigem HTML nicht zuverlässig. Die Einschränkung bleibt offen. Der gesonderte Weißbildbefund auf dem physischen iPhone bleibt ebenfalls offen.
+
 ## V11 · Scrollposition und Browser-Verlauf · 3. Dezember 2026
 
 Lokaler Stand auf develop ab 48ef99a, Kategoriebundle v5 → v6. Betroffen sind das Kategoriebundle, die zwei Kategorie-Twigs und die generierte Asset-Referenz in PageDesign. Der Regressionstest liegt in tests/list_history_navigation.cjs.
