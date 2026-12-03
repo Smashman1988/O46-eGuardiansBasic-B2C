@@ -259,14 +259,18 @@
                             <a {% if galleryCount %}href="{{ mainImg.url }}"{% endif %} aria-label="{{ itemData | itemName }}" title="{{ itemData | itemName }}" id="ItemImgZoom" class="eg-pdp-photo {% if galleryCount %}MagicZoomPlus{% endif %}" data-options="zoomMode: off; transitionEffect: false; lazyZoom: true; cssClass: white-bg; textBtnClose: {{ trans('GuardiansBasic::Template.facetClose') }}; textBtnNext: {{ trans('GuardiansBasic::Template.galleryNext') }}; textBtnPrev: {{ trans('GuardiansBasic::Template.galleryPrevious') }}; textHoverZoomHint: ; textClickZoomHint: ; textExpandHint:    " data-mobile-options="zoomMode: off; textTouchZoomHint: ; textClickZoomHint: ; textExpandHint: ">
                                 {% if mainAvif %}
                                 <template data-eg-pdp-template data-width="{{ mainImg.width }}" data-height="{{ mainImg.height }}"><picture data-o46-pdp-picture><source type="image/avif"><img fetchpriority="high" width="560" height="560" alt="{{ itemData | itemName }}" title="{{ itemData | itemName }}"></picture></template>
-                                <script>window.o46MountPdpPhoto(document.currentScript.previousElementSibling);</script>
-                                <noscript><picture>
-                                    {% if mainImg.url matches articlePhotoPattern and '/full/' in mainImg.url %}
-                                    <source media="(min-width: 1500px), (min-width: 1200px) and (min-resolution: 1.5dppx)" type="image/avif" srcset="{{ mainImg.url }}.avif">
-                                    <source media="(min-width: 1500px), (min-width: 1200px) and (min-resolution: 1.5dppx)" srcset="{{ mainImg.url }}">
-                                    {% endif %}
-                                    <source type="image/avif" srcset="{{ mainAvif }}"><img fetchpriority="high" src="{{ mainImg.urlMiddle }}" width="560" height="560" alt="{{ itemData | itemName }}">
-                                </picture></noscript>
+                                <script>if (window.o46MountPdpPhoto && document.documentElement.classList.contains('eg-responsive-photos')) window.o46MountPdpPhoto(document.currentScript.previousElementSibling);</script>
+                                <picture data-eg-pdp-original>
+                                    {% set width = mainImg.width|default(0) %}
+                                    {% set height = mainImg.height|default(0) %}
+                                    {% set middleWidth = width and height ? max(1, (width * min(1, 560 / max(width, height)))|round) : 560 %}
+                                    {% set fullWidth = width and height ? (width * min(1, 1800 / width, 1600 / height))|round : 1800 %}
+                                    <img loading="lazy" fetchpriority="high" src="{{ mainImg.urlMiddle }}"
+                                         {% if mainImg.url matches articlePhotoPattern and '/full/' in mainImg.url and fullWidth > middleWidth %}
+                                         srcset="{{ mainImg.urlMiddle }} {{ middleWidth }}w, {{ mainImg.url }} {{ fullWidth }}w"
+                                         sizes="(min-width: 1848px) 715px, (min-width: 768px) calc(41.6667vw - 55px), calc(100vw - 20px)"
+                                         {% endif %} width="560" height="560" alt="{{ itemData | itemName }}">
+                                </picture>
                                 {% else %}<img fetchpriority="high" {% if galleryCount %}src="{{ mainImg.urlMiddle }}"{% endif %} alt="{{ itemData | itemName }}" title="{{ itemData | itemName }}"  width="560px" height="560px">{% endif %}
                             </a>
                             {# Modeldaten zwischenspeichern – nur ein Loop! #}

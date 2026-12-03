@@ -16,6 +16,9 @@
 {% set smallWidth = max(1, (min(300, originalEdge) * ratio)|round) -%}
 {% set largeWidth = max(2, (min(560, originalEdge) * ratio)|round) -%}
 {% set hasLarger = middle is not empty and middle != preview and originalEdge > 300 -%}
+{# Only the shop's canonical Middle path identifies its Full sibling. Bound the descriptor by the original and the Full box. #}
+{% set fullWidth = width > 0 and height > 0 ? (width * min(1, 1800 / width, 1600 / height))|round : 0 -%}
+{% set full = hasLarger and middle == preview|replace({'/preview/':'/middle/'}) and fullWidth > largeWidth * 1.25 and middle matches '~^(?:https:)?//(?:cdn02[.]outlet46[.]de|cdn02[.]plentyone[.]com/gesikq7l45vs)/item/images/[0-9]+/middle/[^?#]+[.](?:jpe?g|png)$~iD' ? middle|replace({'/middle/':'/full/'}) : '' -%}
 {% set originals = preview ~ ' ' ~ smallWidth ~ 'w' ~ (hasLarger ? ', ' ~ middle ~ ' ' ~ largeWidth ~ 'w' : '') -%}
 {% set avifPattern = '/[.](?:jpe?g|png)$/iD' -%}
 {% set canUseAvif = '?' not in preview and '#' not in preview and preview matches avifPattern and
@@ -23,12 +26,12 @@
 {% set modern = preview ~ '.avif ' ~ smallWidth ~ 'w' ~ (hasLarger ? ', ' ~ middle ~ '.avif ' ~ largeWidth ~ 'w' : '') -%}
 {% set gridSizes = fourColumns|default(false) ? '(min-width: 1200px) calc(25vw - 20px)' : '(min-width: 1200px) calc(16.6667vw - 20px)' -%}
 {% set sizes = (eager|default(false) ? '' : 'auto, ') ~ gridSizes ~ ', (min-width: 768px) calc(25vw - 20px), calc(50vw - 12px)' -%}
-<picture data-eg-card-photo data-photo-width="{{ width }}" data-photo-height="{{ height }}" class="lozad{% if crossSelling|default(false) %} text-center{% endif %}">
+<picture data-eg-card-photo style="display:none"{% if full %} data-full="{{ full }}" data-full-width="{{ fullWidth }}"{% endif %} data-photo-width="{{ width }}" data-photo-height="{{ height }}" class="lozad{% if crossSelling|default(false) %} text-center{% endif %}">
 {% if canUseAvif %}<source type="image/avif" data-srcset="{{ modern }}">{% endif %}
 <img data-srcset="{{ originals }}" data-src="{{ preview }}" decoding="async"{% if priority|default(false) %} fetchpriority="high"{% endif %}{% if crossSelling|default(false) %} class="card-img-top" style="height:auto" width="{{ width ?: 300 }}" height="{{ height ?: 300 }}"{% else %} width="225" height="300" title="{{ label }}"{% endif %} alt="{{ label }}">
 </picture>
+{# Always-parsed native original. Browsers with native lazy loading skip it while hidden. #}
+<picture data-eg-card-original><img loading="lazy" sizes="{{ sizes }}" srcset="{{ originals }}" src="{{ preview }}" width="225" height="300" alt="{{ label }}"{% if crossSelling|default(false) %} class="card-img-top" style="height:auto"{% endif %}></picture>
 {%- if eager|default(false) or minViewport|default(0) -%}
-<script>window.o46ActivateCard(document.currentScript.previousElementSibling, {{ minViewport|default(0) }});</script>
+<script>if (window.o46ActivateCard) window.o46ActivateCard(document.currentScript.previousElementSibling.previousElementSibling, {{ minViewport|default(0) }});</script>
 {%- endif -%}
-{# Without a script, a broken AVIF cannot be retried. Use the responsive originals. #}
-<noscript><picture><img {% if not eager|default(false) %}loading="lazy"{% endif %} sizes="{{ sizes }}" srcset="{{ originals }}" src="{{ preview }}" width="225" height="300" alt="{{ label }}"{% if crossSelling|default(false) %} class="card-img-top" style="height:auto"{% endif %}></picture></noscript>

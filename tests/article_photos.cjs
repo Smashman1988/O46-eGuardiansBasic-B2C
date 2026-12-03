@@ -9,11 +9,11 @@ const avif = Buffer.from('AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQ
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAIUlEQVR4nGP8//8/Q7Rm81IGHIAxSqMJpyQIMOGTpJMCAJtsBl05oUC0AAAAAElFTkSuQmCC', 'base64');
 const assets = path.resolve(__dirname, '../resources/js');
 
-async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle') {
+async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle', photo = [0, 0], frameHeight = width, saveData = false) {
     const views = path.join(assets, '../views');
     const template = fs.readFileSync(path.join(views, 'Item/SingleItem.twig'), 'utf8');
     const layout = fs.readFileSync(path.join(views, 'PageDesign/PageDesign.twig'), 'utf8');
-    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const script = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
     const preload = template.match(/<link as="image" data-eg-photo-preload[^>]+>/)[0];
     const reads = [];
     const server = http.createServer((request, response) => {
@@ -23,10 +23,11 @@ async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle'
             const head = preload.replace('{{ mainImg.urlMiddle }}', original)
                 .replace(/{{ mainImg.url matches articlePhotoPattern [^}]*}}/, base + '/full.png');
             const mount = template.match(/<template data-eg-pdp-template[\s\S]*?<\/script>/)[0]
+                .replace('{{ mainImg.width }}', String(photo[0])).replace('{{ mainImg.height }}', String(photo[1]))
                 .replace(/{{[^}]*}}/g, '');
             response.writeHead(200, {'Content-Type': 'text/html'});
             return response.end('<!doctype html><head>' + head + script + '</head><body>' +
-                '<div class="eg-gallery-frame" style="width:' + width + 'px;height:' + width + 'px">' + mount + '</div>');
+                '<div class="eg-gallery-frame" style="width:' + width + 'px;height:' + frameHeight + 'px">' + mount + '</div>');
         }
         if (!/^\/(?:middle|full)\.png(?:\.avif)?$/.test(request.url)) {
             response.writeHead(204);
@@ -34,17 +35,21 @@ async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle'
         }
         reads.push(request.url);
         const useModern = request.url.endsWith('.avif');
-        response.writeHead(mode === 'missing' && useModern ? 404 : 200, {
+        response.writeHead(mode === 'broken-tier' && request.url.startsWith('/full') || mode === 'missing' && useModern ? 404 : 200, {
             'Content-Type': useModern ? 'image/avif' : 'image/png',
             'Cache-Control': 'public,max-age=3600'
         });
         if (useModern && mode === 'corrupt') return response.end('invalid AVIF');
-        if (useModern && mode === 'missing') return response.end();
+        if (mode === 'broken-tier' && request.url.startsWith('/full') || useModern && mode === 'missing') return response.end();
         response.end(useModern ? avif : png);
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const page = await browser.newPage({deviceScaleFactor: dpr});
     try {
+        if (saveData) {
+            const session = await page.context().newCDPSession(page);
+            await session.send('Emulation.setDataSaverOverride', {dataSaverEnabled: true});
+        }
         if (mode === 'disabled') {
             const session = await page.context().newCDPSession(page);
             await session.send('Emulation.setDisabledImageTypes', {imageTypes: ['avif']});
@@ -55,7 +60,7 @@ async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle'
             return img.naturalWidth === 8 && document.querySelector('link[rel=preload]')?.href === img.currentSrc;
         }, null, {timeout: 5000});
         const chosen = '/' + tier + '.png';
-        const expected = mode === 'supported' ? [chosen + '.avif'] :
+        const expected = mode === 'broken-tier' ? [chosen + '.avif', chosen, '/middle.png'] : mode === 'supported' ? [chosen + '.avif'] :
             mode === 'disabled' ? [chosen] : [chosen + '.avif', chosen];
         assert.deepEqual(reads, expected, mode);
     } finally {
@@ -66,7 +71,7 @@ async function checkPreload(browser, mode, width = 370, dpr = 1, tier = 'middle'
 
 async function checkCardSlots(browser) {
     const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
-    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const script = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
     const page = await browser.newPage({viewport: {width: 2560, height: 900}, deviceScaleFactor: 1});
     try {
         const reads = [];
@@ -87,6 +92,54 @@ async function checkCardSlots(browser) {
     } finally { await page.close(); }
 }
 
+// Verify native markup in browsers that can parse HTML but cannot run the image code.
+async function checkNativeImages(browser, markup, script, core) {
+    for (const entry of ['category', 'recommendation']) {
+        for (const mode of ['off', 'policy', 'syntax', 'no-matchMedia', 'no-lazy', 'core-failed', 'late-core', 'cached-head', 'no-observer']) {
+            const page = await browser.newPage({viewport:{width:430,height:932}, deviceScaleFactor:3, javaScriptEnabled:mode !== 'off'});
+            const reads = [];
+            try {
+                if (mode === 'no-matchMedia') await page.addInitScript(() => { window.matchMedia = undefined; });
+                if (mode === 'no-lazy') await page.addInitScript(() => { delete HTMLImageElement.prototype.loading; });
+                const head = mode === 'cached-head'
+                    ? '<script>window.o46ActivateCard=function(p){if(p.offsetWidth)p.querySelector("img").src=p.querySelector("img").dataset.src};window.o46MountPdpPhoto=function(){throw Error("old mount must remain idle")}</script>'
+                    : mode === 'syntax' ? script.replace('(function () {', '(function ( { !') : script;
+                const startLazy = mode === 'no-observer'
+                    ? 'window.eGuardians={events:{}};O46Core.lazyImages.call(window);'
+                    : 'if(window.O46Core){O46Core.lazyImages.call(window);lozad().observe();}';
+                const origin = 'https://cdn02.plentyone.com/gesikq7l45vs/item/images/2352009/';
+                await page.route('**/*', route => {
+                    const url = new URL(route.request().url());
+                    if (url.pathname === '/') {
+                        const policy = mode === 'policy' ? {'Content-Security-Policy':"script-src 'none'"} : {};
+                        return route.fulfill({headers:policy, contentType:'text/html', body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+
+                            '<link as="image" data-eg-photo-preload data-original="'+origin+'middle/kappa.jpg" data-full="'+origin+'full/kappa.jpg">'+head+
+                            '<div class="eg-gallery-frame" style="width:410px;height:410px"><a id="ItemImgZoom">'+markup._pdp+'</a></div>'+
+                            '<style>section{width:205px}section img{display:block;width:100%;height:230px;object-fit:contain}</style><section>'+markup.png[entry]+'</section><script src="/core.js"></script><script>'+startLazy+'</script>'});
+                    }
+                    if (url.pathname === '/core.js') return ['core-failed','late-core'].includes(mode) ? route.abort() : route.fulfill({contentType:'text/javascript',body:core});
+                    if (!url.pathname.includes('/item/images/')) return route.abort();
+                    reads.push(url.pathname);
+                    return route.fulfill({contentType:url.pathname.endsWith('.avif')?'image/avif':'image/png',body:url.pathname.endsWith('.avif')?avif:png});
+                });
+                await page.goto('https://fixture.test/');
+                for (const parent of ['#ItemImgZoom','section']) {
+                    await page.locator(parent).scrollIntoViewIfNeeded();
+                    await page.waitForFunction(sel => Array.from(document.querySelectorAll(sel+' img')).some(i =>
+                        i.getClientRects().length && i.complete && i.naturalWidth > 0), parent, {timeout:4000});
+                }
+                if (mode === 'late-core') {
+                    await page.addScriptTag({content:core});
+                    await page.evaluate(() => { O46Core.lazyImages.call(window); lozad().observe(); });
+                    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                }
+                assert.equal(reads.length, 2, entry+' / '+mode+' '+reads.join(', '));
+                if (!['core-failed','late-core','no-observer'].includes(mode)) assert.ok(reads.every(url => !url.endsWith('.avif')), mode);
+            } finally { await page.close(); }
+        }
+    }
+}
+
 // O46_TWIG_AUTOLOAD points to the same Twig 2/3 autoloader as card_image_loading.php.
 async function checkProjectedCards(browser) {
     const root = path.join(__dirname, '..');
@@ -95,18 +148,23 @@ async function checkProjectedCards(browser) {
         ['tests/card_image_loading.php', autoload, '--responsive-photos'], {cwd: root, encoding: 'utf8'});
     const markup = JSON.parse(fixture);
     const layout = fs.readFileSync(path.join(assets, '../views/PageDesign/PageDesign.twig'), 'utf8');
-    const script = layout.match(/<script data-eg-article-image-format>[\s\S]*?<\/script>/)[0];
+    const script = layout.match(/<style data-eg-photo-baseline>[\s\S]*?<\/script>/)[0];
     const core = fs.readFileSync(path.join(assets, 'core.min.js'), 'utf8');
     const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJsAaGP/2Q==', 'base64');
     let checked = 0;
-    async function check(entry, product, width, dpr, mode, tier) {
-        const description = [entry, product, width, dpr, mode, tier].join(' / ');
+    async function check(entry, product, width, dpr, mode, tier, connection = 'fast') {
+        const description = [entry, product, width, dpr, mode, tier, connection].join(' / ');
         const page = await browser.newPage({viewport: {width, height: 900}, deviceScaleFactor: dpr, javaScriptEnabled: mode !== 'noscript'});
         const reads = [];
         const previewImage = {kappa:'Kappa-Sport-Slip-5er-Mix-Deal.jpg', alias:'Kappa-Sport-Slip-5er-Mix-Deal.jpg',
             png:'LA-GEAR-Damen-Hose-Beige-Mahagoni-Rosa.png', previous:'-B--SOLAR-GARTENKERZE-Modell-1-Pink.jpg'}[product];
         const expected = '/' + tier + '/' + (product === 'alias' && tier === 'middle' ? 'projected-' : '') + previewImage;
         try {
+            if (connection) {
+                await page.addInitScript(flag => Object.defineProperty(navigator, 'connection', {value: {
+                    effectiveType: flag === 'slow' ? '3g' : '4g', saveData: flag === 'save', downlink: flag === 'limited' ? 1.6 : flag === 'slow4g' ? 2.1 : 10
+                }}), connection);
+            }
             if (mode === 'disabled') {
                 const session = await page.context().newCDPSession(page);
                 await session.send('Emulation.setDisabledImageTypes', {imageTypes:['avif']});
@@ -125,12 +183,13 @@ async function checkProjectedCards(browser) {
                         '@media(max-width:767px){.slot img{height:205px}}';
                     return route.fulfill({contentType:'text/html', body:'<!doctype html><style>'+css+'</style>'+script+
                         '<body><div style="height:'+(lazy ? '2000px' : '0')+'"></div><div class="slot">'+
-                        (entry === 'infinite' ? '' : html)+'</div></body>'});
+                        (entry === 'infinite' ? '' : html)+'</div><script src="/core.js"></script><script>window.O46Core.lazyImages.call(window); window.lozad().observe();</script></body>'});
                 }
+                if (url.pathname === '/core.js') return route.fulfill({contentType:'text/javascript',body:core});
                 reads.push([route.request().method(), url.pathname]);
                 if (!url.pathname.includes('/item/images/')) return route.abort();
                 const modern = url.pathname.endsWith('.avif');
-                const status = mode === 'both-missing' ? 404 : modern && ['404','500'].includes(mode) ? Number(mode) : 200;
+                const status = mode === 'both-missing' || mode === 'broken-tier' && !url.pathname.includes('/preview/') ? 404 : modern && ['404','500'].includes(mode) ? Number(mode) : 200;
                 let body = modern ? avif : url.pathname.endsWith('.png') ? png : jpeg;
                 if (status !== 200 || modern && mode === 'corrupt') body = Buffer.from('not an image');
                 if (modern && mode === 'decode') body = avif.subarray(0, 40);
@@ -140,15 +199,14 @@ async function checkProjectedCards(browser) {
             await page.goto('https://fixture.test/');
             if (entry === 'infinite') await page.locator('.slot').evaluate((e, source) => e.insertAdjacentHTML('beforeend', source), html);
             if (mode !== 'noscript') {
-                await page.addScriptTag({content: core});
-                await page.evaluate(() => { window.O46Core.lazyImages.call(window); window.lozad().observe(); });
+                await page.evaluate(() => window.lozad().observe());
             }
             if (lazy) {
                 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                 assert.deepEqual(reads, [], description + ' before intersection');
                 await page.locator('.slot').scrollIntoViewIfNeeded();
             }
-            const visible = mode === 'noscript' ? '.slot noscript img' : '.slot img';
+            const visible = mode === 'noscript' ? '.slot [data-eg-card-original] img' : '.slot picture:first-of-type img';
             await page.waitForFunction(({visible,mode}) => {
                 const img = document.querySelector(visible);
                 return img && img.complete && (mode === 'both-missing'
@@ -160,9 +218,11 @@ async function checkProjectedCards(browser) {
                 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             }
             const current = await page.locator(visible).evaluate(img => img.currentSrc);
-            const suffix = mode === 'supported' ? expected + '.avif' : expected;
+            const retryPreview = ['both-missing','broken-tier'].includes(mode) && tier !== 'preview';
+            const suffix = retryPreview ? '/preview/' + previewImage : mode === 'supported' ? expected + '.avif' : expected;
             assert.ok(new URL(current).pathname.endsWith(suffix), description + ' ' + current);
             const expectedReads = ['supported','disabled','noscript'].includes(mode) ? [suffix] : [expected + '.avif', expected];
+            if (retryPreview) expectedReads.push(suffix);
             assert.deepEqual(reads.map(([method,p]) => [method, p.split('/').slice(-2).join('/')]),
                 expectedReads.map(p => ['GET',p.slice(1)]), description);
             checked++;
@@ -177,6 +237,13 @@ async function checkProjectedCards(browser) {
         }
     }
     for (const entry of ['category','infinite']) {
+        await check(entry, 'png', 2560, 3, 'supported', 'full');
+        await check(entry, 'png', 2560, 3, 'supported', 'middle', 'slow');
+        await check(entry, 'png', 2560, 3, 'supported', 'middle', 'limited');
+        await check(entry, 'png', 2560, 3, 'supported', 'middle', 'slow4g');
+        await check(entry, 'png', 2560, 3, 'supported', 'middle', 'save');
+        await check(entry, 'png', 3840, 3, 'supported', 'full');
+        await check(entry, 'png', 3840, 3, '404', 'full');
         for (const [width,tier] of [[1440,'preview'],[3840,'middle']]) {
             for (const product of ['kappa','png']) {
                 for (const mode of ['disabled','404','500','corrupt','decode']) await check(entry, product, width, 1, mode, tier);
@@ -187,8 +254,11 @@ async function checkProjectedCards(browser) {
     await check('home','previous',3840,1,'supported','middle');
     await check('v427','kappa',1440,1,'404','preview');
     await check('category','kappa',3840,1,'both-missing','middle');
+    await check('infinite','png',3840,3,'broken-tier','full');
     await check('infinite','png',1440,1,'both-missing','preview');
     await check('category','png',3840,1,'noscript','middle');
+    await checkNativeImages(browser, markup, script, core);
+    console.log('18 native image scenarios PASS (card and PDP in each)');
     return checked;
 }
 
@@ -245,11 +315,19 @@ async function checkProjectedCards(browser) {
         await checkPreload(browser, 'supported', 715, 1, 'full');
         await checkPreload(browser, 'supported', 545, 1, 'middle');
         await checkPreload(browser, 'supported', 545, 2, 'full');
-        await checkPreload(browser, 'supported', 370, 3, 'middle');
+        await checkPreload(browser, 'supported', 370, 3, 'full');
+        await checkPreload(browser, 'supported', 410, 3, 'full');
+        await checkPreload(browser, 'supported', 300, 2, 'middle');
+        await checkPreload(browser, 'missing', 410, 3, 'full');
+        await checkPreload(browser, 'broken-tier', 410, 3, 'full');
+        await checkPreload(browser, 'supported', 410, 3, 'middle', [1800, 1600], 512, true);
+        await checkPreload(browser, 'supported', 745, 2, 'full', [1800, 1600], 812, true);
+        await checkPreload(browser, 'supported', 410, 3, 'middle', [320, 480]);
+        await checkPreload(browser, 'supported', 800, 2, 'middle', [700, 1600], 240);
         await checkPreload(browser, 'missing', 1012, 1, 'full');
         await checkCardSlots(browser);
         const projected = await checkProjectedCards(browser);
         console.log(projected + ' projected storefront card cases PASS');
-        console.log('14 article-image cases PASS (4 livesearch, 9 PDP and 1 container resize on a wide viewport)');
+        console.log('22 article-image cases PASS (4 livesearch, 17 PDP and 1 container resize on a wide viewport)');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

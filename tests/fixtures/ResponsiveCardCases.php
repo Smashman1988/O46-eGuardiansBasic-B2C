@@ -51,10 +51,15 @@ foreach ([
             'currentPage'=>$entry === 'infinite' ? 2 : 1, 'searchString'=>$entry === 'search' ? 'Kappa' : ''];
         $html = $twig->render($theme.'::'.$template, $params);
         // Keep the picture and its parser-time activation script. Omit unrelated page controls.
-        imageCheck(preg_match('~<picture\b[^>]*>.*?</picture>(?:\s*<script>window\.o46ActivateCard\(.*?</script>)?\s*(?:<noscript>.*?</noscript>)?~s', $html, $m) === 1,
+        imageCheck(preg_match('~<picture\b[^>]*>.*?</picture>\s*<picture data-eg-card-original>.*?</picture>(?:\s*<script>.*?</script>)?~s', $html, $m) === 1,
             "Missing picture for $entry/$case");
         $output[$case][$entry] = $m[0];
     }
 }
+// Render the same native PDP fallback and its parser-time activation used by the shop.
+$single = file_get_contents($views.'/Item/SingleItem.twig');
+imageCheck(preg_match('~<template data-eg-pdp-template.*?<picture data-eg-pdp-original>.*?</picture>~s', $single, $part) === 1, 'Missing PDP original');
+$photo = ['width'=>1800, 'height'=>1600, 'url'=>$base.'2352009/full/kappa.jpg', 'urlMiddle'=>$base.'2352009/middle/kappa.jpg'];
+$output['_pdp'] = $twig->createTemplate($part[0])->render(['mainImg'=>$photo,'articlePhotoPattern'=>'~[.]jpg$~','itemData'=>$products[0]['data']]);
 echo json_encode($output, JSON_THROW_ON_ERROR);
 

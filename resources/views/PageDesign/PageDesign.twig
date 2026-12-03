@@ -174,9 +174,19 @@
         {% include getPartial('head') %}
         {% if isWishListPage %}{% include "GuardiansBasic::WishList.Components.Style" %}{% endif %}
         {{ renderedPartialHead|raw }}
-        <noscript><style>picture[data-eg-card-photo]{display:none!important}.eg-pdp-photo>noscript,.cat-item-image a>noscript{display:contents}</style></noscript>
+        <style data-eg-photo-baseline>
+            .eg-responsive-photos picture[data-eg-card-photo]{display:block!important}
+            html:not(.eg-responsive-photos) picture[data-eg-card-photo],
+            .eg-responsive-photos [data-eg-card-original],
+            [data-eg-photo-mounted] [data-eg-pdp-original]{display:none!important}
+            .eg-native-lazy [data-eg-card-photo]:not([data-eg-active]){display:none!important}
+            .eg-native-lazy [data-eg-card-photo]:not([data-eg-active]) + [data-eg-card-original]{display:contents!important}
+        </style>
         <script data-eg-article-image-format>
         (function () {
+            // The original IMG remains native when this script is blocked, cannot parse or lacks a required API.
+            if (!window.HTMLPictureElement || !('loading' in HTMLImageElement.prototype) ||
+                !window.Promise || !window.matchMedia || !('content' in document.createElement('template'))) return;
             let result;
             const select = window.o46SelectArticleAvif = function () {
                 if (result) return result;
@@ -197,17 +207,21 @@
                 });
                 return result;
             };
-            // Measure the actual gallery, including a constrained product column. Phones
-            // keep Middle even at high DPR to avoid a Full transfer for a small slot.
+            // Respect an explicit data-saving preference when deciding whether to offer Full.
+            function photoDensity() {
+                return navigator.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches
+                    ? 1 : window.devicePixelRatio || 1;
+            }
+            // Compare the fitted image with the Middle raster in device pixels.
             window.o46LargePdpPhoto = function (frame, width, height) {
                 if (!frame) return false;
                 const box = frame.getBoundingClientRect();
-                if (box.width < 480 || !box.height || (width > 0 && height > 0 && Math.max(width, height) <= 560)) return false;
+                if (!box.width || !box.height || (width > 0 && height > 0 && Math.max(width, height) <= 560)) return false;
                 const edge = width > 0 && height > 0
                     ? Math.min(box.width / width, box.height / height) * Math.max(width, height)
                     : box.width;
                 // A few percent of upscaling do not warrant the jump from Middle to Full.
-                return edge * (window.devicePixelRatio || 1) > 560 * 1.1;
+                return edge * photoDensity() > 560 * 1.1;
             };
             // Eager cards and cards revealed by the existing lazy observer use
             // the same measured object-fit slot, including in embedded shop widgets.
@@ -220,14 +234,28 @@
                 const width = w > 0 && h > 0 && box.height > 0 && getComputedStyle(img).objectFit === 'contain'
                     ? Math.min(box.width, box.height * w / h) : box.width;
                 const size = Math.ceil(width) + 'px';
-                if (img.sizes === size) return;
                 const source = picture.querySelector('source');
+                const full = picture.dataset.full;
+                const middleWidth = 560 * Math.min(1, w / h);
+                // Offer Full only when Middle would be enlarged by more than 25%.
+                const connection = navigator.connection;
+                // A browser can report 4G even on a 1.6 Mbit/s connection.
+                const slow = ['slow-2g', '2g', '3g'].includes(connection?.effectiveType) ||
+                    (connection?.downlink > 0 && connection.downlink <= 2.5);
+                const upgrade = full && width * (slow ? 1 : photoDensity()) > middleWidth * 1.25;
+                if (img.sizes === size && !upgrade) return;
+                if (upgrade) {
+                    const descriptor = ' ' + picture.dataset.fullWidth + 'w';
+                    img.dataset.srcset += ', ' + full + descriptor;
+                    if (source) source.dataset.srcset += ', ' + full + '.avif' + descriptor;
+                    delete picture.dataset.full;
+                }
                 if (source) {
                     source.sizes = size;
-                    if (!source.srcset) source.srcset = source.dataset.srcset;
+                    if (upgrade || !source.srcset) source.srcset = source.dataset.srcset;
                 }
                 img.sizes = size;
-                if (!img.srcset && img.dataset.srcset) img.srcset = img.dataset.srcset;
+                if ((upgrade || !img.srcset) && img.dataset.srcset) img.srcset = img.dataset.srcset;
                 if (!img.hasAttribute('src')) img.src = img.dataset.src;
             }
             const cards = window.ResizeObserver && new ResizeObserver(function (entries) {
@@ -239,19 +267,50 @@
             window.o46ActivateCard = function (picture, minViewport) {
                 if (!picture?.hasAttribute('data-eg-card-photo') ||
                     (minViewport && !matchMedia('(min-width: ' + minViewport + 'px)').matches)) return;
+                // If the deferred bundle arrived after the native fallback, keep the visible original.
+                if (document.documentElement.classList.contains('eg-native-lazy') &&
+                    !picture.hasAttribute('data-eg-active') && picture.nextElementSibling?.hasAttribute('data-eg-card-original')) return;
+                picture.setAttribute('data-eg-active', '');
                 if (cards) cards.observe(picture.querySelector('img'));
                 else sizeCard(picture);
             };
+            function watchCardDensity() {
+                const density = matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)');
+                density.addEventListener?.('change', function () {
+                    document.querySelectorAll('picture[data-eg-card-photo][data-full] img[sizes]').forEach(img => sizeCard(img.parentElement));
+                    watchCardDensity();
+                }, {once: true});
+            }
+            watchCardDensity();
             document.addEventListener('error', function (event) {
                 const img = event.target;
-                if (img.tagName !== 'IMG' || !img.currentSrc.toLowerCase().endsWith('.avif')) return;
+                if (img.tagName !== 'IMG' || !img.currentSrc) return;
                 const picture = img.parentElement;
                 if (!picture?.matches('picture[data-eg-card-photo], .cat-item a.product-list > picture, .crossselling-item a > picture')) return;
+                if (!img.currentSrc.toLowerCase().endsWith('.avif')) {
+                    // If the high-resolution original is also missing, try the known Preview once.
+                    if (picture.hasAttribute('data-eg-card-photo') && img.dataset.src && img.currentSrc !== img.src && !img.dataset.originalRetry) {
+                        img.dataset.originalRetry = '1';
+                        img.removeAttribute('srcset');
+                        img.src = img.dataset.src;
+                    }
+                    return;
+                }
                 // Keep the original srcset and sizes: the browser retries the same tier.
                 // Removing the failed source once also handles decode errors without retry loops.
                 picture.querySelectorAll('source[type="image/avif"]').forEach(source => source.remove());
                 if (!img.getAttribute('src') && img.dataset.src) img.src = img.dataset.src;
             }, true);
+            document.documentElement.classList.add('eg-responsive-photos');
+            window.addEventListener('load', function () {
+                // PageDesign starts the page's actual Lozad observer in a later load listener.
+                setTimeout(function () {
+                    const events = window.eGuardians?.events;
+                    if (!window.O46Core?.installed?.lazyImages || (events && !events.lazyObserver)) {
+                        document.documentElement.classList.add('eg-native-lazy');
+                    }
+                }, 0);
+            }, {once: true});
             const preload = document.querySelector('link[data-eg-photo-preload]');
             if (!preload) return;
             const format = select();
@@ -268,15 +327,21 @@
                     preload.rel = 'preload';
                 }
                 document.addEventListener('error', function (event) {
-                    if (event.target !== img || img.currentSrc !== modern) return;
-                    load(original);
-                    picture.querySelector('source')?.remove();
+                    if (event.target !== img) return;
+                    if (img.currentSrc === modern) {
+                        load(original);
+                        picture.querySelector('source')?.remove();
+                    } else if (large && img.currentSrc === original && original !== preload.dataset.original) {
+                        load(preload.dataset.original);
+                        img.src = preload.dataset.original;
+                    }
                 }, true);
                 format.then(function (supported) {
                     if (typeof supported === 'boolean' && !preload.href) load(supported ? modern : original);
                 });
                 picture.querySelector('source').srcset = modern;
                 img.src = original;
+                template.parentElement.setAttribute('data-eg-photo-mounted', '');
                 template.replaceWith(picture);
             };
         })();
@@ -705,7 +770,7 @@
             {% if themeNeedsJquery %}
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/jquery-3.7.1.min.js?v=1"></script>
             {% endif %}
-            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=45" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
+            <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=47" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
             <script src="{{ plugin_path('GuardiansBasic') }}/js/{{ themePageScript }}"{% if not themeNeedsJquery %} data-eg-vue-logout{% endif %} defer></script>
             {% if isItem %}
                 {# After item.js defines mzOptions, before DOMContentLoaded initializes the gallery. #}

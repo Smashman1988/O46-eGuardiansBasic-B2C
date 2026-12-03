@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Die Produktgalerie berücksichtigt die eingepasste Bildfläche und Pixeldichte auch im Smartphone-Hochformat. Sie verwendet ein bereits geladenes Full-Bild nach einer Drehung weiter. Große Produktkarten bieten Full bei mehr als 25 % Vergrößerung von Middle an, sofern das Original genügend Auflösung hat. Bei ausdrücklich aktiviertem Datensparen richtet sich die Full-Auswahl nach der CSS-Bildfläche. Meldet der Browser 3G oder langsamer oder eine geschätzte Bandbreite bis 2,5 Mbit/s, entscheiden Karten anhand der CSS-Bildfläche über Full. Karten und Hauptbild enthalten ein natives Originalbild für blockiertes oder inkompatibles JavaScript.
+
 - Artikelkarten verwenden die Preview- und Middle-URLs aus der Listensuche. Bei einem Lade- oder Dekodierfehler des AVIF zeigt die Karte das JPG oder PNG derselben Bildstufe.
 
 - Das B2C-Newsletter-Popup zeigt in allen fünf Sprachen die Anmeldung mit 7 % Rabatt und einen zweiten Button zum festen B2C-WhatsApp-Kanal. Der Kanal öffnet sich in einem neuen Tab.

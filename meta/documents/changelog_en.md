@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The product gallery accounts for fitted image size and pixel density in portrait as well as landscape. It reuses decoded Full images after rotation. Large product cards offer Full when Middle would be enlarged by more than 25% and the original has sufficient resolution. With an explicit data-saving preference, Full selection uses the CSS image size. When the browser reports 3G or slower, or an estimated bandwidth of at most 2.5 Mbit/s, cards use CSS size to decide whether to offer Full. Cards and the main product photo include a native original image for blocked or incompatible JavaScript.
+
 - Product cards use the Preview and Middle URLs from the list result. When an AVIF fails to load or decode, the card displays the JPEG or PNG at the selected size.
 
 - The B2C newsletter popup shows the 7% discount signup and a second button for the B2C WhatsApp channel in all five languages. The channel link is set in the theme and opens in a new tab.

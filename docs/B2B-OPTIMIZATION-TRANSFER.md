@@ -2,6 +2,12 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V09 · Gerätepixeldichte, Verbindungsqualität und native Ersatzbilder · 3. Dezember 2026
+
+Lokaler Vergleich auf `develop` ab `75129de`. Die untere 480-px-Grenze der PDP entfällt. Karten können bei entsprechend großer eingepasster Bildfläche Full wählen. Bei Datensparwunsch oder gemeldeter langsamer Verbindung bleibt die Kartenliste sparsamer. Das Hauptbild wird direkt in der benötigten Stufe geladen. JPG-/PNG-Originale sind auch bei blockiertem oder inkompatiblem JavaScript im HTML verfügbar. Core-Asset `v47`.
+
+B2C verwendet seine begrenzte Desktop-Galerie und die bestehenden Farbattribute im Quickview. Das Newsletter-Popup mit WhatsApp-Kanal blieb byteidentisch. Gerätevergleich, Screenshots, langsame Verbindungen, Fallbacks und Prüfgrenzen stehen im [Messbericht für B2C](Artikelbildqualitaet-2026-12-03.html).
+
 ## V08 · Produktkarten und AVIF-Fehler · 2. Dezember 2026
 
 ### Befund aus Pluginset 427

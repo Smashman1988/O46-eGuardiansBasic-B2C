@@ -39,8 +39,7 @@ O46Core.articlePhoto = (function () {
 
     document.addEventListener('load', function (event) {
         const img = event.target;
-        if (img instanceof HTMLImageElement && img.currentSrc.endsWith('.avif') &&
-            article.test(img.currentSrc.slice(0, -5)) &&
+        if (img instanceof HTMLImageElement && article.test(img.currentSrc.replace(/\.avif$/, '')) &&
             img.closest('.eg-item-gallery, .magic-temporary-img, .mz-expand, .mz-zoom-window, #ItemImgZoom2')) decoded.add(img.currentSrc);
     }, true);
 
@@ -74,6 +73,8 @@ O46Core.articlePhoto = (function () {
 
     function displaySource(anchor, middle, full, width, height) {
         if (!anchor || anchor.id !== 'ItemImgZoom' || !article.test(full)) return middle;
+        // A decoded Full for this photo also covers smaller slots after rotation or zoom.
+        if (decoded.has(preferred(full))) return full;
         return window.o46LargePdpPhoto?.(anchor.closest('.eg-gallery-frame'), width, height) ? full : middle;
     }
 
@@ -106,6 +107,7 @@ O46Core.articlePhoto = (function () {
             // Hand the already decoded candidate to the vendor, which otherwise clones the fallback.
             img.src = selected;
             img.removeAttribute('onerror');
+            anchor.querySelector('[data-eg-pdp-original]')?.remove();
             picture.replaceWith(img);
             prepareSelectors();
             anchor.dataset.image = selected;
