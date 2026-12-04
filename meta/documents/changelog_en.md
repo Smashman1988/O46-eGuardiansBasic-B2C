@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The newsletter popup now highlights vouchers and deals in all five languages. The WhatsApp button highlights the exclusive offers available on the channel.
+
 - Lazy-loaded product cards reserve their image space without briefly showing a broken-image icon or the product name when scrolling or loading more items.
 
 - Product names such as “Amazon Fire TV” and search parameters now retain the regular page layout and JavaScript bundle. Product pages load the gallery arrows and zoom controls. Checkout-specific handling is scoped to the intended routes.

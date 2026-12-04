@@ -153,10 +153,10 @@ test('Newsletter mit festem B2C-Kanal in fünf Sprachen', async ({page, context,
         await expect(links.last()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
         for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
         if (lang === 'de') {
-            await expect(popup.getByRole('heading')).toHaveText('Keine Outlet-Deals verpassen!');
+            await expect(popup.getByRole('heading')).toHaveText('Nur für Dich - Gutscheine & Deals');
             await expect(popup.locator('p')).toHaveText('Sichere dir 7 % Rabatt mit unserem Newsletter und entdecke exklusive Angebote über unseren WhatsApp-Kanal.');
             await expect(links.first()).toHaveText('Newsletter abonnieren – 7 % sichern');
-            await expect(links.last()).toHaveText('WhatsApp-Kanal folgen');
+            await expect(links.last()).toHaveText('WhatsApp-Kanal für exklusive Gutscheine & Deals!');
             const [tab] = await Promise.all([page.waitForEvent('popup'), links.last().click()]);
             await expect(tab).toHaveURL(channelUrl);
             expect(await tab.evaluate(() => window.opener === null)).toBe(true);

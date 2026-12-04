@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Das Newsletter-Popup kündigt in allen fünf Sprachen Gutscheine und Deals an. Der WhatsApp-Button weist auf die exklusiven Angebote im Kanal hin.
+
 - Verzögert geladene Produktkarten behalten ihren Bildplatz. Beim Scrollen und Nachladen erscheinen vor dem Foto kein Defektsymbol und kein kurz eingeblendeter Artikelname mehr.
 
 - Artikelbezeichnungen wie „Amazon Fire TV“ und Suchparameter wählen wieder das reguläre Seitenlayout und JavaScript-Bundle. Auf der Produktseite stehen dadurch beide Galeriepfeile und die Vergrößerung zur Verfügung. Die Sonderbehandlung gilt für die vorgesehenen Checkout-Routen.
