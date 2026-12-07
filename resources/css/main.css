@@ -12600,7 +12600,6 @@ body:has(.top-menu > .eg-ddown.isOpen) .o46-newsletter {
     font-weight: 800;
     line-height: 1.35;
     overflow-wrap: anywhere;
-    text-wrap: balance;
 }
 
 .o46-newsletter-content {
@@ -12615,7 +12614,6 @@ body:has(.top-menu > .eg-ddown.isOpen) .o46-newsletter {
     color: #495057;
     font-size: 16px;
     line-height: 1.45;
-    text-wrap: balance;
 }
 
 .o46-newsletter-actions {

@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The newsletter popup title and description wrap at the available line width. The description spans the same width as the buttons.
+
 - The main stylesheet uses the cache key `main.min.css?v=13` so the shop loads the correct popup styles.
 
 - The newsletter popup stacks two equal-height, full-width buttons for the newsletter and WhatsApp on every screen size. On short screens, the content scrolls below the heading and the close button stays within reach.

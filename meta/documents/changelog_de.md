@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Überschrift und Beschreibung im Newsletter-Popup brechen am verfügbaren Zeilenende um. Die Beschreibung nutzt dieselbe Breite wie die Buttons.
+
 - Das Hauptstylesheet verwendet für die Auslieferung den Cache-Schlüssel `main.min.css?v=13`, damit der Shop die korrekten Popup-Stile lädt.
 
 - Das Newsletter-Popup zeigt Newsletter und WhatsApp auf allen Bildschirmgrößen als zwei gleich hohe Buttons untereinander. Bei geringer Bildschirmhöhe lässt sich der Inhalt unter der Überschrift scrollen. Schließen bleibt oben rechts erreichbar.
