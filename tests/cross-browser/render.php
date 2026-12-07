@@ -29,7 +29,7 @@ $twig->addFunction(new Twig\TwigFunction('plugin_path', fn($name) => '/plugin/'.
 require_once $root.'/src/Helper/SeoPage.php';
 $twig->addFunction(new Twig\TwigFunction('createSeoPage', fn($template) => new GuardiansBasic\Helper\SeoPage([], $template)));
 $twig->addFunction(new Twig\TwigFunction('getStorefrontLanguageRoutes', fn() => []));
-$fixtureConfig=[];
+$fixtureConfig=['IO.routing.category_checkout'=>5490];
 foreach ([1,2] as $i) {
     foreach (['ImageDesktop','ImageMobile'] as $size) $fixtureConfig['GuardiansBasic.homeSlider'.$size.'_'.$i]='/image/slide-'.$i.'.svg';
     $fixtureConfig['GuardiansBasic.homeSliderLink_'.$i]='/category-'.$i.'/';
@@ -142,13 +142,20 @@ foreach (['de','en','fr','it','es'] as $lang) {
     foreach (['h2'=>'newsletterPopupChannelTitle','p'=>'newsletterPopupChannelText'] as $tag => $label) {
         if ($dom->getElementsByTagName($tag)->item(0)->textContent !== $labels[$label]) throw new RuntimeException($lang.' '.$label);
     }
-    if ($links->length !== 2 || $links->item(1)->getAttribute('href') !== 'https://www.whatsapp.com/channel/0029VbF2CBY5PO117QNhAy2E' ||
-        $links->item(0)->textContent !== $labels['newsletterPopupChannelSubscribe'] ||
-        $links->item(1)->textContent !== $labels['newsletterPopupChannelFollow']) throw new RuntimeException($lang.' newsletter links');
+    if ($links->length !== 2 || $links->item(1)->getAttribute('href') !== 'https://www.whatsapp.com/channel/0029VbF2CBY5PO117QNhAy2E') {
+        throw new RuntimeException($lang.' newsletter links');
+    }
+    foreach (['newsletterPopupChannelSubscribe', 'newsletterPopupChannelFollow'] as $index => $label) {
+        $link = $links->item($index);
+        $caption = $link->getElementsByTagName('span')->item(0);
+        if (!$caption || $caption->textContent !== $labels[$label] || trim($link->textContent) !== $labels[$label]) {
+            throw new RuntimeException($lang.' '.$label);
+        }
+    }
 }
 $excluded = [
     ['isBasketPage'=>true], ['currentTemplate'=>'tpl.confirmation'], ['isShopBuilder'=>true],
-    ['category'=>['id'=>5482]], ['category'=>['id'=>5484]], ['lang'=>'nl']
+    ['category'=>['id'=>5482]], ['category'=>['id'=>5484]], ['category'=>['id'=>5490]], ['lang'=>'nl']
 ];
 foreach ($result['languages'] as $lang => $parts) {
     if (!preg_match('~<a[^>]+href="([^"]+)"~', $parts['newsletter'], $match)) throw new RuntimeException('Missing newsletter in '.$lang);

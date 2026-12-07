@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The newsletter popup stacks two equal-height, full-width buttons for the newsletter and WhatsApp on every screen size. On short screens, the content scrolls below the heading and the close button stays within reach.
+
 - The newsletter popup now highlights vouchers and deals in all five languages. The WhatsApp button highlights the exclusive offers available on the channel.
 
 - Lazy-loaded product cards reserve their image space without briefly showing a broken-image icon or the product name when scrolling or loading more items.

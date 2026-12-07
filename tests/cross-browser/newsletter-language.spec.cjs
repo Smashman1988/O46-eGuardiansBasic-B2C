@@ -151,12 +151,25 @@ test('Newsletter mit festem B2C-Kanal in fünf Sprachen', async ({page, context,
         await expect(links.last()).toHaveCSS('color', 'rgb(84, 125, 0)');
         await expect(links.last()).toHaveCSS('border-top-color', 'rgb(84, 125, 0)');
         await expect(links.last()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-        for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        const [newsletter, whatsapp] = await links.evaluateAll(elements =>
+            elements.map(link => link.getBoundingClientRect().toJSON()));
+        const actions = await popup.locator('.o46-newsletter-actions').boundingBox();
+        expect(newsletter.x).toBeCloseTo(actions.x, 0);
+        expect(newsletter.width).toBeCloseTo(actions.width, 0);
+        expect(whatsapp.x).toBe(newsletter.x);
+        expect(whatsapp.width).toBe(newsletter.width);
+        expect(whatsapp.height).toBeCloseTo(newsletter.height, 0);
+        expect(newsletter.height).toBeGreaterThanOrEqual(52);
+        expect(whatsapp.top - newsletter.bottom).toBeGreaterThanOrEqual(10);
+        await expect(popup.locator('a svg[aria-hidden="true"][focusable="false"]')).toHaveCount(2);
         if (lang === 'de') {
             await expect(popup.getByRole('heading')).toHaveText('Nur für Dich - Gutscheine & Deals');
             await expect(popup.locator('p')).toHaveText('Sichere dir 7 % Rabatt mit unserem Newsletter und entdecke exklusive Angebote über unseren WhatsApp-Kanal.');
             await expect(links.first()).toHaveText('Newsletter abonnieren – 7 % sichern');
             await expect(links.last()).toHaveText('WhatsApp-Kanal für exklusive Gutscheine & Deals!');
+            await page.evaluate(() => window.scrollBy(0, 100));
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(2100);
+            await opener(page).click({trial:true});
             const [tab] = await Promise.all([page.waitForEvent('popup'), links.last().click()]);
             await expect(tab).toHaveURL(channelUrl);
             expect(await tab.evaluate(() => window.opener === null)).toBe(true);
@@ -164,6 +177,25 @@ test('Newsletter mit festem B2C-Kanal in fünf Sprachen', async ({page, context,
             await expect(page).toHaveURL(preview + routes.home[index]);
         }
     }
+});
+
+test('Newsletter bleibt bei geringer Höhe bis zum letzten Link bedienbar', async ({page, store}) => {
+    await page.setViewportSize({width:480, height:270});
+    await store.open('/fr/');
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    const popup = page.locator('#o46-newsletter');
+    await expect(popup).toBeVisible();
+    const close = popup.getByRole('button');
+    const before = await close.boundingBox();
+    const content = popup.locator('.o46-newsletter-content');
+    expect(await content.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+    for (const link of await popup.getByRole('link').all()) {
+        await link.click({trial:true});
+    }
+    expect(await content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    expect((await close.boundingBox()).y).toBeCloseTo(before.y, 0);
+    await close.click();
+    await expect(popup).toBeHidden();
 });
 
 test('Newsletter in fünf Sprachen, Scrollschwelle, Consent, Überlagerung und erneuter Besuch', async({page,context,store},info)=>{

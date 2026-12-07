@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Das Newsletter-Popup zeigt Newsletter und WhatsApp auf allen Bildschirmgrößen als zwei gleich hohe Buttons untereinander. Bei geringer Bildschirmhöhe lässt sich der Inhalt unter der Überschrift scrollen. Schließen bleibt oben rechts erreichbar.
+
 - Das Newsletter-Popup kündigt in allen fünf Sprachen Gutscheine und Deals an. Der WhatsApp-Button weist auf die exklusiven Angebote im Kanal hin.
 
 - Verzögert geladene Produktkarten behalten ihren Bildplatz. Beim Scrollen und Nachladen erscheinen vor dem Foto kein Defektsymbol und kein kurz eingeblendeter Artikelname mehr.
