@@ -41,6 +41,9 @@ for (const v of [2, 3]) {
     test('wish_list_layout.php', [twig, ceres], tag);
     test('facet_delivery.cjs', [path.join(dir, 'facet_delivery.json'), path.join(dir, 'facet-browser.json')], tag);
     if (v === 3) {
+        test('checkout_compatibility.cjs', [ceres, path.join(dir, 'seo_pagination.json')]);
+        test('article_photos.cjs', [], '', {O46_TWIG_AUTOLOAD: twig});
+        test('list_history_navigation.cjs', ['chromium', 'mobile', '3', path.join(out, 'list-history.json')]);
         test('ceres_language_mount.cjs', [ceres, twig, path.join(out, 'mount.json'), path.join(dir, 'seo_pagination.json')]);
         test('basket_quantity_sync.cjs', [ceres, twig]);
         test('pdp_gallery_browser.cjs', [path.join(dir, 'pdp.html'), path.join(out, 'gallery.json')]);
@@ -69,7 +72,8 @@ for (const file of execFileSync('git', ['ls-files', '--cached', '--others', '--e
 }
 
 // These files export helpers imported by the test programs. Browser specs have their own Playwright inventory.
-const helpers = new Set(['card_markup_contract.php', 'list-fixtures.php', 'theme_assets.cjs']);
+const helpers = new Set(['card_markup_contract.php', 'list-fixtures.php', 'theme_assets.cjs',
+    'basket_live_shopping.cjs', 'checkout_widget_cases.cjs', 'coupon_disclosure.cjs', 'list_history_grid.cjs']);
 const missing = fs.readdirSync('tests').filter(file => /\.(cjs|php)$/.test(file) && !covered.has(file) && !helpers.has(file));
 assert.deepEqual(missing, [], 'Testprogrammen fehlt ein Eintrag im Einzeltestlauf');
 if (!listOnly) {

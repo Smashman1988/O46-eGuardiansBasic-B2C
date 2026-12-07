@@ -2,6 +2,23 @@
 
 B2C führt die laufende Tiefenoptimierung. Diese Datei gehört zum B2C-Repository. Bei jedem Paket die betroffenen IDs aktualisieren, neue IDs anhängen und die getesteten Git-Stände nennen. Eine ID bleibt auch bei abgelehnten Versuchen oder abweichenden B2B-Pfaden erhalten.
 
+## V15 · Checkout-Bundles und Event-Listener · 7. Dezember 2026
+
+B2C-Arbeitsstand auf `develop` ab `804fbcf`. Die präzisen Amazon-Pfade aus `e4ef188` bleiben der Ausgangspunkt für die Routenauswahl. Der Transferstatus für B2B ist offen.
+
+| Bereich | Bisheriges Verhalten | B2C-Korrektur |
+|---|---|---|
+| Seitenauswahl | Eine über IO-Verknüpfung oder Body-Klasse erkannte Kasse konnte bei einer anderen Kategorie-ID ohne Vue laufen oder das Kategorie-Bundle bekommen. | `PageDesign.twig` verwendet dieselbe Checkout-Erkennung für Vue, Ceres, das Main-Bundle, die Checkout-Widgets und die Kennzeichnung persönlicher Seiten. Auf einem erkannten Checkout wird das native Basisbundle bzw. der fehlende Asset-Name zu `ceres-checkout`. Explizite individuelle Bundle-Namen bleiben erhalten. |
+| Checkout-Erweiterungen | Mit `ceres-base` fehlten die nativen Checkout-Komponenten sowie `Checkout.Styles` und `Checkout.AfterScriptsLoaded`. | Die vorhandenen Container bleiben an `ceres-checkout` gebunden. SSR-Client und reguläres Checkout-Bundle verwenden weiterhin ihre jeweiligen Startpfade. |
+| jQuery | Auf `tpl.checkout` ohne Kategorie-ID ersetzte Theme-jQuery nach dem Ceres-Start die aktive Instanz. Ein vorher registrierter Plugin-Listener und der native Ceres-AJAX-Listener verpassten das simulierte Ereignis. Kategorie 5484 verwendete bereits dieselbe Instanz. | Das Theme verwendet auf nativen Checkout-Bundles die Instanz von Ceres. Der bisherige Logout-Modus wird separat beibehalten. |
+| Eigene Listener | Beim Binden des Seitenbundles entfernte `unbind(event)` auch fremde Listener auf denselben Elementen. Der Verlust war auf beiden Kassenpfaden reproduzierbar. | `main.js` ersetzt bei einer erneuten Bindung nur eigene Listener im Namespace `.o46Theme`. Der `load`-Initialisierer benötigt keine Abmeldung. Leere Event-Attribute lösen keine Bindung aus. |
+
+**Lokaler Nachweis.** 90 Layout-Kombinationen aus fünf Sprachen, sechs Kassenkontexten und drei nativen Asset-Eingaben, zusätzlich ein individuelles Bundle und 31 Routenfälle. Die verknüpfte Kassenkategorie 8465 ist in keiner Theme-ID-Liste enthalten. In Chromium blieben in 16 von 16 Kombinationen aus Einstieg, Ceres-Bundle und Skriptverzögerung die Listener aktiv. Vor und nach der Theme-Initialisierung erreichte je ein simuliertes Ereignis den Ceres- und den Plugin-Listener. Zwei Klicks auf eine unmarkierte Bestellschaltfläche erreichten beide den Dokument-Listener.
+
+**Verlaufsnavigation.** Sieben simulierte private Verlaufsfälle decken frischen Einstieg, BFCache-Rückkehr und geänderte Logout-Generation ab. Auf einem laufenden Gast- oder Kunden-Checkout löste der Einstieg keinen Reload aus. Bei wiederhergestellten persönlichen Seiten gilt die bestehende Sitzungsprüfung. Ein Zusammenhang mit den produktiven Meldungen `placePayment.noAuthToken` ist offen.
+
+**Auslieferungsstand.** `main.min.js?v=5`, SHA-256 `ffdec29b09ef9b92d379a27d928d410c08cc5dc49dbd1fb0eda39396830ddfd1`. Lokal gebaut und geprüft.
+
 ## V14 · Fehlersymbol vor dem Laden von Produktkarten · 3. Dezember 2026
 
 Beim Scrollen konnte Chromium bereits den Alternativtext des Artikelfotos zeichnen, während die responsive Karte nur `data-src` und `data-srcset` enthielt. Die bisherige CSS-Regel traf ausschließlich auf ein ausdrücklich leeres `src` zu. Die erweiterte Regel in `resources/css/main.css` versteckt das Bild im responsiven Karten-Picture, solange sowohl `src` als auch `srcset` fehlen. Die entsprechende Sichtbarkeitsregel in `PageDesign.twig` wirkt bereits vor dem asynchronen Stylesheet. `visibility: hidden` erhält die messbare Fläche für die responsive Quellenauswahl.

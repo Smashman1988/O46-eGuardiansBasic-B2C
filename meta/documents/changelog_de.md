@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Der Checkout lädt Vue, das Ceres-Checkout-Bundle und die vorgesehenen Erweiterungen auch auf alternativen Kassenkategorien. Die Erkennung folgt der IO-Route, der verknüpften Kategorie oder ihrer Checkout-Body-Klasse.
+
+- Der Checkout verwendet die jQuery-Instanz des nativen Ceres-Bundles weiter. Beim erneuten Binden eigener Bedienelemente erhält das Theme bereits registrierte Ceres- und Plugin-Listener. Das aktualisierte Seitenbundle wird als `main.min.js?v=5` ausgeliefert.
+
 - Überschrift und Beschreibung im Newsletter-Popup brechen am verfügbaren Zeilenende um. Die Beschreibung nutzt dieselbe Breite wie die Buttons.
 
 - Das Hauptstylesheet verwendet für die Auslieferung den Cache-Schlüssel `main.min.css?v=13`, damit der Shop die korrekten Popup-Stile lädt.

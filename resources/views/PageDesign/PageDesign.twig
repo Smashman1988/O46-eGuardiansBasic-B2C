@@ -54,11 +54,17 @@
     ? 'category-basket' in bodyClasses
     : (category.id|default(0) > 0 and category.id == config('IO.routing.category_basket'))) %}
 {% set isBasketPage = currentTemplate == 'tpl.basket' or isBasketCategory %}
-{% set hasCheckoutWidgets = isBasketPage or currentTemplate == 'tpl.checkout' or (currentTemplate == 'tpl.category.content' and ('category-checkout' in bodyClasses|default([]) or (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')))) %}
+{% set isCheckoutPage = currentTemplate in ['tpl.checkout', 'tpl.checkout.category'] or (not isBasketPage and currentTemplate == 'tpl.category.content'
+    and ('category-checkout' in bodyClasses|default([]) or (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')))) %}
+{% set hasCheckoutWidgets = isBasketPage or isCheckoutPage %}
+{# The native checkout entry extends base with PlaceOrder and the address/payment components. #}
+{% if isCheckoutPage and assetName|default('ceres-base') == 'ceres-base' %}
+    {% set assetName = 'ceres-checkout' %}
+{% endif %}
 {% set isWishListPage = currentTemplate == 'tpl.wish-list' or (currentTemplate == 'tpl.category.content'
     and category.id|default(0) > 0 and category.id == config('IO.routing.category_wish-list')) %}
 {# Use the template selected by the IO controller, never a return URL or request templateType. #}
-{% set publicLogoutPage = currentTemplate in ['tpl.home', 'tpl.home.category', 'tpl.item', 'tpl.search', 'tpl.tags',
+{% set publicLogoutPage = not isCheckoutPage and currentTemplate in ['tpl.home', 'tpl.home.category', 'tpl.item', 'tpl.search', 'tpl.tags',
     'tpl.contact', 'tpl.cancellation-rights', 'tpl.cancellation-form', 'tpl.legal-disclosure', 'tpl.privacy-policy',
     'tpl.terms-conditions', 'tpl.declaration-of-accessibility', 'tpl.item-not-found', 'tpl.page-not-found',
     'tpl.category.blog', 'tpl.blog.category', 'tpl.blog.article', 'tpl.blog.search', 'tpl.blog.landing',
@@ -81,7 +87,6 @@
 {# Only storefront checkout routes own this layout. A product slug or return URL may also contain "amazon". #}
 {% set pathParts = currentPath|split('/') %}
 {% set checkoutPath = pathParts|first in langCodeMap|keys ? pathParts|slice(1)|join('/') : currentPath %}
-{% set isCheckoutPage = hasCheckoutWidgets and not isBasketPage %}
 {% set isPaymentCheckoutRoute = (isCheckoutPage and pathParts|last == 'expresscheckoutreview') or (
     not isItem and currentTemplate not in ['tpl.search', 'tpl.page-not-found', 'tpl.item-not-found']
     and (isCheckoutPage or not (currentTemplate starts with 'tpl.category.'))
@@ -91,6 +96,7 @@
         'amazon-checkout', 'amazon-checkout-wallet', 'amazon-checkout-proceed'
     ]
 ) %}
+{% set isCheckoutView = isCheckoutPage or (isPaymentCheckoutRoute and services.template.isCheckout()) %}
 {% set showNewsletter = lang in newsletterPaths|keys
     and currentPath not in newsletterPaths|map(path => path|lower)
     and not isShopBuilder
@@ -98,7 +104,7 @@
     and not isBasketPage and currentTemplate != 'tpl.confirmation'
     and category.id|default(0) not in wkbkasse
     and not (category.id|default(0) > 0 and category.id == config('IO.routing.category_checkout')) %}
-{% if currentTemplate in vuePages|keys or isBasketCategory or isWishListPage or isPaymentCheckoutRoute or isShopBuilder or category.id in contentVuePages %}
+{% if currentTemplate in vuePages|keys or isCheckoutPage or isBasketCategory or isWishListPage or isPaymentCheckoutRoute or isShopBuilder or category.id in contentVuePages %}
     {% set isVueView = true %}
 {% endif %} 
 {% if isVueView %}
@@ -418,13 +424,13 @@
         {% if isQuickView %}
         {{ context.renderState() }}
         <!-- SSR:app() -->
-        <div id="vue-app" class="{% if services.template.isCheckout() %}isCheckout {% endif %}main" data-eg-handler="initShopData" data-eg-event="load">
+         <div id="vue-app" class="{% if isCheckoutView %}isCheckout {% endif %}main" data-eg-handler="initShopData" data-eg-event="load">
             {% if isVueView %}
                 <lazy-hydrate when-idle>
                     <notifications template="#vue-notifications" :initial-notifications="{{ notifications | json_encode() }}"></notifications>
                 </lazy-hydrate>  
                 <div class="hidden">
-                    <shipping-country-select :disable-input="{{ services.template.isCheckout() | json_encode() }}"></shipping-country-select>
+                    <shipping-country-select :disable-input="{{ isCheckoutView | json_encode() }}"></shipping-country-select>
                 </div>
                 <div id="login-modal-wrapper">
                     <div class="modal login-modal" id="login" data-eg-dialog aria-labelledby="eg-login-title" tabindex="-1" role="dialog">
@@ -521,7 +527,7 @@
                     "activeCurrency": "{{ currencyData[currencyFormat] }}",
                     "currencyPattern": {{  services.checkout.getCurrencyPattern() | json_encode | raw }},
                     "isCategoryView": {% if services.template.isCategory() == "1" %}true{% else %}false{% endif %},
-                    "isCheckoutView": {% if services.template.isCheckout() == "1" %}true{% else %}false{% endif %},
+                    "isCheckoutView": {{ isCheckoutView | json_encode }},
                     "isSearch": {% if services.template.isSearch() == "1" %}true{% else %}false{% endif %},
                     "isItemView": {{ isItem | json_encode }},
                     "templateEvent": "{{ templateEvent }}",
@@ -710,7 +716,7 @@
            
             $('body').removeClass('hold-transition');
                           } ); 
-            {% if services.template.isCheckout() %}
+            {% if isCheckoutView %}
             $(document).ready(function(){
                 console.log($('[data-model="countryId"] option:selected').length)
                 if($('.invoice-addresses-select [data-model="countryId"] option:selected').length>0){
@@ -733,7 +739,7 @@
         </script>
         {{ get_shop_builder_scripts( "latest", ceresConfig.log.performanceLevel == 'live') }}
        {# CONTAINER FOR CHECKOUT  #}
-       {% if currentTemplate in ["tpl.basket", "tpl.confirmation"] or services.template.isCheckout() or services.template.isMyAccount() %}
+       {% if currentTemplate in ["tpl.basket", "tpl.confirmation"] or isCheckoutView or services.template.isMyAccount() %}
        {{ LayoutContainer.show("Ceres::Footer.RowThree") }}
        {% endif %}
        {{ LayoutContainer.show("Ceres::Footer.RowOne") }}
@@ -788,15 +794,15 @@
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/facets.min.js?v=3" defer></script>
                 {% endif %}
             {% endif %}
-            {# Keep the existing page selection and Ceres-owned jQuery exception. #}
             {# Asset URLs are generated from asset-versions.json by npm run build. #}
-            {% set themePageScript = 'main.min.js?v=4' %}
+            {% set themePageScript = 'main.min.js?v=5' %}
             {% set themeNeedsJquery = true %}
-
-            {% if isPaymentCheckoutRoute or (not isBasketCategory and category.id in mainjs) %}
-            {% elseif isBasketCategory or category.id in vuejs %}
+            {% set vueLogout = not isPaymentCheckoutRoute and (isBasketCategory or (category.id in vuejs and category.id not in mainjs)) %}
+            {% if isCheckoutPage or isPaymentCheckoutRoute %}
+                {% set themeNeedsJquery = not vueLogout and assetName|default('') not in ['ceres-base', 'ceres-checkout'] %}
+            {% elseif vueLogout %}
                 {% set themeNeedsJquery = false %}
-            {% elseif currentTemplate in vuePages|keys or category.id in nojs %}
+            {% elseif currentTemplate in vuePages|keys or category.id in mainjs or category.id in nojs %}
             {% elseif rendersItemGrid is defined and not rendersItemGrid %}
             {% elseif category.id or isSearch %}
                 {% set themePageScript = 'cat.min.js?v=7' %}
@@ -808,7 +814,7 @@
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/jquery-3.7.1.min.js?v=1"></script>
             {% endif %}
             <script src="{{ plugin_path('GuardiansBasic') }}/js/core.min.js?v=48" data-eg-magiczoom-src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" defer></script>
-            <script src="{{ plugin_path('GuardiansBasic') }}/js/{{ themePageScript }}"{% if not themeNeedsJquery %} data-eg-vue-logout{% endif %} defer></script>
+            <script src="{{ plugin_path('GuardiansBasic') }}/js/{{ themePageScript }}"{% if vueLogout %} data-eg-vue-logout{% endif %} defer></script>
             {% if isItem %}
                 {# After item.js defines mzOptions, before DOMContentLoaded initializes the gallery. #}
                 <script src="{{ plugin_path('GuardiansBasic') }}/js/magiczoom.min.js?v=1" data-eg-magiczoom defer></script>

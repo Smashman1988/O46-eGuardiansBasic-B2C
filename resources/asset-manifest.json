@@ -34,8 +34,8 @@
       "sha256": "1e23342e39817586c448d281818f8e8e255d4183baa6bbcef3c24c6d52eeb81e"
     },
     "js/main.min.js": {
-      "version": 4,
-      "sha256": "87e6d49e7c7371c09939b7e529c19903e3612bc5ef863e4d5ca09e1010a6e313"
+      "version": 5,
+      "sha256": "ffdec29b09ef9b92d379a27d928d410c08cc5dc49dbd1fb0eda39396830ddfd1"
     },
     "js/vue.min.js": {
       "version": 4,

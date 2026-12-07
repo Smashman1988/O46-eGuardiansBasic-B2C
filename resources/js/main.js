@@ -24,41 +24,32 @@ eGuardians.initialize = function () {
             this.lazyObserver = lozad();
             this.lazyObserver.observe();
         };
-        this.bindEvents = function(bindWrapper){
-           
-            bindWrapper = bindWrapper || '[data-eg-event]';
+        this.bindEvents = function(bindWrapper) {
             eGuardians.events.observeLazyImages();
-            
-            $(bindWrapper).each(function(){
-                var target = this;
-                if($(this).attr('data-eg-target')){
-                    target = $(this).data('eg-target');
+            $(bindWrapper || '[data-eg-event]').each(function() {
+                const element = $(this);
+                const events = (element.attr('data-eg-event') || '').trim();
+                if (!events) return;
+                if (events === 'load') {
+                    runHandler(this);
+                    return;
                 }
-                $(target).unbind($(this).data('eg-event'));
-                  if($(this).data('eg-event')=="load"){
-                      var extecuteFunction = eGuardians.events[$(this).data('eg-handler')];
-                      if (!!extecuteFunction && typeof extecuteFunction == "function" ){
-                          extecuteFunction(this);
-                      }else{
-                          console.error("Undefined function "+$(this).data('eg-handler'))
-                      }
-                  }else{
-              
-                      $(target).on($(this).data('eg-event'), function(event){
-                          event.stopPropagation();
-                          event.preventDefault();
-                          var extecuteFunction = eGuardians.events[$(this).data('eg-handler')];
-
-                          if (!!extecuteFunction && typeof extecuteFunction == "function" ){
-                              extecuteFunction(this);
-                          }else{
-                              console.error("Undefined function "+$(this).data('eg-handler'))
-                          }
-                      });
-                  }
+                const target = $(element.data('eg-target') || this);
+                const names = events.split(/\s+/).map(name => name + '.o46Theme').join(' ');
+                target.off(names).on(names, function(event) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    runHandler(this);
+                });
             });
-           
-        }
+
+            function runHandler(target) {
+                const name = $(target).data('eg-handler');
+                const handler = eGuardians.events[name];
+                if (typeof handler === 'function') handler(target);
+                else console.error('Undefined function ' + name);
+            }
+        };
 this.addItemToBasket = function (_this) {
     const $btn = $(_this);
 

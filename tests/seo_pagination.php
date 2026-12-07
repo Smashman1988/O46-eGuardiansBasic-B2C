@@ -164,9 +164,10 @@ namespace {
     }
     class TemplateService {
         public $template = 'tpl.category.content';
+        public $checkoutHint = false;
         public function getCurrentTemplate() { return $this->template; }
         public function isItem() { return $this->template === 'tpl.item'; }
-        public function isCheckout() { return false; }
+        public function isCheckout() { return $this->checkoutHint; }
         public function isSearch() { return strpos($this->template, 'tpl.search') === 0; }
         public function isCategory() { return strpos($this->template, 'tpl.category') === 0; }
         public function isMyAccount() { return false; }
@@ -308,7 +309,8 @@ namespace {
         'regular-head'=>'{% extends "actual-regular" %}{% block PageBody %}{% endblock %}',
         'alternate-layout'=>'<!DOCTYPE html><html><head>{% include "head" %}{% block PartialHead %}{% endblock %}</head><body>{% block PageBody %}{% endblock %}</body></html>',
         'block-robots'=>'{% extends "layout" %}{% block PartialHead %}{% embed "metadata" %}{% block robots %}{{ fixtureRobots }}{% endblock %}{% endembed %}{% endblock %}',
-        'Ceres::PageDesign.Macros.LayoutContainer'=>'{% macro show(name) %}{% endmacro %}',
+        'Ceres::PageDesign.Macros.LayoutContainer'=>'{% macro show(name) %}{% if name in ["Ceres::Script.Loader", "Ceres::Checkout.AfterScriptsLoaded", "Ceres::Checkout.Styles", "Ceres::Script.AfterScriptsLoaded", "Ceres::Footer.RowThree"] %}<!-- {{ name }} -->{% endif %}{% endmacro %}',
+        'checkout-script-probe'=>'<!-- additional checkout probe -->',
         'Ceres::PageDesign.Macros.IncludeComponents'=>'{% macro include_components() %}{% endmacro %}',
         'Ceres::PageDesign.Macros.Translations'=>'{% macro add(plugin, file) %}{% endmacro %}'
     ];
@@ -322,7 +324,8 @@ namespace {
     function addFunction($twig, $name, $callback) { $twig->addFunction(new Twig\TwigFunction($name, [new Callback($callback),'invoke'])); }
     foreach (['getBrandGroups','getFacetView','getStorefrontLanguageRoutes','createSeoPage','prepareSeoContent','getItemsFromCat','getItemsFromCatSimple','getCardAttributeMaps'] as $name) { addFunction($twig, $name, [$extension,$name]); }
     foreach (['get_consent_scripts','get_filtered_tags','get_json_data','get_shop_builder_scripts','component','ssr_entry','csrf_token'] as $name) { addFunction($twig,$name,function () { return ''; }); }
-    foreach (['get_additional_styles','get_additional_scripts'] as $name) { addFunction($twig,$name,function () { return []; }); }
+    addFunction($twig,'get_additional_styles',function () { return []; });
+    addFunction($twig,'get_additional_scripts',function () { return [['path'=>'checkout-script-probe', 'params'=>[]]]; });
     addFunction($twig,'getPartial',function ($name) { return ['page-design'=>'layout','head'=>'head','page-metadata'=>'metadata'][$name] ?? 'empty'; });
     addFunction($twig,'plugin_path',function ($name) { return '/plugins/' . $name; });
     addFunction($twig,'config',function ($key) {
@@ -382,23 +385,95 @@ namespace {
     foreach (require __DIR__ . '/fixtures/checkout_routes.php' as [$uri, $type, $categoryId, $bundle, $vue, $ceresJquery]) {
         test('layout-route/' . $type . $uri, function () use ($uri, $type, $categoryId, $bundle, $vue, $ceresJquery, $twig, $base, $templateService, $request) {
             $templateService->template = $type;
+            $templateService->checkoutHint = strpos($uri, 'templateType=checkout') !== false;
             $request->rawUri = $uri;
             try {
                 $html = $twig->render('regular', array_replace($base, [
                     'category' => $categoryId ? ['id' => $categoryId] : null, 'isSearch' => $type === 'tpl.search',
-                    'bodyClasses' => $categoryId === 5484 ? ['category-checkout'] : []
+                    'bodyClasses' => $categoryId === 5484 ? ['category-checkout'] : [],
+                    'assetName' => 'ceres-base'
                 ]));
                 checkThemeAssetOrder($html, $bundle, $type === 'tpl.item');
                 check((strpos($html, 'id="isVueView"') !== false) === $vue, 'Vue layout');
-                check((strpos($html, ' data-eg-vue-logout ') !== false) === $ceresJquery, 'Wrong jQuery owner');
+                check(substr_count($html, '/plugins/GuardiansBasic/js/jquery-3.7.1.min.js') === ($ceresJquery ? 0 : 1), 'Wrong jQuery owner');
+                if (!$vue) {
+                    foreach (['id="app-data"', 'class="isCheckout ', '<!-- additional checkout probe -->', '<!-- Ceres::Checkout.AfterScriptsLoaded -->', '/js/dist/ceres-checkout'] as $marker) {
+                        check(strpos($html,$marker) === false,'Checkout assets leaked onto '.$uri);
+                    }
+                }
                 preg_match_all('~<script src="/plugins/GuardiansBasic/([^"]+)"~', $html, $scripts);
                 return ['scripts' => $scripts[1], 'vue' => $vue];
             } finally {
                 $request->rawUri = null;
+                $templateService->checkoutHint = false;
                 $templateService->template = 'tpl.category.content';
             }
         });
     }
+
+    foreach (['de','en','fr','it','es'] as $language) {
+        foreach ([
+            'direct' => ['tpl.checkout', 0, [], 0],
+            'native-category' => ['tpl.checkout.category', 8191, [], 0],
+            'known' => ['tpl.category.content', 5484, ['category-checkout'], 5484],
+            'linked' => ['tpl.category.content', 5497, [], 5497], // Also in the former main/jQuery list.
+            'linked-new' => ['tpl.category.content', 8465, [], 8465],
+            'class' => ['tpl.category.content', 8191, ['category-checkout'], 0]
+        ] as $route => [$type,$id,$classes,$linked]) {
+            foreach (['ceres-checkout','ceres-base',null] as $providedAsset) {
+                test("checkout-layout/$language/$route/" . ($providedAsset ?? 'unset'), function () use ($twig,$base,$templateService,$request,$language,$type,$id,$classes,$linked,$providedAsset) {
+                    $links = \IO\Helper\RouteConfig::$links;
+                    $templateService->template = $type;
+                    $request->rawUri = "/$language/kasse/";
+                    \IO\Helper\RouteConfig::$links['checkout'] = $linked;
+                    try {
+                        $ctx = localizedContext($base,$language);
+                        $ctx['category'] = $id ? ['id'=>$id] : null;
+                        $ctx['bodyClasses'] = $classes;
+                        if ($providedAsset !== null) { $ctx['assetName'] = $providedAsset; }
+                        $html = $twig->render('regular',$ctx);
+                        checkThemeAssetOrder($html,'main',false);
+                        foreach (['id="isVueView"', 'id="app-data"', '"isCheckoutView": true', 'data-eg-logout-home=',
+                            '<!-- Ceres::Checkout.Styles -->', '<!-- Ceres::Script.Loader -->', '<!-- additional checkout probe -->',
+                            '<!-- Ceres::Checkout.AfterScriptsLoaded -->','<!-- Ceres::Script.AfterScriptsLoaded -->','<!-- Ceres::Footer.RowThree -->',
+                            'ceres-client.min.js?', 'ceres-checkout.min.js?', 'window.createApp("#vue-app")', 'window.vueEventHub = new Vue()'] as $marker) {
+                            check(substr_count($html,$marker) === 1,'Expected once: '.$marker);
+                        }
+                        check(strpos($html,'/js/jquery-3.7.1.min.js') === false && strpos($html,'ceres-base.min.js?') === false, 'Duplicate jQuery or base bundle');
+                        foreach (['on'=>['ceres-client', 'window.createApp'], 'off'=>['ceres-checkout', 'window.vueEventHub']] as $mode=>$expected) {
+                            preg_match_all('~<!-- SSR:'.$mode.'\(\) -->(.*?)<!-- /SSR -->~s',$html,$blocks);
+                            check(count($blocks[1]) === 2 && strpos($blocks[1][0],$expected[0].'.min.js?') !== false
+                                && strpos($blocks[1][1],$expected[1]) !== false,'Ceres bundle or mount in wrong SSR branch');
+                        }
+                        $order = ['id="app-data"', '<!-- Ceres::Script.Loader -->', 'ceres-checkout.min.js?', '<!-- additional checkout probe -->',
+                            '<!-- Ceres::Checkout.AfterScriptsLoaded -->', 'window.createApp("#vue-app")', '/js/core.min.js?', '/js/main.min.js?'];
+                        $previous = -1;
+                        foreach ($order as $marker) {
+                            $position = strpos($html,$marker);
+                            check($position > $previous,'Unexpected order at '.$marker);
+                            $previous = $position;
+                        }
+                        check((strpos($html,' data-eg-vue-logout ') !== false) === ($id === 5484), 'Checkout changed the legacy logout mode');
+                        preg_match_all('~<script src="/plugins/GuardiansBasic/([^"]+)"~',$html,$scripts);
+                        return ['scripts'=>$scripts[1]];
+                    } finally {
+                        \IO\Helper\RouteConfig::$links = $links;
+                        $templateService->template = 'tpl.category.content';
+                        $request->rawUri = null;
+                    }
+                });
+            }
+        }
+    }
+
+    test('checkout-layout/explicit-custom-asset', function () use ($twig,$base,$templateService) {
+        $templateService->template = 'tpl.checkout';
+        try {
+            $html = $twig->render('regular',['assetName'=>'merchant-custom'] + $base);
+            check(substr_count($html,'/js/dist/merchant-custom.min.js?') === 1,'Explicit bundle replaced');
+            check(strpos($html,'<!-- Ceres::Checkout.AfterScriptsLoaded -->') === false,'Native checkout hook without its bundle');
+        } finally { $templateService->template = 'tpl.category.content'; }
+    });
 
     test('head/rendered-basket-style-and-canonical', function () use ($twig, $base) {
         $html = $twig->render('head', ['isQuickView'=>true, 'currentTemplate'=>'tpl.category.item'] + $base);

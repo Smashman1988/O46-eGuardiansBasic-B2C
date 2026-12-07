@@ -2,6 +2,10 @@
 
 ## Unreleased · B2C develop
 
+- Checkout now loads Vue, the Ceres checkout bundle and its extension hooks on alternative checkout categories. The theme recognizes the IO checkout template, the linked category or its checkout body class.
+
+- Checkout reuses the jQuery instance provided by the native Ceres bundle. Rebinding theme controls preserves existing Ceres and plugin listeners. The updated page bundle uses `main.min.js?v=5`.
+
 - The newsletter popup title and description wrap at the available line width. The description spans the same width as the buttons.
 
 - The main stylesheet uses the cache key `main.min.css?v=13` so the shop loads the correct popup styles.
