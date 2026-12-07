@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht · B2C develop
 
+- Das Hauptstylesheet verwendet für die Auslieferung den Cache-Schlüssel `main.min.css?v=13`, damit der Shop die korrekten Popup-Stile lädt.
+
 - Das Newsletter-Popup zeigt Newsletter und WhatsApp auf allen Bildschirmgrößen als zwei gleich hohe Buttons untereinander. Bei geringer Bildschirmhöhe lässt sich der Inhalt unter der Überschrift scrollen. Schließen bleibt oben rechts erreichbar.
 
 - Das Newsletter-Popup kündigt in allen fünf Sprachen Gutscheine und Deals an. Der WhatsApp-Button weist auf die exklusiven Angebote im Kanal hin.

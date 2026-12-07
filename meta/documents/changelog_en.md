@@ -2,6 +2,8 @@
 
 ## Unreleased · B2C develop
 
+- The main stylesheet uses the cache key `main.min.css?v=13` so the shop loads the correct popup styles.
+
 - The newsletter popup stacks two equal-height, full-width buttons for the newsletter and WhatsApp on every screen size. On short screens, the content scrolls below the heading and the close button stays within reach.
 
 - The newsletter popup now highlights vouchers and deals in all five languages. The WhatsApp button highlights the exclusive offers available on the channel.
